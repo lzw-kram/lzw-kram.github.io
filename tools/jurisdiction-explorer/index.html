@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian Country Jurisdiction Explorer (South Dakota) | Lucas Wiscons</title>
+<meta name="description" content="A teaching tool that shows which governments can prosecute a crime in South Dakota's Indian country, and why, with sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css?v=3">
+<style>
+  .jx h1 { margin-bottom: 6px; }
+  .jx .lede { margin-bottom: 22px; }
+  .jx-step { border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px 18px; margin: 0 0 16px; min-width: 0; }
+  .jx-step legend { font-family: var(--serif); font-size: 21px; font-weight: 600; padding: 0 6px; line-height: 1.3; }
+  .jx-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 8px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 15px; vertical-align: 2px; }
+  .jx-hint { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 4px 0 10px; }
+  .jx-opts { display: grid; gap: 8px; }
+  .jx-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 17px; line-height: 1.45; }
+  .jx-opt[hidden] { display: none; }
+  .jx-opt:hover { border-color: #9fb6c6; }
+  .jx-opt:has(input:checked) { border-color: var(--accent); background: #eef4f8; }
+  .jx-opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
+  .jx-select { width: 100%; max-width: 560px; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: var(--ink); }
+  .jx-select:focus, .jx-opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .jx-note { background: var(--soft); border-radius: 6px; padding: 12px 16px; margin: 12px 0 0; font-size: 16px; line-height: 1.6; }
+  .jx-note p { margin: 0 0 8px; }
+  .jx-note p:last-child { margin-bottom: 0; }
+  .jx-note h4 { font-size: 15px; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .jx-note h4:first-child { margin-top: 0; }
+  details.jx-help { margin: 10px 0 0; font-size: 16px; line-height: 1.6; }
+  details.jx-help > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.jx-help > div { background: var(--soft); border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  details.jx-help ul, details.jx-help ol { margin: 6px 0 8px; padding-left: 22px; }
+  details.jx-help li { margin: 0 0 6px; }
+  details.jx-help p { margin: 0 0 8px; }
+  .jx-ref { font-size: .78em; vertical-align: super; line-height: 0; text-decoration: none; margin-left: 1px; }
+  .jx-ref:hover { text-decoration: underline; }
+
+  .jx-out { margin: 28px 0 0; }
+  .jx-out h2 { font-size: 27px; margin: 0 0 12px; }
+  .jx-wait { color: var(--muted); border: 1px dashed #c8ced5; border-radius: 8px; padding: 16px 20px; margin: 0; }
+  .jx-card { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 0 0 14px; }
+  .jx-if { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+  .jx-if ul { margin: 2px 0 0; padding-left: 20px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink); font-size: 16px; }
+  .jx-head { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 12px; }
+  .jx-sov { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 6px; }
+  .jx-sov li { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; font-size: 17px; }
+  .jx-sov-name { font-weight: 600; }
+  .jx-chip { justify-self: start; display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 15px; font-weight: 600; border: 1px solid; line-height: 1.5; }
+  .jx-chip.yes { background: #e7f4ea; color: #1d5a2e; border-color: #b4dcbf; }
+  .jx-chip.maybe { background: #fff3dc; color: #74470a; border-color: #f0cf8f; }
+  .jx-chip.no { background: #f1f3f5; color: #4f5862; border-color: #d6dbe0; }
+  .jx-card details { margin-top: 8px; }
+  .jx-card summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 16px; }
+  .jx-card details ul { margin: 8px 0 0; padding-left: 22px; font-size: 16px; line-height: 1.6; }
+  .jx-card details li { margin: 0 0 8px; }
+  .jx-depends { margin: 0 0 14px; font-size: 17px; }
+  .jx-standing { margin: 18px 0 0; padding-left: 22px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .jx-standing li { margin: 0 0 6px; }
+  .jx-reset { font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 6px; padding: 8px 16px; cursor: pointer; margin-top: 18px; }
+  .jx-reset:hover { background: #eef4f8; }
+
+  .jx-refs { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .jx-refs h2 { font-size: 27px; margin: 28px 0 8px; }
+  .jx-refs h3 { font-size: 17px; margin: 24px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+  .jx-refs ol { padding-left: 34px; margin: 0; font-size: 16px; line-height: 1.55; }
+  .jx-refs li { margin: 0 0 12px; scroll-margin-top: 20px; }
+  .jx-refs li:target { background: #fff8e1; outline: 6px solid #fff8e1; }
+  .jx-refs .what { color: var(--muted); display: block; }
+  .jx-refs .src { word-break: break-word; }
+  .jx-about { color: var(--muted); font-size: 16px; }
+  @media (max-width: 640px) {
+    .jx-step { padding: 14px 14px 16px; }
+    .jx-step legend { font-size: 19px; }
+    .jx-head { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">Lucas Wiscons</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/ai/">AI</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap jx">
+    <div class="notice" role="note">
+      <p><strong>This is a teaching tool, not legal advice.</strong> Jurisdiction can turn on facts this tool does not ask about. For a real case, talk to a lawyer. The law here was checked as of December 10, 2026.</p>
+    </div>
+    <a class="back" href="/tools/">&larr; All tools</a>
+
+    <h1>Indian Country Jurisdiction Explorer</h1>
+    <p class="lede">South Dakota edition. Answer a few questions to see which courts can prosecute a crime: federal, tribal, or state. Each answer explains why and links to its sources.</p>
+
+    <form id="jx-form" novalidate onsubmit="return false">
+      <fieldset class="jx-step" id="step-place">
+        <legend><span class="jx-num">1</span>Where did it happen?</legend>
+        <label class="jx-hint" for="jx-place">Choose the reservation or tribal land, if any.</label>
+        <select class="jx-select" id="jx-place">
+          <option value="">Choose a place</option>
+          <option value="cheyenne">Cheyenne River Reservation</option>
+          <option value="crowcreek">Crow Creek Reservation</option>
+          <option value="flandreau">Flandreau Santee Sioux land</option>
+          <option value="laketraverse">Lake Traverse (Sisseton-Wahpeton Oyate)</option>
+          <option value="lowerbrule">Lower Brule Reservation</option>
+          <option value="pineridge">Pine Ridge Reservation (Oglala Sioux Tribe)</option>
+          <option value="rosebud">Rosebud Reservation (Rosebud Sioux Tribe)</option>
+          <option value="standingrock">Standing Rock Reservation (South Dakota part)</option>
+          <option value="yankton">Yankton Sioux land</option>
+          <option value="other">Somewhere else in South Dakota</option>
+          <option value="unsure">Not sure</option>
+        </select>
+        <div id="jx-land"></div>
+        <div id="jx-place-note"></div>
+        <details class="jx-help" id="jx-ic-help">
+          <summary>What counts as Indian country?</summary>
+          <div class="jx-refable">
+            <p>Federal law defines Indian country in three parts [[1]]:</p>
+            <ol>
+              <li><strong>Reservations.</strong> All land inside a reservation's boundaries. This includes towns, roads, and land owned by non-Indians.</li>
+              <li><strong>Dependent Indian communities.</strong> These are rare. The land must be set aside by the federal government for Indians and be under federal superintendence [[18]].</li>
+              <li><strong>Indian allotments</strong> whose Indian title has not been extinguished.</li>
+            </ol>
+            <p>Tribal trust land outside a reservation also counts [[19]].</p>
+            <p>Only Congress can shrink or end a reservation [[22]]. Courts have decided this for several South Dakota reservations. Choose a place above to see what applies there.</p>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset class="jx-step" id="step-def">
+        <legend><span class="jx-num">2</span>Who is accused of the crime?</legend>
+        <div class="jx-opts" role="radiogroup">
+          <label class="jx-opt"><input type="radio" name="def" value="indian"> An Indian person</label>
+          <label class="jx-opt"><input type="radio" name="def" value="non"> A non-Indian person</label>
+          <label class="jx-opt"><input type="radio" name="def" value="unsure"> Not sure</label>
+        </div>
+        <details class="jx-help">
+          <summary>Who counts as Indian?</summary>
+          <div class="jx-refable">
+            <p>Federal law uses the word "Indian," so this tool does too. Courts use a two-part test from 1846 [[16]][[17]]:</p>
+            <ol>
+              <li>The person has some Indian ancestry.</li>
+              <li>A tribe or the federal government recognizes the person as Indian.</li>
+            </ol>
+            <p>In the Eighth Circuit, which includes South Dakota, juries weigh factors like these [[17]]:</p>
+            <ul>
+              <li>Enrollment in a federally recognized tribe</li>
+              <li>Getting government help that is reserved for Indians</li>
+              <li>Being subject to tribal court jurisdiction</li>
+              <li>Enjoying the benefits of tribal membership</li>
+              <li>Social recognition as Indian, such as living on a reservation, taking part in Indian social life, and holding oneself out as Indian</li>
+            </ul>
+            <p>Not every factor has to be present. For an enrolled member, enrollment settles it [[17]]. The same test applies to victims.</p>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset class="jx-step" id="step-vic">
+        <legend><span class="jx-num">3</span>Who was harmed?</legend>
+        <div class="jx-opts" role="radiogroup">
+          <label class="jx-opt"><input type="radio" name="vic" value="indian"> An Indian person</label>
+          <label class="jx-opt"><input type="radio" name="vic" value="non"> A non-Indian person</label>
+          <label class="jx-opt"><input type="radio" name="vic" value="none"> No one in particular (for example, DUI or disorderly conduct)</label>
+          <label class="jx-opt"><input type="radio" name="vic" value="unsure"> Not sure</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="jx-step" id="step-crime" hidden>
+        <legend><span class="jx-num">4</span>What was the crime?</legend>
+        <label class="jx-hint jx-refable" for="jx-crime">The Major Crimes Act lists the serious crimes that federal court can hear when an Indian is accused [[3]].</label>
+        <select class="jx-select" id="jx-crime">
+          <option value="">Choose a crime</option>
+          <optgroup label="Major Crimes Act crimes">
+            <option value="murder">Murder or manslaughter</option>
+            <option value="kidnap">Kidnapping</option>
+            <option value="maim">Maiming</option>
+            <option value="sex">Felony sexual abuse</option>
+            <option value="incest">Incest</option>
+            <option value="fassault">Felony assault</option>
+            <option value="u16">Any assault on someone under 16</option>
+            <option value="child">Felony child abuse or neglect</option>
+            <option value="arson">Arson</option>
+            <option value="burglary">Burglary</option>
+            <option value="robbery">Robbery</option>
+            <option value="ftheft">Felony theft</option>
+          </optgroup>
+          <optgroup label="Other crimes">
+            <option value="massault">Misdemeanor assault (victim 16 or older)</option>
+            <option value="mtheft">Misdemeanor theft or property damage</option>
+            <option value="other">Something else</option>
+          </optgroup>
+          <option value="unsure">Not sure</option>
+        </select>
+      </fieldset>
+
+      <fieldset class="jx-step" id="step-covered" hidden>
+        <legend><span class="jx-num" id="num-covered">5</span>Was it one of these crimes?</legend>
+        <p class="jx-hint jx-refable">Congress lets a tribe prosecute non-Indians for these crimes if the tribe opts in [[7]]. These rules come from the Violence Against Women Act (VAWA).</p>
+        <div class="jx-opts" role="radiogroup">
+          <label class="jx-opt" id="opt-main"><input type="radio" name="covered" value="main"> Domestic or dating violence, sexual violence, stalking, sex trafficking, child violence, or violating a protection order</label>
+          <label class="jx-opt"><input type="radio" name="covered" value="justice"> Obstruction of tribal justice, or assault on tribal police, court, or jail staff working on one of these cases</label>
+          <label class="jx-opt"><input type="radio" name="covered" value="none"> None of these</label>
+          <label class="jx-opt"><input type="radio" name="covered" value="unsure"> Not sure</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="jx-step" id="step-optin" hidden>
+        <legend><span class="jx-num" id="num-optin">6</span>Has the tribe opted in to this jurisdiction?</legend>
+        <p class="jx-hint jx-refable" id="optin-hint">NCAI's list, last updated May 2022, names two tribes with land in South Dakota: the Sisseton-Wahpeton Oyate and the Standing Rock Sioux Tribe [[38]]. Other tribes may have opted in since. Check the tribe's criminal code or ask its court.</p>
+        <div class="jx-opts" role="radiogroup">
+          <label class="jx-opt"><input type="radio" name="optin" value="yes"> Yes</label>
+          <label class="jx-opt"><input type="radio" name="optin" value="no"> No</label>
+          <label class="jx-opt"><input type="radio" name="optin" value="unsure"> Not sure</label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="jx-out" aria-labelledby="jx-out-title">
+      <h2 id="jx-out-title">Who can prosecute?</h2>
+      <div id="jx-result" aria-live="polite">
+        <p class="jx-wait">Answer the questions above to see the result.</p>
+      </div>
+      <ul class="jx-standing jx-refable">
+        <li>Federal crimes that apply everywhere, like drug and gun crimes, can go to federal court no matter who is involved.</li>
+        <li>Some federal crimes reach Indian country directly. Two examples are domestic assault by a repeat offender [[8]] and failing to register as a sex offender [[9]].</li>
+        <li>This tool assumes an adult defendant. Federal cases against people under 18 follow special rules [[10]].</li>
+      </ul>
+      <button type="button" class="jx-reset" id="jx-reset">Start over</button>
+    </section>
+
+    <section class="jx-refs" aria-labelledby="refs-title">
+      <h2 id="refs-title">References</h2>
+      <p class="jx-about">Every source below was opened and checked live on December 10, 2026. Each entry says what it supports.</p>
+      <div id="jx-reflist"></div>
+      <h2>About this tool</h2>
+      <p class="jx-about">Built by Lucas Wiscons for teaching criminal justice in South Dakota. It covers criminal jurisdiction only. It does not cover civil cases, arrests, or tribal-state agreements. Corrections are welcome at <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
+    </section>
+    <noscript><p><strong>This tool needs JavaScript to run.</strong></p></noscript>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">&copy; 2026 Lucas Wiscons</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- References (all checked live in a browser on 2026-12-10) ---------- */
+  var REFS = [
+    { g: "Federal statutes" },
+    { n: 1, t: "18 U.S.C. § 1151, Indian country defined", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/1151", w: "The three-part definition of Indian country. Reservation land counts even if a non-Indian owns it, and roads through a reservation count too." },
+    { n: 2, t: "18 U.S.C. § 1152, General Crimes Act", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/1152", w: "Federal criminal law reaches Indian country. It does not reach crimes by one Indian against another, or an Indian already punished by the tribe." },
+    { n: 3, t: "18 U.S.C. § 1153, Major Crimes Act", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/1153", w: "The list of serious crimes federal court can hear when an Indian is accused in Indian country." },
+    { n: 4, t: "18 U.S.C. § 13, Assimilative Crimes Act", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/13", w: "Federal courts borrow state law for acts that federal law does not make a crime." },
+    { n: 5, t: "25 U.S.C. § 1301, Indian Civil Rights Act definitions", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/25/1301", w: "Tribal power to prosecute all Indians, including members of other tribes." },
+    { n: 6, t: "25 U.S.C. § 1302, Constitutional rights", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/25/1302", w: "Tribal sentencing caps: 1 year and $5,000 per offense, or 3 years and $15,000 with added protections, and 9 years in total." },
+    { n: 7, t: "25 U.S.C. § 1304, Tribal jurisdiction over covered crimes", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/25/1304", w: "The VAWA covered crimes, the opt-in rule, the exception when neither person is Indian, and defendants' rights." },
+    { n: 8, t: "18 U.S.C. § 117, Domestic assault by an habitual offender", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/117", w: "A federal crime that reaches Indian country." },
+    { n: 9, t: "18 U.S.C. § 2250, Failure to register", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/2250", w: "A federal sex offender registration crime that reaches Indian country." },
+    { n: 10, t: "18 U.S.C. § 5032, Delinquency proceedings in district courts", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/uscode/text/18/5032", w: "Special rules for federal cases against juveniles." },
+    { g: "U.S. Supreme Court cases" },
+    { n: 11, t: "Oklahoma v. Castro-Huerta, 597 U.S. 629 (2022)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/21-429", w: "States share jurisdiction with the federal government over crimes by non-Indians against Indians in Indian country." },
+    { n: 12, t: "United States v. McBratney, 104 U.S. 621 (1881)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/104/621", w: "The state, not the federal government, prosecutes a crime between non-Indians on a reservation." },
+    { n: 13, t: "Draper v. United States, 164 U.S. 240 (1896)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/164/240", w: "Follows McBratney for a crime by a non-Indian on a reservation." },
+    { n: 14, t: "Oliphant v. Suquamish Indian Tribe, 435 U.S. 191 (1978)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/435/191", w: "Tribal courts lack inherent criminal jurisdiction over non-Indians." },
+    { n: 15, t: "United States v. Lara, 541 U.S. 193 (2004)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/541/193", w: "Tribes prosecute nonmember Indians under their own inherent power, so a federal case afterward is not double jeopardy." },
+    { n: 16, t: "United States v. Rogers, 45 U.S. 567 (1846)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/45/567", w: "The origin of the test for who counts as Indian." },
+    { n: 18, t: "Alaska v. Native Village of Venetie Tribal Government, 522 U.S. 520 (1998)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/522/520", w: "The test for a dependent Indian community: federal set-aside and federal superintendence." },
+    { n: 19, t: "Oklahoma Tax Commission v. Citizen Band Potawatomi Indian Tribe, 498 U.S. 505 (1991)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/498/505", w: "Trust land validly set apart for Indians counts as a reservation." },
+    { n: 20, t: "DeCoteau v. District County Court, 420 U.S. 425 (1975)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/420/425", w: "The 1891 act ended the Lake Traverse Reservation. Trust allotments remain Indian country." },
+    { n: 21, t: "Rosebud Sioux Tribe v. Kneip, 430 U.S. 584 (1977)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/430/584", w: "Acts of 1904, 1907, and 1910 shrank the Rosebud Reservation. Todd County was not affected." },
+    { n: 22, t: "Solem v. Bartlett, 465 U.S. 463 (1984)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/465/463", w: "The 1908 act did not shrink the Cheyenne River Reservation. Only Congress can shrink a reservation." },
+    { n: 23, t: "South Dakota v. Yankton Sioux Tribe, 522 U.S. 329 (1998)", s: "Cornell Legal Information Institute", u: "https://www.law.cornell.edu/supremecourt/text/522/329", w: "Land ceded in 1894 is no longer part of the Yankton Sioux Reservation." },
+    { g: "Eighth Circuit and South Dakota cases" },
+    { n: 17, t: "United States v. Stymiest, 581 F.3d 759 (8th Cir. 2009)", s: "OpenJurist", u: "https://openjurist.org/581/f3d/759", w: "The Eighth Circuit's factors for deciding who counts as Indian." },
+    { n: 24, t: "Yankton Sioux Tribe v. Podhradsky, 606 F.3d 994 (8th Cir. 2010)", s: "OpenJurist", u: "https://openjurist.org/606/f3d/994", w: "The Yankton Sioux Reservation was reduced, not ended. Agency trust lands, trust allotments, and IRA trust lands remain part of it." },
+    { n: 25, t: "State v. Winckler, 2026 S.D. 19", s: "National Indian Law Library (full text)", u: "https://www.nill.narf.org/bulletins/state/documents/2026/state_v_winckler.html", w: "The Charles Mix County courthouse and jail, on former allotted land, are not Indian country." },
+    { n: 26, t: "Winckler v. South Dakota, No. 25-7600, docket", s: "Supreme Court of the United States", u: "https://www.supremecourt.gov/docket/docketfiles/html/public/25-7600.html", w: "The U.S. Supreme Court denied review on October 5, 2026." },
+    { n: 27, t: "Attorney General press release on State v. Winckler (March 12, 2026)", s: "South Dakota Attorney General", u: "https://atg.sd.gov/OurOffice/Media/pressreleasesdetail.aspx?id=3027", w: "A plain-language summary of the Winckler decision." },
+    { n: 28, t: "United States ex rel. Cook v. Parkinson, 525 F.2d 120 (8th Cir. 1975)", s: "OpenJurist", u: "https://openjurist.org/525/f2d/120", w: "The 1910 act removed Bennett County from the Pine Ridge Reservation." },
+    { n: 29, t: "United States v. Long Elk, 565 F.2d 1032 (8th Cir. 1977)", s: "OpenJurist", u: "https://openjurist.org/565/f2d/1032/united-states-v-long-elk", w: "The 1913 act did not end any part of the Standing Rock Reservation." },
+    { n: 30, t: "Lower Brule Sioux Tribe v. South Dakota, 711 F.2d 809 (8th Cir. 1983)", s: "OpenJurist", u: "https://openjurist.org/711/f2d/809", w: "The Fort Randall and Big Bend dam takings did not shrink the Lower Brule Reservation." },
+    { n: 31, t: "United States v. Wounded Knee, 596 F.2d 790 (8th Cir. 1979)", s: "OpenJurist", u: "https://openjurist.org/596/f2d/790/united-states-v-wounded-knee", w: "The Big Bend dam taking did not shrink the Crow Creek Reservation." },
+    { n: 32, t: "Rosebud Sioux Tribe v. South Dakota, 900 F.2d 1164 (8th Cir. 1990)", s: "OpenJurist", u: "https://openjurist.org/900/f2d/1164/rosebud-sioux-tribe-v-state-of-south-dakota", w: "Without tribal consent, South Dakota has no jurisdiction over Indians on highways through Indian lands." },
+    { n: 33, t: "State v. Vandermay, 478 N.W.2d 289 (S.D. 1991)", s: "Midpage", u: "https://app.midpage.ai/document/state-v-vandermay-2112237", w: "South Dakota has jurisdiction over non-Indians on county highways through reservations." },
+    { g: "Government and other sources" },
+    { n: 34, t: "Indian Country, U.S. Attorney's Office, District of South Dakota", s: "U.S. Department of Justice", u: "https://www.justice.gov/usao-sd/indian-country", w: "South Dakota disclaimed criminal jurisdiction in Indian country and is not a Public Law 280 state. Nine reservations are in the district." },
+    { n: 35, t: "Criminal Resource Manual 683, “Victimless Crimes” (archived)", s: "U.S. Department of Justice", u: "https://www.justice.gov/archives/jm/criminal-resource-manual-683-victimless-crimes", w: "Federal prosecutors can charge Indians for victimless crimes under the General Crimes Act and the Assimilative Crimes Act. The page is archived and may be outdated." },
+    { n: 36, t: "Final Report: DOJ Consultation on Possible Legislation to Address Oklahoma v. Castro-Huerta (October 2026)", s: "U.S. Department of Justice (PDF)", u: "https://www.justice.gov/tribal/media/1464281/dl", w: "No legislation has passed, and DOJ will keep assessing the need for it. Castro-Huerta did not address state prosecution of Indians." },
+    { n: 37, t: "Stitt v. City of Tulsa, No. 25-30, docket", s: "Supreme Court of the United States", u: "https://www.supremecourt.gov/docket/docketfiles/html/public/25-30.html", w: "The U.S. Supreme Court denied review on October 6, 2025." },
+    { n: 38, t: "About STCJ: Implementing Tribes", s: "National Congress of American Indians", u: "https://www.ncai.org/section/vawa/about-vawa-and-stcj/about-stcj", w: "31 tribes using this jurisdiction, list last updated May 2022. It includes the Sisseton-Wahpeton Oyate and the Standing Rock Sioux Tribe." },
+    { n: 39, t: "Flandreau Santee Sioux Tribe", s: "Bureau of Indian Affairs", u: "https://www.bia.gov/regional-offices/great-plains/south-dakota/flandreau-santee-sioux-tribe", w: "Trust land base of 2,184 acres." },
+    { n: 40, t: "Data: Standing Rock", s: "North Dakota Studies, State Historical Society of North Dakota", u: "https://www.ndstudies.gov/curriculum/high-school/standing-rock-oyate/data-standing-rock", w: "In South Dakota, the reservation covers all of Corson County and small parts of Dewey and Ziebach counties." }
+  ];
+
+  /* Sources are keyed by a fixed id; the list shows them numbered in display order. */
+  var NUM = {}, seq = 0;
+  REFS.forEach(function (r) { if (!r.g) NUM[r.n] = ++seq; });
+
+  function refs(text) {
+    return text.replace(/\[\[(\d+)\]\]/g, function (_, id) {
+      var n = NUM[id];
+      return '<a class="jx-ref" href="#ref-' + n + '" aria-label="Source ' + n + '">[' + n + ']</a>';
+    });
+  }
+
+  /* ---------- Places ---------- */
+  var ROADS = "Inside the boundaries, every town, road, and parcel counts, even land owned by non-Indians [[1]]. South Dakota cannot enforce its laws against Indians on reservation highways without tribal consent [[32]]. It can enforce them against non-Indians on county roads [[33]].";
+
+  var LAND = {
+    bounded: { q: "Was it inside the reservation's boundaries?", opts: [
+      { v: "in", l: "Yes, inside the boundaries", ic: true },
+      { v: "trust", l: "No, but on tribal or Indian trust land, or a trust allotment", ic: true },
+      { v: "out", l: "No, and not on trust land", ic: false },
+      { v: "unsure", l: "Not sure", ic: "unsure" } ] },
+    pineridge: { q: "Where on Pine Ridge?", opts: [
+      { v: "main", l: "Inside the boundaries, outside Bennett County", ic: true },
+      { v: "bt", l: "Bennett County, on trust land or a trust allotment", ic: true },
+      { v: "bf", l: "Bennett County, not on trust land", ic: false },
+      { v: "unsure", l: "Not sure", ic: "unsure" } ] },
+    rosebud: { q: "Where on Rosebud?", opts: [
+      { v: "todd", l: "Todd County", ic: true },
+      { v: "ot", l: "Gregory, Lyman, Mellette, or Tripp County, on trust land or a trust allotment", ic: true },
+      { v: "of", l: "Gregory, Lyman, Mellette, or Tripp County, not on trust land", ic: false },
+      { v: "unsure", l: "Not sure", ic: "unsure" } ] },
+    trust: { q: "Was it on tribal or Indian trust land, or a trust allotment?", opts: [
+      { v: "yes", l: "Yes", ic: true },
+      { v: "no", l: "No", ic: false },
+      { v: "unsure", l: "Not sure", ic: "unsure" } ] }
+  };
+
+  var PLACES = {
+    cheyenne: { land: "bounded", note: "<p>The Supreme Court held that opening Cheyenne River to settlers in 1908 did not shrink it. The whole reservation is Indian country, including the opened areas [[22]].</p><p>" + ROADS + "</p>" },
+    crowcreek: { land: "bounded", note: "<p>Land taken for the Big Bend dam is still part of the reservation [[31]]. These sources include no ruling on Crow Creek land taken for the Fort Randall dam.</p><p>" + ROADS + "</p>" },
+    flandreau: { land: "trust", note: "<p>The Flandreau Santee Sioux Tribe has a trust land base of about 2,184 acres [[39]]. Tribal trust land counts as Indian country [[19]].</p>" },
+    laketraverse: { land: "trust", note: "<p>The Supreme Court held that an 1891 act ended the Lake Traverse Reservation [[20]]. Today only trust land and trust allotments count [[1]][[20]].</p>" },
+    lowerbrule: { land: "bounded", note: "<p>Land taken for the Fort Randall and Big Bend dams is still part of the reservation [[30]].</p><p>" + ROADS + "</p>" },
+    pineridge: { land: "pineridge", note: "<p>A 1910 act removed Bennett County from the reservation [[28]]. Trust land and trust allotments in Bennett County still count [[1]][[19]].</p><p>" + ROADS + "</p>" },
+    rosebud: { land: "rosebud", note: "<p>Acts passed in 1904, 1907, and 1910 shrank the Rosebud Reservation. Todd County is the part they did not affect [[21]]. Trust land and trust allotments in the other counties still count [[1]][[19]].</p><p>" + ROADS + "</p>" },
+    standingrock: { land: "bounded", note: "<p>In South Dakota, the reservation covers all of Corson County and small parts of Dewey and Ziebach counties [[40]]. The Eighth Circuit held that a 1913 act did not end any part of it [[29]].</p><p>" + ROADS + "</p>" },
+    yankton: { land: "trust", note:
+      "<p>The Supreme Court held that land the tribe ceded in 1894 is no longer reservation [[23]]. Courts still differ on what remains.</p>" +
+      "<h4>Eighth Circuit view</h4><p>The reservation still exists in reduced form. Agency trust lands, trust allotments, and IRA trust lands are part of it. Land that passed to non-Indian owners is not [[24]].</p>" +
+      "<h4>South Dakota Supreme Court view</h4><p>The court looks at each parcel. Former allotted land that left Indian hands is not Indian country. In 2026 it held that the Charles Mix County courthouse and jail in Lake Andes are not Indian country [[25]][[27]]. The U.S. Supreme Court declined to review that case [[26]].</p>" +
+      "<h4>Where they agree</h4><p>Trust land and trust allotments are Indian country. Land that passed to non-Indian owners is not [[24]][[25]].</p>" },
+    other: { land: "trust", note: "<p>Outside a reservation, trust land and trust allotments still count as Indian country [[1]][[19]]. So does a dependent Indian community, but these are rare. The land must be set aside by the federal government for Indians and be under federal superintendence [[18]].</p>" },
+    unsure: { land: null, note: "<p>The answer depends on whether the place is Indian country. The result below shows both possibilities. Open “What counts as Indian country?” for the rules.</p>" }
+  };
+
+  var MCA = { murder: 1, kidnap: 1, maim: 1, sex: 1, incest: 1, fassault: 1, u16: 1, child: 1, arson: 1, burglary: 1, robbery: 1, ftheft: 1, massault: 0, mtheft: 0, other: 0 };
+
+  /* ---------- State ---------- */
+  var S = { place: "", land: "", def: "", vic: "", crime: "", covered: "", optin: "" };
+
+  function $(id) { return document.getElementById(id); }
+
+  function icValue() {
+    if (!S.place) return null;
+    var p = PLACES[S.place];
+    if (!p.land) return "unsure";
+    if (!S.land) return null;
+    var o = LAND[p.land].opts.filter(function (x) { return x.v === S.land; })[0];
+    return o ? o.ic : null;
+  }
+
+  function couldBe(val, wanted) { return val === wanted || val === "unsure"; }
+  function icPossible() { var ic = icValue(); return ic === true || ic === "unsure"; }
+
+  function showCrime() { return icPossible() && couldBe(S.def, "indian") && (S.vic === "indian" || S.vic === "non" || S.vic === "unsure"); }
+  function showCovered() { return icPossible() && couldBe(S.def, "non") && S.vic !== ""; }
+  function showOptin() { return showCovered() && (S.covered === "justice" || S.covered === "unsure" || (S.covered === "main" && S.vic !== "non" && S.vic !== "none")); }
+
+  /* ---------- Rules ---------- */
+  var T = {
+    tribePower: "The tribe can prosecute any Indian, including members of other tribes [[5]][[15]].",
+    cap: "Tribal sentences are capped at 1 year and a $5,000 fine per offense. With added protections for the defendant, the cap rises to 3 years and $15,000 per offense, and 9 years in total [[6]].",
+    dual: "Both governments can prosecute the same act. They are separate sovereigns, so double jeopardy does not stop a second case [[15]].",
+    sdNo: "South Dakota cannot prosecute an Indian for a crime in Indian country. It disclaimed that jurisdiction and is not a Public Law 280 state [[34]]. Castro-Huerta left this question open [[36]], and the U.S. Supreme Court turned down a 2025 case that raised it [[37]].",
+    mca: "This is a Major Crimes Act crime. Federal prosecutors can charge an Indian for it in Indian country, whoever the victim is [[3]].",
+    notMca: "This is not one of the Major Crimes Act crimes [[3]].",
+    gcaII: "The General Crimes Act does not reach crimes by one Indian against another Indian [[2]]. That leaves the tribe.",
+    gca: "The General Crimes Act extends federal criminal law to Indian country [[2]]. Where federal law has no matching crime, federal court borrows South Dakota law [[4]].",
+    gcaPunished: "Federal charges under that Act are barred if the tribe has already punished the defendant [[2]].",
+    vlTribe: "The tribe can prosecute crimes like traffic offenses under its own code [[5]].",
+    vlFed: "Federal prosecutors can also bring these cases under the General Crimes Act and the Assimilative Crimes Act. The Justice Department's manual gives traffic violations and gambling as examples [[35]][[2]][[4]].",
+    fedNI: "The General Crimes Act lets federal prosecutors charge a non-Indian for a crime against an Indian in Indian country [[2]][[4]].",
+    ch: "South Dakota can also prosecute. In Oklahoma v. Castro-Huerta (2022), the Supreme Court held that states share this jurisdiction with the federal government [[11]].",
+    chNow: "Congress has not changed this. In October 2026 the Justice Department said it will keep assessing whether legislation is needed [[36]].",
+    oli: "Tribes generally cannot prosecute non-Indians [[14]].",
+    vawaYes: "This is a VAWA covered crime and the tribe has opted in. So the tribal court can also prosecute [[7]]. The defendant gets a jury and a licensed lawyer, among other rights [[7]][[6]].",
+    vawaNoOpt: "This is a VAWA covered crime. The tribe has not opted in, so it cannot use this jurisdiction [[7]].",
+    vawaNotCov: "This is not one of the VAWA covered crimes [[7]].",
+    vawaNN: "When neither person is Indian, VAWA tribal jurisdiction covers only obstruction of justice and assault on tribal justice staff [[7]].",
+    mcb: "When no Indian is involved, the state prosecutes. The Supreme Court held this in 1881 and again in 1896 [[12]][[13]].",
+    fedGeneral: "Federal court can hear only federal crimes that apply everywhere, such as drug or gun crimes.",
+    vlNI: "South Dakota prosecutes victimless state crimes by non-Indians, like traffic offenses, even inside a reservation [[33]]."
+  };
+
+  function Branch(dim) { this.branch = dim; }
+
+  function evaluate(c) {
+    function get(k) { if (c[k] === "unsure") throw new Branch(k); return c[k]; }
+
+    if (!get("ic")) {
+      return { head: "State court. Federal court only for federal crimes.",
+        fed: ["maybe", "Only for federal crimes"], tri: ["no", "No"], st: ["yes", "Yes"],
+        why: ["This place is not Indian country, so the Indian country rules do not apply [[1]].",
+              "South Dakota can prosecute state crimes here, whoever is involved.",
+              "Federal prosecutors can still charge federal crimes, such as drug or gun crimes.",
+              "A tribal court usually has no criminal jurisdiction outside Indian country."] };
+    }
+
+    var d = get("def");
+    if (d === "indian") {
+      var v = get("vic");
+      if (v === "none") {
+        return { head: "Tribal court. Federal charges are also possible.",
+          fed: ["maybe", "Possible"], tri: ["yes", "Yes"], st: ["no", "No"],
+          why: [T.vlTribe, T.vlFed, T.gcaPunished, T.cap, T.sdNo] };
+      }
+      var m = get("mca");
+      if (m) {
+        return { head: "Federal court and tribal court.",
+          fed: ["yes", "Yes"], tri: ["yes", "Yes"], st: ["no", "No"],
+          why: [T.mca, T.tribePower, T.cap, T.dual, T.sdNo] };
+      }
+      if (v === "indian") {
+        return { head: "Tribal court only.",
+          fed: ["no", "No"], tri: ["yes", "Yes"], st: ["no", "No"],
+          why: [T.notMca, T.gcaII, T.tribePower, T.cap, T.sdNo] };
+      }
+      return { head: "Federal court and tribal court.",
+        fed: ["maybe", "Yes, unless the tribe already punished"], tri: ["yes", "Yes"], st: ["no", "No"],
+        why: [T.notMca, T.gca, T.gcaPunished, T.tribePower, T.cap, T.sdNo] };
+    }
+
+    /* Non-Indian defendant */
+    var v2 = get("vic");
+    var cov = get("covered");
+    var qualifies = cov === "justice" || (cov === "main" && v2 === "indian");
+    var tri = ["no", "No"], triWhy = [];
+    if (qualifies) {
+      var o = get("optin");
+      if (o === "yes") { tri = ["yes", "Yes, under VAWA"]; triWhy = [T.vawaYes]; }
+      else { triWhy = [T.oli, T.vawaNoOpt]; }
+    } else if (cov === "main") {
+      triWhy = [T.oli, T.vawaNN];
+    } else {
+      triWhy = [T.oli, T.vawaNotCov];
+    }
+    var plusTribal = tri[0] === "yes";
+
+    if (v2 === "indian") {
+      return { head: plusTribal ? "Federal court, state court, and tribal court." : "Federal court and state court.",
+        fed: ["yes", "Yes"], tri: tri, st: ["yes", "Yes"],
+        why: [T.fedNI, T.ch, T.chNow].concat(triWhy) };
+    }
+    if (v2 === "non") {
+      return { head: plusTribal ? "State court and tribal court. Federal court only for federal crimes." : "State court. Federal court only for federal crimes.",
+        fed: ["maybe", "Only for federal crimes"], tri: tri, st: ["yes", "Yes"],
+        why: [T.mcb, T.fedGeneral].concat(triWhy) };
+    }
+    return { head: plusTribal ? "State court and tribal court. Federal court only for federal crimes." : "State court. Federal court only for federal crimes.",
+      fed: ["maybe", "Only for federal crimes"], tri: tri, st: ["yes", "Yes"],
+      why: [T.vlNI, T.fedGeneral].concat(triWhy) };
+  }
+
+  var DIM = {
+    ic: { vals: function () { return [true, false]; }, lab: function (v) { return v ? "The place is Indian country" : "The place is not Indian country"; }, name: "whether the place is Indian country" },
+    def: { vals: function () { return ["indian", "non"]; }, lab: function (v) { return v === "indian" ? "The accused person is Indian" : "The accused person is not Indian"; }, name: "the accused person's status" },
+    vic: { vals: function () { return ["indian", "non"]; }, lab: function (v) { return v === "indian" ? "The victim is Indian" : "The victim is not Indian"; }, name: "the victim's status" },
+    mca: { vals: function () { return [true, false]; }, lab: function (v) { return v ? "It is a Major Crimes Act crime" : "It is not a Major Crimes Act crime"; }, name: "the type of crime" },
+    covered: { vals: function (c) { return c.vic === "none" ? ["justice", "none"] : ["main", "justice", "none"]; },
+      lab: function (v) { return v === "main" ? "It is VAWA violence, stalking, trafficking, or a protection order violation" : v === "justice" ? "It is obstruction of tribal justice or assault on tribal justice staff" : "It is not a VAWA covered crime"; }, name: "whether it is a VAWA crime" },
+    optin: { vals: function () { return ["yes", "no"]; }, lab: function (v) { return v === "yes" ? "The tribe has opted in" : "The tribe has not opted in"; }, name: "whether the tribe has opted in" }
+  };
+
+  function solve() {
+    var start = { ic: icValue(), def: S.def, vic: S.vic,
+      mca: S.crime === "unsure" ? "unsure" : (S.crime ? !!MCA[S.crime] : null),
+      covered: S.covered, optin: S.optin };
+    var out = [], dims = [];
+    (function go(c, conds) {
+      try { out.push({ conds: conds, r: evaluate(c) }); }
+      catch (e) {
+        if (!(e instanceof Branch)) throw e;
+        if (dims.indexOf(e.branch) < 0) dims.push(e.branch);
+        DIM[e.branch].vals(c).forEach(function (v) {
+          var n = {}; for (var k in c) n[k] = c[k]; n[e.branch] = v;
+          go(n, conds.concat(DIM[e.branch].lab(v)));
+        });
+      }
+    })(start, []);
+    return { list: out, dims: dims };
+  }
+
+  /* ---------- Rendering ---------- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+
+  function chipRow(name, pair) {
+    return '<li><span class="jx-sov-name">' + name + '</span><span class="jx-chip ' + pair[0] + '">' + esc(pair[1]) + "</span></li>";
+  }
+
+  function card(item, open) {
+    var r = item.r, h = '<div class="jx-card">';
+    if (item.conds.length) {
+      h += '<div class="jx-if">If<ul>' + item.conds.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    }
+    h += '<p class="jx-head">' + esc(r.head) + "</p>";
+    h += '<ul class="jx-sov">' + chipRow("Federal", r.fed) + chipRow("Tribal", r.tri) + chipRow("State", r.st) + "</ul>";
+    h += "<details" + (open ? " open" : "") + "><summary>Why</summary><ul>" + r.why.map(function (w) { return "<li>" + refs(w) + "</li>"; }).join("") + "</ul></details>";
+    return h + "</div>";
+  }
+
+  function ready() {
+    if (!S.place) return false;
+    if (PLACES[S.place].land && !S.land) return false;
+    if (!S.def || !S.vic) return false;
+    if (showCrime() && !S.crime) return false;
+    if (showCovered() && !S.covered) return false;
+    if (showOptin() && !S.optin) return false;
+    return true;
+  }
+
+  function renderLand() {
+    var box = $("jx-land"), p = S.place ? PLACES[S.place] : null;
+    if (!p || !p.land) { box.innerHTML = ""; return; }
+    var L = LAND[p.land];
+    var h = '<p class="jx-hint" id="land-q" style="margin-top:14px;font-weight:600;color:var(--ink)">' + esc(L.q) + '</p><div class="jx-opts" role="radiogroup" aria-labelledby="land-q">';
+    L.opts.forEach(function (o) {
+      h += '<label class="jx-opt"><input type="radio" name="land" value="' + o.v + '"' + (S.land === o.v ? " checked" : "") + "> " + esc(o.l) + "</label>";
+    });
+    box.innerHTML = h + "</div>";
+  }
+
+  function render() {
+    var note = $("jx-place-note");
+    note.innerHTML = S.place ? '<div class="jx-note">' + refs(PLACES[S.place].note) + "</div>" : "";
+    if (S.place === "unsure") $("jx-ic-help").open = true;
+
+    var sc = showCrime(), sv = showCovered(), so = showOptin();
+    $("step-crime").hidden = !sc;
+    $("step-covered").hidden = !sv;
+    $("step-optin").hidden = !so;
+    var n = 4;
+    if (sc) n++;
+    $("num-covered").textContent = n; if (sv) n++;
+    $("num-optin").textContent = n;
+    $("opt-main").hidden = S.vic === "none";
+
+    var hint = $("optin-hint");
+    var base = "NCAI's list, last updated May 2022, names two tribes with land in South Dakota: the Sisseton-Wahpeton Oyate and the Standing Rock Sioux Tribe [[38]]. Other tribes may have opted in since. Check the tribe's criminal code or ask its court.";
+    if (S.place === "laketraverse" || S.place === "standingrock") base = "This tribe is on NCAI's list of tribes using this jurisdiction, last updated May 2022 [[38]]. Confirm with the tribe's court that it still does.";
+    hint.innerHTML = refs(base);
+
+    var out = $("jx-result");
+    if (!ready()) { out.innerHTML = '<p class="jx-wait">Answer the questions above to see the result.</p>'; return; }
+    var res = solve();
+    if (res.list.length === 1) { out.innerHTML = card(res.list[0], true); return; }
+    out.innerHTML = '<p class="jx-depends">It depends on ' + listJoin(res.dims.map(function (d) { return DIM[d].name; })) + ". Here is each possibility.</p>" +
+      res.list.map(function (it) { return card(it, false); }).join("");
+  }
+
+  function listJoin(a) {
+    if (a.length < 2) return a.join("");
+    if (a.length === 2) return a[0] + " and " + a[1];
+    return a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
+  }
+
+  function renderRefs() {
+    var h = "", open = false;
+    REFS.forEach(function (r) {
+      if (r.g) { if (open) h += "</ol>"; h += "<h3>" + esc(r.g) + "</h3><ol>"; open = true; return; }
+      h += '<li id="ref-' + NUM[r.n] + '" value="' + NUM[r.n] + '"><strong>' + esc(r.t) + "</strong>. " + esc(r.s) + '. <a class="src" href="' + r.u + '" rel="noopener">' + esc(r.u.replace(/^https?:\/\//, "")) + '</a><span class="what">Supports: ' + esc(r.w) + "</span></li>";
+    });
+    $("jx-reflist").innerHTML = h + (open ? "</ol>" : "");
+  }
+
+  /* ---------- Events ---------- */
+  $("jx-place").addEventListener("change", function () { S.place = this.value; S.land = ""; renderLand(); render(); });
+  $("jx-crime").addEventListener("change", function () { S.crime = this.value; render(); });
+  $("jx-form").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.type !== "radio") return;
+    S[t.name] = t.value;
+    if (t.name === "vic" && t.value === "none" && S.covered === "main") {
+      S.covered = ""; var m = document.querySelector('input[name="covered"][value="main"]'); if (m) m.checked = false;
+    }
+    render();
+  });
+  $("jx-reset").addEventListener("click", function () {
+    S = { place: "", land: "", def: "", vic: "", crime: "", covered: "", optin: "" };
+    $("jx-form").reset(); $("jx-ic-help").open = false;
+    renderLand(); render();
+    $("jx-place").focus();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".jx-refable"), function (el) { el.innerHTML = refs(el.innerHTML); });
+  renderRefs();
+  renderLand();
+  render();
+
+  /* Exposed for automated tests only. */
+  window.__jx = { S: function () { return S; }, solve: solve, evaluate: evaluate };
+})();
+</script>
+</body>
+</html>
