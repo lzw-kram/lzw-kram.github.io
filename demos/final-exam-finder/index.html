@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Exam Finder (demo) | Lucas Wiscons</title>
+<meta name="description" content="A prototype tool that shows students their final exam slot from Northern State University's published schedule.">
+<!-- Keeps this demo out of search results so students don't mistake it for the official schedule. -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<!-- Roboto matches how the widget looks on northern.edu -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">Lucas Wiscons</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/demos/" aria-current="page">Demos</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="notice" role="note">
+      <p><strong>This is NOT an official Northern State University site or tool.</strong> It is a proof-of-concept demo developed by Dr. Lucas Wiscons. Northern State University's official dates, including finals week, are on its <a href="https://www.northern.edu/academics/academic-calendars-important-dates">Academic Calendars and Important Dates</a> page.</p>
+    </div>
+    <a class="back" href="/demos/">&larr; All demos</a>
+
+<!-- Final Exam Finder widget (same code as the embeddable version) -->
+<div id="nsu-exam-finder">
+  <h2 class="nef-title"><span>Final Exam</span> Finder</h2>
+  <p class="nef-intro">Pick your term, when your class meets, and its start time. You'll see your final exam slot from NSU's official schedule.</p>
+
+  <fieldset class="nef-step" id="nef-step-term">
+    <legend><span class="nef-num">1</span>Term</legend>
+    <div class="nef-terms" id="nef-terms"></div>
+    <p class="nef-help" id="nef-term-note" hidden></p>
+  </fieldset>
+
+  <fieldset class="nef-step">
+    <legend><span class="nef-num">2</span>How does this class meet?</legend>
+    <div class="nef-toggle-row">
+      <label class="nef-choice"><input type="radio" name="nef-mode" value="inperson" checked><span>In person</span></label>
+      <label class="nef-choice"><input type="radio" name="nef-mode" value="online"><span>Online</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="nef-step" id="nef-step-days">
+    <legend><span class="nef-num">3</span>What days does it meet?</legend>
+    <p class="nef-help">Tap every day the class meets.</p>
+    <div class="nef-days" id="nef-days">
+      <button type="button" data-day="0" aria-pressed="false">Mon</button>
+      <button type="button" data-day="1" aria-pressed="false">Tue</button>
+      <button type="button" data-day="2" aria-pressed="false">Wed</button>
+      <button type="button" data-day="3" aria-pressed="false">Thu</button>
+      <button type="button" data-day="4" aria-pressed="false">Fri</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="nef-step" id="nef-step-time">
+    <legend><span class="nef-num">4</span>What time does it start?</legend>
+    <label class="nef-sr" for="nef-time">Class start time</label>
+    <select id="nef-time"></select>
+  </fieldset>
+
+  <div class="nef-result-wrap" id="nef-result" aria-live="polite"></div>
+
+  <details class="nef-chart" id="nef-chart">
+    <summary>See the full <span id="nef-chart-term"></span> exam chart</summary>
+    <div class="nef-chart-inner">
+      <ul class="nef-legend">
+        <li><strong>X</strong> = classes whose first meeting of the week is Monday, Wednesday, or Friday</li>
+        <li><strong>Y</strong> = classes whose first meeting of the week is Tuesday or Thursday</li>
+        <li>Classes that start on the half hour (8:30, 9:30, etc.) use the hour before (8 AM, 9 AM, etc.)</li>
+      </ul>
+      <div class="nef-table-scroll" id="nef-table"></div>
+    </div>
+  </details>
+
+  <div class="nef-notes">
+    <p class="nef-notes-title">Good to know</p>
+    <ul>
+      <li><strong>Check your syllabus.</strong> Some instructors set a different final exam time.</li>
+      <li><strong>Online classes</strong> don't have a scheduled final exam time. Check your syllabus.</li>
+      <li><strong>Evening classes</strong> (starting 4 PM or later) have their final at the regular class time during finals week.</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+#nsu-exam-finder{
+  --nef-maroon:#990033; --nef-maroon-dark:#7a0029; --nef-gold:#ffcc66;
+  --nef-ink:#333333; --nef-ink-2:#3b3b3b; --nef-muted:#575a5d;
+  --nef-line:#dcdcdc; --nef-soft:#f7f7f7; --nef-head:#343a40;
+  font-family:fntRoboto, Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color:var(--nef-ink-2); font-size:16px; line-height:1.5;
+  max-width:760px; margin:0 auto; text-align:left;
+}
+#nsu-exam-finder *, #nsu-exam-finder *::before, #nsu-exam-finder *::after{box-sizing:border-box;}
+#nsu-exam-finder [hidden]{display:none !important;}
+#nsu-exam-finder .nef-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+#nsu-exam-finder .nef-title{
+  font-family:inherit; font-size:32px; font-weight:500; line-height:1.15; text-transform:uppercase;
+  color:var(--nef-ink-2); margin:0 0 8px; letter-spacing:0;
+}
+#nsu-exam-finder .nef-title span{color:var(--nef-maroon);}
+#nsu-exam-finder .nef-intro{margin:0 0 20px; color:var(--nef-muted);}
+
+/* Steps */
+#nsu-exam-finder .nef-step{border:0; padding:0; margin:0 0 20px; min-width:0;}
+#nsu-exam-finder .nef-step legend{
+  display:flex; align-items:center; gap:10px; padding:0; margin:0 0 10px;
+  font-size:15px; font-weight:700; text-transform:uppercase; color:var(--nef-ink); letter-spacing:.02em;
+}
+#nsu-exam-finder .nef-num{
+  display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+  background:var(--nef-maroon); color:#fff; font-size:14px; font-weight:700;
+}
+#nsu-exam-finder .nef-help{margin:-4px 0 10px; font-size:14px; color:var(--nef-muted);}
+
+/* Radio "cards" (term + format) */
+#nsu-exam-finder .nef-terms{display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;}
+#nsu-exam-finder .nef-toggle-row{display:flex; flex-wrap:wrap; gap:8px;}
+#nsu-exam-finder .nef-choice{position:relative; display:block; cursor:pointer; margin:0;}
+#nsu-exam-finder .nef-choice input{position:absolute; opacity:0; width:1px; height:1px;}
+#nsu-exam-finder .nef-choice span{
+  display:block; padding:12px 18px; border:1px solid #bdbdbd; background:#fff; color:var(--nef-ink);
+  font-weight:600; text-transform:uppercase; font-size:15px; line-height:1.25; transition:background .15s, color .15s, border-color .15s;
+}
+#nsu-exam-finder .nef-choice small{display:block; margin-top:3px; font-size:13px; font-weight:400; text-transform:none; color:var(--nef-muted);}
+#nsu-exam-finder .nef-choice:hover span{border-color:var(--nef-maroon);}
+#nsu-exam-finder .nef-choice input:checked + span{background:var(--nef-maroon); border-color:var(--nef-maroon); color:#fff;}
+#nsu-exam-finder .nef-choice input:checked + span small{color:rgba(255,255,255,.85);}
+#nsu-exam-finder .nef-choice input:focus-visible + span{outline:3px solid var(--nef-gold); outline-offset:2px;}
+
+/* Day toggles */
+#nsu-exam-finder .nef-days{display:flex; flex-wrap:wrap; gap:8px;}
+#nsu-exam-finder .nef-days button{
+  appearance:none; -webkit-appearance:none; font:inherit; cursor:pointer; margin:0;
+  min-width:64px; padding:12px 14px; border:1px solid #bdbdbd; border-radius:0; background:#fff;
+  color:var(--nef-ink); font-weight:600; text-transform:uppercase; font-size:15px; line-height:1.25; box-shadow:none;
+  transition:background .15s, color .15s, border-color .15s;
+}
+#nsu-exam-finder .nef-days button:hover{border-color:var(--nef-maroon); background:#fff; color:var(--nef-ink);}
+#nsu-exam-finder .nef-days button[aria-pressed="true"]{background:var(--nef-maroon); border-color:var(--nef-maroon); color:#fff;}
+#nsu-exam-finder .nef-days button:focus-visible{outline:3px solid var(--nef-gold); outline-offset:2px;}
+
+/* Time select */
+#nsu-exam-finder select{
+  font:inherit; font-size:16px; color:var(--nef-ink); background:#fff; border:1px solid #bdbdbd; border-radius:0;
+  padding:11px 40px 11px 14px; min-width:240px; max-width:100%; margin:0; height:auto;
+  appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg, transparent 50%, #990033 50%), linear-gradient(135deg, #990033 50%, transparent 50%);
+  background-position:calc(100% - 20px) 52%, calc(100% - 14px) 52%; background-size:6px 6px; background-repeat:no-repeat;
+}
+#nsu-exam-finder select:focus-visible{outline:3px solid var(--nef-gold); outline-offset:2px;}
+
+/* Result */
+#nsu-exam-finder .nef-result-wrap{margin:8px 0 20px;}
+#nsu-exam-finder .nef-empty{background:var(--nef-soft); border:1px dashed #c8c8c8; padding:18px 20px; color:var(--nef-muted); margin:0;}
+#nsu-exam-finder .nef-card{border:1px solid var(--nef-line);}
+#nsu-exam-finder .nef-card-head{background:var(--nef-maroon); color:#fff; padding:18px 22px 20px;}
+#nsu-exam-finder .nef-eyebrow{margin:0 0 4px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--nef-gold);}
+#nsu-exam-finder .nef-big{margin:0; font-size:28px; font-weight:500; line-height:1.2; color:#fff;}
+#nsu-exam-finder .nef-time{margin:4px 0 0; font-size:22px; font-weight:300; color:#fff;}
+#nsu-exam-finder .nef-card-body{background:#fff; padding:18px 22px 20px;}
+#nsu-exam-finder .nef-callout{border-left:5px solid var(--nef-gold); background:#fff8e6; padding:10px 14px; margin:0 0 16px; color:var(--nef-ink);}
+#nsu-exam-finder .nef-cal{display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--nef-line);}
+#nsu-exam-finder .nef-cal label{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--nef-muted); flex:1 1 220px; margin:0;}
+#nsu-exam-finder .nef-cal input{font:inherit; font-size:16px; padding:10px 12px; border:1px solid #bdbdbd; border-radius:0; color:var(--nef-ink); width:100%; margin:0;}
+#nsu-exam-finder .nef-cal input:focus-visible{outline:3px solid var(--nef-gold); outline-offset:1px;}
+#nsu-exam-finder .nef-btn{
+  appearance:none; -webkit-appearance:none; font:inherit; cursor:pointer; margin:0; border:0; border-radius:0; box-shadow:none;
+  background:var(--nef-gold); color:var(--nef-maroon); font-weight:600; text-transform:uppercase; font-size:15px; padding:13px 26px; line-height:1.2;
+  transition:background .15s, color .15s;
+}
+#nsu-exam-finder .nef-btn:hover{background:var(--nef-maroon); color:#fff;}
+#nsu-exam-finder .nef-btn:focus-visible{outline:3px solid var(--nef-maroon); outline-offset:2px;}
+
+/* Full chart */
+#nsu-exam-finder .nef-chart{border-top:1px solid var(--nef-line); border-bottom:1px solid var(--nef-line); margin:0 0 20px;}
+#nsu-exam-finder .nef-chart summary{
+  cursor:pointer; padding:14px 0; font-weight:600; text-transform:uppercase; color:var(--nef-maroon); font-size:15px; list-style:none;
+}
+#nsu-exam-finder .nef-chart summary::-webkit-details-marker{display:none;}
+#nsu-exam-finder .nef-chart summary::before{content:"+"; display:inline-block; width:22px; font-weight:700;}
+#nsu-exam-finder .nef-chart[open] summary::before{content:"\2212";}
+#nsu-exam-finder .nef-chart summary:focus-visible{outline:3px solid var(--nef-gold); outline-offset:2px;}
+#nsu-exam-finder .nef-chart-inner{padding:0 0 18px;}
+#nsu-exam-finder .nef-legend{margin:0 0 12px; padding-left:20px; font-size:14px; color:var(--nef-muted);}
+#nsu-exam-finder .nef-legend li{margin:2px 0;}
+#nsu-exam-finder .nef-table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+#nsu-exam-finder table{border-collapse:collapse; width:100%; min-width:620px; font-size:14px; margin:0; background:#fff;}
+#nsu-exam-finder th, #nsu-exam-finder td{border:1px solid #dee2e6; padding:8px 10px; text-align:left; vertical-align:top;}
+#nsu-exam-finder thead th{background:var(--nef-head); color:#fff; font-weight:700;}
+#nsu-exam-finder tbody th{font-weight:400; white-space:nowrap; background:#fafafa; color:var(--nef-ink);}
+#nsu-exam-finder td.nef-hit{background:var(--nef-gold); color:var(--nef-maroon); font-weight:700; outline:2px solid var(--nef-maroon); outline-offset:-2px;}
+
+/* Notes */
+#nsu-exam-finder .nef-notes{background:var(--nef-soft); padding:16px 20px;}
+#nsu-exam-finder .nef-notes-title{margin:0 0 6px; font-size:14px; font-weight:700; text-transform:uppercase; color:var(--nef-ink);}
+#nsu-exam-finder .nef-notes ul{margin:0; padding-left:20px; font-size:15px;}
+#nsu-exam-finder .nef-notes li{margin:4px 0;}
+
+@media (max-width:560px){
+  #nsu-exam-finder .nef-title{font-size:26px;}
+  #nsu-exam-finder .nef-big{font-size:23px;}
+  #nsu-exam-finder .nef-time{font-size:19px;}
+  #nsu-exam-finder .nef-terms{grid-template-columns:1fr;}
+  #nsu-exam-finder .nef-days button{flex:1 1 0; min-width:0; padding:12px 6px;}
+  #nsu-exam-finder .nef-toggle-row .nef-choice{flex:1 1 0;}
+  #nsu-exam-finder .nef-toggle-row .nef-choice span{text-align:center;}
+  #nsu-exam-finder select{width:100%;}
+  #nsu-exam-finder .nef-btn{width:100%;}
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     EDIT HERE EACH TERM
+     ---------------------------------------------------------------------
+     Copy each term's chart from the Registrar exactly as printed.
+     - One line per exam day (dates as "YYYY-MM-DD").
+     - Each cell is keyed by the exam's start time: "7:30", "9:45",
+       "12:00", "2:15", or "4:30" (see PERIODS below).
+     - Write cells the way the chart does: "X 10 AM", "Y NOON", "X 3 PM".
+     - Anything else (for example "ENGL 033-Ball") still shows in the
+       full chart but isn't used for lookups.
+     - Terms disappear on their own after their last exam day.
+     ===================================================================== */
+  var PERIODS = {
+    "7:30":  { start: "07:30", end: "09:30", label: "7:30 \u2013 9:30 AM" },
+    "9:45":  { start: "09:45", end: "11:45", label: "9:45 \u2013 11:45 AM" },
+    "12:00": { start: "12:00", end: "14:00", label: "Noon \u2013 2 PM" },
+    "2:15":  { start: "14:15", end: "16:15", label: "2:15 \u2013 4:15 PM" },
+    "4:30":  { start: "16:30", end: "18:30", label: "4:30 \u2013 6:30 PM" }
+  };
+
+  var TERMS = [
+    { name: "Fall 2026", days: {
+      "2026-12-10": { "9:45": "Y 3 PM",  "12:00": "X 10 AM", "2:15": "Y 11 AM", "4:30": "ENGL 033-Ball" },
+      "2026-12-11": { "9:45": "Y 9 AM",  "12:00": "X 3 PM",  "2:15": "X 2 PM" },
+      "2026-12-14": { "9:45": "Y 10 AM", "12:00": "Y 8 AM",  "2:15": "X 1 PM" },
+      "2026-12-15": { "9:45": "X NOON",  "12:00": "Y 2 PM",  "2:15": "X 9 AM" },
+      "2026-12-16": { "7:30": "Y 1 PM", "9:45": "X 11 AM", "12:00": "Y NOON", "2:15": "X 8 AM" }
+    }},
+    { name: "Spring 2027", days: {
+      "2027-05-03": { "9:45": "Y 9 AM",  "12:00": "X 3 PM",  "2:15": "X 2 PM" },
+      "2027-05-04": { "9:45": "Y 10 AM", "12:00": "Y 8 AM",  "2:15": "X 1 PM" },
+      "2027-05-05": { "9:45": "X NOON",  "12:00": "Y 2 PM",  "2:15": "X 9 AM" },
+      "2027-05-06": { "9:45": "Y 1 PM",  "12:00": "X 11 AM", "2:15": "Y NOON" },
+      "2027-05-07": { "7:30": "X 8 AM", "9:45": "Y 3 PM", "12:00": "X 10 AM", "2:15": "Y 11 AM" }
+    }},
+    { name: "Fall 2027", days: {
+      "2027-12-13": { "9:45": "Y 10 AM", "12:00": "Y 8 AM",  "2:15": "X 1 PM" },
+      "2027-12-14": { "9:45": "X NOON",  "12:00": "Y 2 PM",  "2:15": "X 9 AM" },
+      "2027-12-15": { "9:45": "Y 1 PM",  "12:00": "X 11 AM", "2:15": "Y NOON" },
+      "2027-12-16": { "9:45": "X 8 AM",  "12:00": "Y 3 PM",  "2:15": "X 10 AM" },
+      "2027-12-17": { "7:30": "Y 11 AM", "9:45": "Y 9 AM", "12:00": "X 3 PM", "2:15": "X 2 PM" }
+    }}
+  ];
+  /* ======================= END OF EDITABLE SECTION ===================== */
+
+  var root = document.getElementById("nsu-exam-finder");
+  if (!root) return;
+
+  var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var PERIOD_ORDER = Object.keys(PERIODS).sort(function (a, b) { return PERIODS[a].start < PERIODS[b].start ? -1 : 1; });
+  var EVENING = "evening";
+
+  // ---------- helpers ----------
+  function $(sel) { return root.querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function toDate(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); } // local date, no timezone shift
+  function longDate(iso) { var d = toDate(iso); return WEEKDAYS[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+  function rangeLabel(dates) {
+    var a = toDate(dates[0]), b = toDate(dates[dates.length - 1]);
+    var ma = MONTHS[a.getMonth()].slice(0, 3), mb = MONTHS[b.getMonth()].slice(0, 3);
+    return a.getMonth() === b.getMonth() ? ma + " " + a.getDate() + "\u2013" + b.getDate() : ma + " " + a.getDate() + " \u2013 " + mb + " " + b.getDate();
+  }
+  function clock(mins) { // 630 -> "10:30 AM"
+    var h = Math.floor(mins / 60), m = mins % 60, ap = h >= 12 ? "PM" : "AM", h12 = h % 12 || 12;
+    return h12 + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+  }
+
+  // Turns "X 10 AM" / "Y NOON" / "X 3 PM" into { group:"X", hour:10 }.
+  function parseCell(txt) {
+    var m = /^\s*([XY])\s*(NOON|\d{1,2})\s*(AM|PM)?\s*$/i.exec(txt || "");
+    if (!m) return null;
+    var noon = m[2].toUpperCase() === "NOON";
+    var h = noon ? 12 : parseInt(m[2], 10), ap = (m[3] || "").toUpperCase();
+    if (!noon) {
+      if (ap === "PM" && h < 12) h += 12;
+      else if (ap === "AM" && h === 12) h = 0;
+      else if (!ap && h < 8) h += 12; // "X 3" means 3 PM
+    }
+    return { group: m[1].toUpperCase(), hour: h };
+  }
+
+  // ---------- prepare terms ----------
+  TERMS.forEach(function (t) {
+    t.dates = Object.keys(t.days).sort();
+    t.index = {};
+    t.dates.forEach(function (iso) {
+      Object.keys(t.days[iso]).forEach(function (pk) {
+        var cell = parseCell(t.days[iso][pk]);
+        if (!cell) return;
+        var key = cell.group + cell.hour;
+        if (t.index[key] && window.console) console.warn("[Exam Finder] " + t.name + ": " + key + " appears twice in the chart.");
+        t.index[key] = { date: iso, period: pk, label: t.days[iso][pk].trim() };
+      });
+    });
+  });
+
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var visible = TERMS.filter(function (t) { return toDate(t.dates[t.dates.length - 1]) >= today; });
+  var noUpcoming = visible.length === 0;
+  if (noUpcoming) visible = TERMS.slice(-1);
+  visible.sort(function (a, b) { return a.dates[0] < b.dates[0] ? -1 : 1; });
+
+  // ---------- state ----------
+  var state = { term: visible[0], mode: "inperson", days: [false, false, false, false, false], start: "" };
+  var lastExam = null;
+
+  // ---------- build controls ----------
+  var termsBox = $("#nef-terms");
+  termsBox.innerHTML = visible.map(function (t, i) {
+    return '<label class="nef-choice"><input type="radio" name="nef-term" value="' + i + '"' + (i === 0 ? " checked" : "") + '>' +
+      "<span>" + esc(t.name) + "<small>Finals: " + rangeLabel(t.dates) + "</small></span></label>";
+  }).join("");
+  if (noUpcoming) {
+    var note = $("#nef-term-note");
+    note.textContent = "The schedule for the next term hasn't been posted here yet. Showing the most recent term.";
+    note.hidden = false;
+  }
+
+  var sel = $("#nef-time"), opts = ['<option value="">Choose a start time</option>'];
+  for (var m = 8 * 60; m <= 15 * 60 + 30; m += 30) {
+    opts.push('<option value="' + m + '">' + clock(m) + (m === 720 ? " (noon)" : "") + "</option>");
+  }
+  opts.push('<option value="' + EVENING + '">4:00 PM or later (evening class)</option>');
+  sel.innerHTML = opts.join("");
+
+  // ---------- events ----------
+  termsBox.addEventListener("change", function (e) { state.term = visible[+e.target.value]; render(); });
+  root.querySelectorAll('input[name="nef-mode"]').forEach(function (r) {
+    r.addEventListener("change", function () { state.mode = r.value; render(); });
+  });
+  $("#nef-days").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-day]");
+    if (!b) return;
+    var i = +b.getAttribute("data-day");
+    state.days[i] = !state.days[i];
+    b.setAttribute("aria-pressed", state.days[i] ? "true" : "false");
+    render();
+  });
+  sel.addEventListener("change", function () { state.start = sel.value; render(); });
+
+  // ---------- core lookup ----------
+  function lookup() {
+    if (state.mode === "online") return { kind: "online" };
+    var first = state.days.indexOf(true);
+    if (first === -1 || !state.start) return { kind: "incomplete", needDays: first === -1, needTime: !state.start };
+    if (state.start === EVENING) return { kind: "evening" };
+    var mins = +state.start, hour = Math.floor(mins / 60);
+    var group = (first === 0 || first === 2 || first === 4) ? "X" : "Y";
+    var hit = state.term.index[group + hour];
+    return { kind: hit ? "exam" : "missing", first: first, mins: mins, hour: hour, group: group, hit: hit };
+  }
+
+  // ---------- render ----------
+  function render() {
+    var online = state.mode === "online";
+    $("#nef-step-days").hidden = online;
+    $("#nef-step-time").hidden = online;
+
+    var r = lookup(), t = state.term, out = $("#nef-result"), html = "";
+    var finals = longDate(t.dates[0]).replace(/, \d{4}$/, "") + " \u2013 " + longDate(t.dates[t.dates.length - 1]);
+    lastExam = null;
+
+    if (r.kind === "incomplete") {
+      var need = r.needDays && r.needTime ? "the days your class meets and its start time" : r.needDays ? "the days your class meets" : "your class start time";
+      html = '<p class="nef-empty">Your exam time will show here. Next, pick ' + need + ".</p>";
+    } else if (r.kind === "online") {
+      html = card("Online class \u00b7 " + t.name, "No scheduled exam time", "",
+        '<p class="nef-callout"><strong>Check your syllabus.</strong> Online classes don\'t have a set time on the final exam schedule. Your syllabus will tell you when and how your final works.</p>');
+    } else if (r.kind === "evening") {
+      html = card("Evening class \u00b7 " + t.name, "Your regular class time", "During finals week: " + finals,
+        '<p class="nef-callout"><strong>Check your syllabus</strong> for the exact day. Some instructors set a different final exam time.</p>');
+    } else if (r.kind === "missing") {
+      html = '<p class="nef-empty">We couldn\'t find that class time on the ' + esc(t.name) + " chart. Check your syllabus or ask your instructor.</p>";
+    } else {
+      var p = PERIODS[r.hit.period];
+      lastExam = { term: t.name, date: r.hit.date, period: p };
+      html = card("Your final exam \u00b7 " + t.name, longDate(r.hit.date), p.label,
+        '<p class="nef-callout"><strong>Check your syllabus.</strong> Some instructors set a different final exam time.</p>' +
+        '<div class="nef-cal"><label>Class name for your calendar (optional)<input type="text" id="nef-course" maxlength="60" placeholder="e.g., CJUS 201" autocomplete="off"></label>' +
+        '<button type="button" class="nef-btn" id="nef-ics">Add to calendar</button></div>');
+    }
+
+    out.innerHTML = html;
+    var btn = $("#nef-ics");
+    if (btn) btn.addEventListener("click", downloadIcs);
+    renderChart(r.kind === "exam" ? r.hit : null);
+  }
+
+  function card(eyebrow, big, time, body) {
+    return '<div class="nef-card"><div class="nef-card-head"><p class="nef-eyebrow">' + esc(eyebrow) + '</p><p class="nef-big">' + esc(big) + "</p>" +
+      (time ? '<p class="nef-time">' + esc(time) + "</p>" : "") + '</div><div class="nef-card-body">' + body + "</div></div>";
+  }
+
+  function renderChart(hit) {
+    var t = state.term;
+    $("#nef-chart-term").textContent = t.name;
+    var rows = PERIOD_ORDER.filter(function (pk) { return t.dates.some(function (d) { return t.days[d][pk]; }); });
+    var h = "<table><caption class=\"nef-sr\">" + esc(t.name) + " final exam schedule</caption><thead><tr><th scope=\"col\">Exam time</th>" +
+      t.dates.map(function (d) { var x = toDate(d); return '<th scope="col">' + WEEKDAYS[x.getDay()] + ", " + MONTHS[x.getMonth()].slice(0, 3) + " " + x.getDate() + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (pk) {
+      h += '<tr><th scope="row">' + esc(PERIODS[pk].label) + "</th>";
+      t.dates.forEach(function (d) {
+        var v = t.days[d][pk] || "", isHit = hit && hit.date === d && hit.period === pk;
+        h += "<td" + (isHit ? ' class="nef-hit"' : "") + ">" + esc(v) + (isHit ? '<span class="nef-sr"> (your exam)</span>' : "") + "</td>";
+      });
+      h += "</tr>";
+    });
+    $("#nef-table").innerHTML = h + "</tbody></table>";
+  }
+
+  // ---------- calendar file ----------
+  function icsText(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function downloadIcs() {
+    if (!lastExam) return;
+    var input = $("#nef-course"), course = input ? input.value.trim() : "";
+    var day = lastExam.date.replace(/-/g, "");
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    var lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Northern State University//Final Exam Finder//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VTIMEZONE", "TZID:America/Chicago",
+      "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0600", "TZOFFSETTO:-0500", "TZNAME:CDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+      "BEGIN:STANDARD", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0600", "TZNAME:CST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
+      "END:VTIMEZONE",
+      "BEGIN:VEVENT",
+      "UID:" + day + "-" + lastExam.period.start.replace(":", "") + "-" + Math.random().toString(36).slice(2, 10) + "@exam-finder.northern.edu",
+      "DTSTAMP:" + stamp,
+      "DTSTART;TZID=America/Chicago:" + day + "T" + lastExam.period.start.replace(":", "") + "00",
+      "DTEND;TZID=America/Chicago:" + day + "T" + lastExam.period.end.replace(":", "") + "00",
+      "SUMMARY:" + icsText("Final exam" + (course ? ": " + course : "")),
+      "DESCRIPTION:" + icsText("From NSU's " + lastExam.term + " final exam schedule. Check your syllabus: some instructors set a different final exam time."),
+      "END:VEVENT", "END:VCALENDAR"
+    ];
+    var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = "final-exam" + (course ? "-" + course.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+
+  render();
+})();
+</script>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">&copy; 2026 Lucas Wiscons</div>
+</footer>
+</body>
+</html>
