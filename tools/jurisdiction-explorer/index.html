@@ -40,8 +40,10 @@
   .jx-out h2 { font-size: 27px; margin: 0 0 12px; }
   .jx-wait { color: var(--muted); border: 1px dashed #c8ced5; border-radius: 8px; padding: 16px 20px; margin: 0; }
   .jx-card { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 0 0 14px; }
-  .jx-if { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
-  .jx-if ul { margin: 2px 0 0; padding-left: 20px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink); font-size: 16px; }
+  .jx-tags { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+  .jx-tag { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid #c9d9e5; border-radius: 4px; background: #eef4f8; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .jx-tag .k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
+  .jx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .jx-head { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 12px; }
   .jx-sov { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 6px; }
   .jx-sov li { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; font-size: 17px; }
@@ -475,13 +477,13 @@
   }
 
   var DIM = {
-    ic: { vals: function () { return [true, false]; }, lab: function (v) { return v ? "The place is Indian country" : "The place is not Indian country"; }, name: "whether the place is Indian country" },
-    def: { vals: function () { return ["indian", "non"]; }, lab: function (v) { return v === "indian" ? "The accused person is Indian" : "The accused person is not Indian"; }, name: "the accused person's status" },
-    vic: { vals: function () { return ["indian", "non"]; }, lab: function (v) { return v === "indian" ? "The victim is Indian" : "The victim is not Indian"; }, name: "the victim's status" },
-    mca: { vals: function () { return [true, false]; }, lab: function (v) { return v ? "It is a Major Crimes Act crime" : "It is not a Major Crimes Act crime"; }, name: "the type of crime" },
+    ic: { vals: function () { return [true, false]; }, key: "Place", lab: function (v) { return v ? "Indian country" : "Not Indian country"; }, name: "whether the place is Indian country" },
+    def: { vals: function () { return ["indian", "non"]; }, key: "Accused", lab: function (v) { return v === "indian" ? "Indian" : "Not Indian"; }, name: "the accused person's status" },
+    vic: { vals: function () { return ["indian", "non"]; }, key: "Victim", lab: function (v) { return v === "indian" ? "Indian" : "Not Indian"; }, name: "the victim's status" },
+    mca: { vals: function () { return [true, false]; }, key: "Major Crimes Act", lab: function (v) { return v ? "Yes" : "No"; }, name: "the type of crime" },
     covered: { vals: function (c) { return c.vic === "none" ? ["justice", "none"] : ["main", "justice", "none"]; },
-      lab: function (v) { return v === "main" ? "It is VAWA violence, stalking, trafficking, or a protection order violation" : v === "justice" ? "It is obstruction of tribal justice or assault on tribal justice staff" : "It is not a VAWA covered crime"; }, name: "whether it is a VAWA crime" },
-    optin: { vals: function () { return ["yes", "no"]; }, lab: function (v) { return v === "yes" ? "The tribe has opted in" : "The tribe has not opted in"; }, name: "whether the tribe has opted in" }
+      key: "VAWA crime", lab: function (v) { return v === "main" ? "Violence, stalking, trafficking, or protection order" : v === "justice" ? "Obstruction or assault on tribal justice staff" : "No"; }, name: "whether it is a VAWA crime" },
+    optin: { vals: function () { return ["yes", "no"]; }, key: "Tribe opted in", lab: function (v) { return v === "yes" ? "Yes" : "No"; }, name: "whether the tribe has opted in" }
   };
 
   function solve() {
@@ -496,7 +498,7 @@
         if (dims.indexOf(e.branch) < 0) dims.push(e.branch);
         DIM[e.branch].vals(c).forEach(function (v) {
           var n = {}; for (var k in c) n[k] = c[k]; n[e.branch] = v;
-          go(n, conds.concat(DIM[e.branch].lab(v)));
+          go(n, conds.concat({ dim: e.branch, v: v, key: DIM[e.branch].key, val: DIM[e.branch].lab(v) }));
         });
       }
     })(start, []);
@@ -513,7 +515,9 @@
   function card(item, open) {
     var r = item.r, h = '<div class="jx-card">';
     if (item.conds.length) {
-      h += '<div class="jx-if">If<ul>' + item.conds.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+      h += '<ul class="jx-tags"><li class="jx-sr">When</li>' + item.conds.map(function (x) {
+        return '<li class="jx-tag"><span class="k">' + esc(x.key) + '<span class="jx-sr">:</span></span>' + esc(x.val) + "</li>";
+      }).join("") + "</ul>";
     }
     h += '<p class="jx-head">' + esc(r.head) + "</p>";
     h += '<ul class="jx-sov">' + chipRow("Federal", r.fed) + chipRow("Tribal", r.tri) + chipRow("State", r.st) + "</ul>";
