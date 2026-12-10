@@ -102,3 +102,14 @@ p { margin: 0 0 18px; }
   .photo { width: 140px; height: 140px; }
   .photo.initials { font-size: 44px; }
 }
+
+/* Long-form pages (e.g., /ai/) */
+.prose > * { max-width: 740px; }
+.prose h1 { margin-bottom: 28px; }
+.prose h2 { font-size: 27px; margin: 48px 0 14px; padding-top: 4px; }
+.prose ul, .prose ol { padding-left: 26px; margin: 0 0 20px; }
+.prose li { margin: 0 0 14px; padding-left: 4px; }
+.prose li::marker { color: var(--accent); font-weight: 600; }
+@media (max-width: 640px) {
+  .prose h2 { font-size: 23px; margin-top: 38px; }
+}
