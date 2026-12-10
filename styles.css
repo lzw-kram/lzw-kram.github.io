@@ -113,3 +113,19 @@ p { margin: 0 0 18px; }
 @media (max-width: 640px) {
   .prose h2 { font-size: 23px; margin-top: 38px; }
 }
+
+/* Tools page */
+.group-title { font-size: 26px; margin: 44px 0 12px; }
+.group-note { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 4px; }
+.group-note p { margin: 0 0 8px; }
+.card-list { margin-top: 18px; }
+.card h3 { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0 0 6px; color: var(--accent); }
+.card.has-icon { display: grid; grid-template-columns: 96px 1fr; gap: 22px; align-items: start; }
+.card-icon { width: 96px; height: 96px; border-radius: 12px; display: block; }
+.card-cta { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--accent); }
+.card:hover .card-cta { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .card.has-icon { grid-template-columns: 1fr; gap: 12px; }
+  .card-icon { width: 64px; height: 64px; border-radius: 10px; }
+  .group-title { font-size: 23px; }
+}
