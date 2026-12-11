@@ -241,9 +241,8 @@
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
-  .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .side { display: flex; flex-direction: column; gap: 12px; }   /* grows with its content: no inner scroll bar */
   .side aside.panel { position: static; max-height: none; overflow: visible; }
-  @media (max-width: 900px) { .side { position: static; max-height: none; overflow: visible; } }
   .defbox h4.defh { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); }
   .panel details.yrs { border-top: 0; padding: 0; margin: 14px 0 2px; }
   .panel details.yrs summary { font-size: 16px; font-weight: 700; }
