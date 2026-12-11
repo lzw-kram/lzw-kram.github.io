@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Visualizations: interactive maps and charts by Lucas Wiscons">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,9 +42,15 @@
          data-place: one place (us, sd, ...)   data-topic: one or more topics, space-separated
          data-format: map and/or chart, space-separated. Filters and topic pills build themselves from these tags.
          Labels for tag values live in the GROUPS list in the script at the bottom of this page. -->
-    <form class="filters" id="filters" aria-label="Filter visualizations" hidden></form>
-    <p class="filter-status" id="filterStatus" aria-live="polite" hidden></p>
-
+    <div class="vis-layout" id="visLayout">
+      <aside class="vis-filters" id="filterPanel" hidden>
+        <details id="filterBox" open>
+          <summary class="filters-summary">Filters <span class="filters-count" id="filterCount"></span></summary>
+          <form class="filters" id="filters" aria-label="Filter visualizations"></form>
+        </details>
+      </aside>
+      <div class="vis-results">
+        <p class="filter-status" id="filterStatus" aria-live="polite"></p>
     <ul class="card-list" id="visList">
       <li data-place="sd" data-topic="crime-rates tribal" data-format="map chart">
         <a class="card has-icon" href="/vis/sd/">
@@ -91,6 +97,8 @@
         </a>
       </li>
     </ul>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -98,8 +106,8 @@
   <div class="wrap">&copy; 2026 Lucas Wiscons · Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</div>
 </footer>
 <script>
-// Visualizations filters. Place and Format: one choice each. Topic: pick several; an item must have
-// every selected topic. Choices are kept in the URL (e.g. /vis/?place=sd&topic=crime-rates,tribal).
+// Visualizations filters. Place and Format: one choice each (radio). Topic: check one or more; an item
+// must have every checked topic. Choices are kept in the URL (e.g. /vis/?place=sd&topic=crime-rates,tribal).
 (function () {
   // Labels for tag values. Add a line when you create a new tag; unlabeled values are shown as-is.
   var GROUPS = [
@@ -108,78 +116,73 @@
       values: { 'crime-rates': 'Crime rates', incarceration: 'Incarceration', 'data-reporting': 'Data reporting', tribal: 'Tribal nations' } },
     { key: 'format', label: 'Format', values: { map: 'Maps', chart: 'Charts' } }
   ];
-  var form = document.getElementById('filters'), status = document.getElementById('filterStatus');
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('filters'), status = $('filterStatus'), panel = $('filterPanel'), box = $('filterBox'), countEl = $('filterCount');
   var items = Array.prototype.slice.call(document.querySelectorAll('#visList > li'));
   if (!form || !items.length) return;
 
   function tags(li, key) { return (li.getAttribute('data-' + key) || '').split(/\s+/).filter(Boolean); }
   function label(g, v) { return g.values[v] || v.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
   function groupOf(key) { return GROUPS.filter(function (g) { return g.key === key; })[0]; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
   // Topic pills on each card
   items.forEach(function (li) {
     var cta = li.querySelector('.card-cta'), t = tags(li, 'topic');
     if (!cta || !t.length) return;
-    var box = document.createElement('span'); box.className = 'card-topics';
-    t.forEach(function (v) { var s = document.createElement('span'); s.className = 'pill'; s.textContent = label(groupOf('topic'), v); box.appendChild(s); });
-    cta.parentNode.insertBefore(box, cta);
+    var pills = el('span', 'card-topics');
+    t.forEach(function (v) { pills.appendChild(el('span', 'pill', label(groupOf('topic'), v))); });
+    cta.parentNode.insertBefore(pills, cta);
   });
 
-  // One row per group, using only values that some card actually has
+  // One fieldset per group, using only values that some card actually has
   var params = new URLSearchParams(location.search), active = [];
   GROUPS.forEach(function (g) {
     var present = {};
     items.forEach(function (li) { tags(li, g.key).forEach(function (v) { present[v] = true; }); });
     var vals = Object.keys(g.values).filter(function (v) { return present[v]; })
       .concat(Object.keys(present).filter(function (v) { return !(v in g.values); }).sort());
-    if (vals.length < 2) return;                     // nothing to choose between yet
-    var row = document.createElement('div'); row.className = 'filter-group';
-    row.setAttribute('role', g.multi ? 'group' : 'radiogroup'); row.setAttribute('aria-labelledby', 'fl-' + g.key);
-    var lab = document.createElement('span'); lab.className = 'filter-label'; lab.id = 'fl-' + g.key;
-    lab.textContent = g.label;
-    if (g.multi) { var hint = document.createElement('span'); hint.className = 'filter-hint'; hint.textContent = ' (pick one or more)'; lab.appendChild(hint); }
-    row.appendChild(lab);
+    if (vals.length < 2) return;                      // nothing to choose between yet
+    var fs = el('div', 'filter-group'), head = el('div', 'filter-head'), title = el('span', 'filter-title', g.label),
+        opts = el('div', 'filter-options');
+    title.id = 'fl-' + g.key; head.appendChild(title); fs.appendChild(head);
+    fs.setAttribute('role', g.multi ? 'group' : 'radiogroup'); fs.setAttribute('aria-labelledby', title.id);
     var want = (params.get(g.key) || '').split(',').filter(function (v) { return vals.indexOf(v) >= 0; });
     if (!g.multi) want = want.slice(0, 1);
-    [''].concat(vals).forEach(function (v) {
-      var id = 'f-' + g.key + '-' + (v || 'all');
-      var inp = document.createElement('input');
-      inp.type = g.multi ? 'checkbox' : 'radio'; inp.className = 'chip-input'; inp.name = g.key; inp.id = id; inp.value = v;
+    (g.multi ? vals : [''].concat(vals)).forEach(function (v) {
+      var row = el('label', 'filter-option'), inp = document.createElement('input');
+      inp.type = g.multi ? 'checkbox' : 'radio'; inp.name = g.key; inp.value = v;
+      inp.id = 'f-' + g.key + '-' + (v || 'all');
       inp.checked = v ? want.indexOf(v) >= 0 : !want.length;
-      var l = document.createElement('label'); l.className = 'chip'; l.htmlFor = id; l.textContent = v ? label(g, v) : 'All';
-      row.appendChild(inp); row.appendChild(l);
+      row.appendChild(inp); row.appendChild(el('span', '', v ? label(g, v) : 'All'));
+      opts.appendChild(row);
     });
-    form.appendChild(row); active.push(g.key);
+    if (g.multi) {                                     // small "Clear" beside the heading, shown when something is checked
+      var c = el('button', 'group-clear', 'Clear'); c.type = 'button'; c.id = 'clear-' + g.key; c.hidden = true;
+      c.setAttribute('aria-label', 'Clear ' + g.label.toLowerCase() + ' choices');
+      c.addEventListener('click', function () {
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="' + g.key + '"]'), function (b) { b.checked = false; });
+        apply();
+      });
+      head.appendChild(c);
+    }
+    fs.appendChild(opts); form.appendChild(fs); active.push(g.key);
   });
   if (!active.length) return;
 
-  // Topic checkboxes: "All" clears the others; choosing a topic clears "All"; none left = "All"
-  form.addEventListener('change', function (e) {
-    var inp = e.target, g = groupOf(inp.name);
-    if (g && g.multi) {
-      var boxes = form.querySelectorAll('input[name="' + g.key + '"]'), all = document.getElementById('f-' + g.key + '-all');
-      if (inp === all) { Array.prototype.forEach.call(boxes, function (b) { b.checked = (b === all); }); }
-      else {
-        all.checked = false;
-        if (!form.querySelector('input[name="' + g.key + '"]:checked')) all.checked = true;
-      }
-    }
-    apply();
-  });
-
-  var clear = document.createElement('button');
-  clear.type = 'button'; clear.className = 'filter-clear'; clear.textContent = 'Clear filters';
-  clear.addEventListener('click', function () {
+  var clearAll = el('button', 'filter-clear', 'Clear all filters'); clearAll.type = 'button';
+  clearAll.addEventListener('click', function () {
     Array.prototype.forEach.call(form.querySelectorAll('input'), function (b) { b.checked = !b.value; });
     apply();
   });
 
   function apply() {
-    var chosen = {}, any = false, qs = new URLSearchParams();
+    var chosen = {}, n = 0, qs = new URLSearchParams();
     active.forEach(function (k) {
       var vals = Array.prototype.map.call(form.querySelectorAll('input[name="' + k + '"]:checked'), function (b) { return b.value; })
         .filter(Boolean);
-      if (vals.length) { chosen[k] = vals; any = true; qs.set(k, vals.join(',')); }
+      if (vals.length) { chosen[k] = vals; n += vals.length; qs.set(k, vals.join(',')); }
+      var c = $('clear-' + k); if (c) c.hidden = !vals.length;
     });
     var shown = 0;
     items.forEach(function (li) {
@@ -189,17 +192,25 @@
       });
       li.hidden = !ok; if (ok) shown++;
     });
-    var n = items.length, word = n === 1 ? 'visualization' : 'visualizations';
-    status.textContent = !any ? 'Showing all ' + n + ' ' + word + '.'
-      : shown ? 'Showing ' + shown + ' of ' + n + ' ' + word + '. '
-      : 'No visualizations match all of these filters yet. ';
-    if (any) status.appendChild(clear);
+    var total = items.length, word = total === 1 ? 'visualization' : 'visualizations';
+    status.textContent = !n ? '' : shown ? 'Showing ' + shown + ' of ' + total + ' ' + word + ' · '
+      : 'No visualizations match all of these filters. ';
+    if (n) status.appendChild(clearAll);
+    countEl.textContent = n ? '· ' + n + ' active' : '';
     var q = qs.toString().replace(/%2C/g, ',');
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
 
+  form.addEventListener('change', apply);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
-  form.hidden = false; status.hidden = false;
+
+  // Desktop: the sidebar is always open. Phones: a "Filters" toggle above the cards, closed to start.
+  var wide = window.matchMedia('(min-width: 900px)');
+  function fit() { if (wide.matches) box.open = true; }
+  if (!wide.matches) box.open = false;
+  if (wide.addEventListener) wide.addEventListener('change', fit); else if (wide.addListener) wide.addListener(fit);
+  $('visLayout').classList.add('has-filters');
+  panel.hidden = false;
   apply();
 })();
 </script>
