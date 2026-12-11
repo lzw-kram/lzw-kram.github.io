@@ -587,6 +587,13 @@ function npsWin(a) {
   for (let y = a; y <= a + 2; y++) { const i = y - Y0, N = USD.nps; if (N.sd[i] != null && N.sdP[i] && N.us[i] != null && N.usP[i]) { s += N.sd[i]; sp += N.sdP[i]; u += N.us[i]; up += N.usP[i]; n++; } }
   return n >= 2 ? { sd: s / sp * 1e5, us: u / up * 1e5 } : null;
 }
+// The U.S. change covers the states with county records in each period, which differ, so say how many
+function usTrendNote(k) {
+  const a = win('US', k, S.start), b = win('US', k, S.end);
+  if (a.rate == null || b.rate == null) return '<p class="tnote">No U.S. comparison for this group in one of these periods.</p>';
+  const sa = usStates(S.start), sb = usStates(S.end);
+  return `<p class="tnote">U.S. = the same county records, summed over the states that have them: ${sa} states in ${winLabel(S.start)}${sa === sb ? ' and the same number' : `, ${sb}`} in ${winLabel(S.end)}. The set of states changes, so part of the U.S. change can come from which states are included.</p>`;
+}
 function timesWords(r) { return r >= 1.1 ? `about ${r < 10 ? r.toFixed(1) : Math.round(r)}× the U.S. rate` : r >= 0.9 ? 'about the same as the U.S. rate' : `${Math.round(r * 100)}% of the U.S. rate`; }
 // The comparison shown in the statewide panel
 function usBlock(k, a) {
@@ -968,7 +975,8 @@ function renderTrendPanel(P) {
     FIPS.forEach(f => { const ch = change(f); if (ch.tier === 'none') c.none++; else if (ch.ratio >= 1.111) c.up++; else if (ch.ratio < 0.9) c.down++; else c.flat++; });
     P.innerHTML = `<h3>Change over time</h3><p class="kind">${groupLabel()}, ${winLabel(S.start)} vs. ${winLabel(S.end)}. Click counties to add them to the chart.</p>
       ${st.tier === 'none' ? '<div class="big">No comparison</div>' : `<div class="big">${arrow(st.ratio)}${changeWords(st.ratio)}</div>`}
-      <h4>Rate per 100,000 per year</h4>${cmpHead('Rate per 100,000 per year')}${cmpRow('South Dakota', st.A.rate, st.B.rate, true)}</tbody></table>
+      <h4>Rate per 100,000 per year</h4>${cmpHead('Rate per 100,000 per year')}${cmpRow('South Dakota', st.A.rate, st.B.rate, true)}${cmpRow('United States<span class="lab2">same records</span>', win('US', k, S.start).rate, win('US', k, S.end).rate)}</tbody></table>
+      ${usTrendNote(k)}
       <h4>Counties (66)</h4>
       <div class="stats two">${statTile(c.up, 'rose')}${statTile(c.down, 'fell')}${statTile(c.flat, 'about the same')}${statTile(c.none, 'no comparison')}</div>
       <p class="tnote">"About the same" = within 10%.</p>
@@ -992,8 +1000,8 @@ function renderTrendPanel(P) {
     <h4>Rate per 100,000 per year</h4>${cmpHead('Rate per 100,000 per year')}${cmpRow(countyName(f), ch.A.rate, ch.B.rate, true)}${cmpRow('South Dakota', st.A.rate, st.B.rate)}</tbody></table>
     ${notes.map(n => `<div class="flag">${n}</div>`).join('')}
     ${trendDemo(f)}${trendSex(f)}
-    <button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>`;
-  document.getElementById('pickBtn').addEventListener('click', () => { togglePick(f); paint(); });
+    ${S.lines === 'places' ? `<button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>` : ''}`;
+  const pb = document.getElementById('pickBtn'); if (pb) pb.addEventListener('click', () => { togglePick(f); paint(); });
 }
 const statTile = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
 
