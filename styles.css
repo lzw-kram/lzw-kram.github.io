@@ -177,3 +177,15 @@ p { margin: 0 0 18px; }
 }
 .card-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .pill { font-size: 13px; line-height: 1.5; padding: 1px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+
+/* Visualizations cards: styled like the link previews (blue bar, picture on top, text below) */
+.card.has-pic { padding: 0; overflow: hidden; border-top: 6px solid var(--accent); }
+.card-pic { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-bottom: 1px solid var(--line); background: #fff; }
+.card.has-pic .card-body { padding: 18px 24px 22px; }
+.card.has-pic h2 { color: var(--ink); font-size: 26px; transition: color .15s; }
+.card.has-pic:hover h2 { color: var(--accent); }
+.card.has-pic p { font-size: 17px; }
+@media (max-width: 640px) {
+  .card.has-pic .card-body { padding: 14px 18px 18px; }
+  .card.has-pic h2 { font-size: 22px; }
+}
