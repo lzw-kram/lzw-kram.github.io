@@ -244,7 +244,11 @@
   .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
   .side aside.panel { position: static; max-height: none; overflow: visible; }
   @media (max-width: 900px) { .side { position: static; max-height: none; overflow: visible; } }
-  .defbox h4 { margin-top: 0; }
+  .defbox h4.defh { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); }
+  .panel details.yrs { border-top: 0; padding: 0; margin: 14px 0 2px; }
+  .panel details.yrs summary { font-size: 16px; font-weight: 700; }
+  .panel details.yrs summary .muted { font-weight: 400; font-size: 14px; }
+  .panel details.yrs[open] summary { margin-bottom: 4px; }
   .defbox p { font-size: 15px; margin: 6px 0; }
   .defbox .defname { font-weight: 700; font-size: 16px; margin-top: 2px; }
   .defbox .tnote { font-size: 14px; color: var(--text-secondary); }
@@ -887,6 +891,13 @@ function renderTrendPanel(P) {
     <button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>`;
   document.getElementById('pickBtn').addEventListener('click', () => { togglePick(kind, id); paint(); });
 }
+// year tables start closed; once opened they stay open as the panel redraws
+S.yrsOpen = false;
+document.getElementById('panel').addEventListener('click', ev => {   // recorded on the click itself: Chrome reports the toggle a moment later
+  const sm = ev.target.closest('details.yrs > summary'); if (sm) S.yrsOpen = !sm.parentElement.open;
+});
+document.getElementById('panel').addEventListener('toggle', ev => { if (ev.target.matches && ev.target.matches('details.yrs') && ev.target.isConnected) S.yrsOpen = ev.target.open; }, true);
+const yrsOpen = () => S.yrsOpen ? ' open' : '';
 // back to the statewide summary from any county or reservation view
 const BACK = '<button type="button" class="backbtn" data-back>&larr; All of South Dakota</button>';
 document.getElementById('panel').addEventListener('click', ev => {
@@ -909,7 +920,7 @@ const DEFS = {
 };
 function renderDef() {
   const d = DEFS[S.measure]; if (!d) return;
-  document.getElementById('defbox').innerHTML = `<h4>What it counts</h4><p class="defname">${d.name}</p><p>${d.body}</p><p class="tnote">${d.note}</p>
+  document.getElementById('defbox').innerHTML = `<h4 class="defh">Definition of ${d.name.toLowerCase()}</h4><p>${d.body}</p><p class="tnote">${d.note}</p>
     <p class="tnote defsrc">Source: ${d.links.map(([t, u]) => `<a href="${u}">${t}</a>`).join(' · ')} (FBI, Crime in the United States)</p>`;
 }
 function renderPanel() {
@@ -943,8 +954,8 @@ function renderPanel() {
     P.innerHTML = `${BACK}<h3>${c.name} County</h3><p class="kind">${MEASURE_LABEL[m]}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox('county', id, w)}
       <ul><li>Coverage: <b>${w.over || w.farOver ? pct(w.cov) : pct(Math.min(1, w.cov))}</b> of residents (about ${fmt(w.cpop)}, Census estimate)</li></ul>
       ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
-      <p style="margin:14px 0 2px"><b>Agencies</b> <span class="muted">— ${MEASURE_LABEL[m].toLowerCase()} by year. "none" = no reports; "(8 mo)" = partial year.</span></p>
-      <table><thead><tr><th>Agency</th>${yrs.map(y => `<th class="num">${y}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No agencies listed</td></tr>'}</tbody></table>`;
+      <details class="yrs"${yrsOpen()}><summary>Agencies <span class="muted">— ${MEASURE_LABEL[m].toLowerCase()} by year. "none" = no reports; "(8 mo)" = partial year.</span></summary>
+      <table><thead><tr><th>Agency</th>${yrs.map(y => `<th class="num">${y}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No agencies listed</td></tr>'}</tbody></table></details>`;
   } else {
     const id = S.sel.id, t = TRIBE[id], info = RES_INFO[id], f = featureInfo('res', id), w = f.w, tier = f.tier, ags = AG_TRIBE[id];
     const rateHtml = tier === 'none' ? `<div class="big">No rate</div>`
@@ -970,7 +981,8 @@ function renderPanel() {
       <li>Complete years: <b>${w.n} of 3</b></li>
       <li>Population: ${fmt(t.pop)} residents${t.popMoe >= 0 ? ` (± ${fmt(t.popMoe)})` : ''}; ${fmt(t.aianPop)} Native (${pct(t.aianPop / t.pop)}), Census ACS 2020–2024</li></ul>
       ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
-      <table><thead><tr><th>Year</th><th class="num">Months sent</th><th class="num">Offenses</th></tr></thead><tbody>${rows}</tbody></table>
+      <details class="yrs"${yrsOpen()}><summary>Years <span class="muted">— months sent and offenses</span></summary>
+      <table><thead><tr><th>Year</th><th class="num">Months sent</th><th class="num">Offenses</th></tr></thead><tbody>${rows}</tbody></table></details>
       <p class="muted" style="font-size:14px;margin-top:10px">Federal cases (FBI, BIA) and county or city police reports are not included in this rate.</p>`;
   }
 }

@@ -244,7 +244,11 @@
   .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
   .side aside.panel { position: static; max-height: none; overflow: visible; }
   @media (max-width: 900px) { .side { position: static; max-height: none; overflow: visible; } }
-  .defbox h4 { margin-top: 0; }
+  .defbox h4.defh { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); }
+  .panel details.yrs { border-top: 0; padding: 0; margin: 14px 0 2px; }
+  .panel details.yrs summary { font-size: 16px; font-weight: 700; }
+  .panel details.yrs summary .muted { font-weight: 400; font-size: 14px; }
+  .panel details.yrs[open] summary { margin-bottom: 4px; }
   .defbox p { font-size: 15px; margin: 6px 0; }
   .defbox .defname { font-weight: 700; font-size: 16px; margin-top: 2px; }
   .defbox .tnote { font-size: 14px; color: var(--text-secondary); }
@@ -780,6 +784,13 @@ function renderTrendPanel(P) {
     <button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>`;
   document.getElementById('pickBtn').addEventListener('click', () => { togglePick(ab); paint(); });
 }
+// year tables start closed; once opened they stay open as the panel redraws
+S.yrsOpen = false;
+document.getElementById('panel').addEventListener('click', ev => {   // recorded on the click itself: Chrome reports the toggle a moment later
+  const sm = ev.target.closest('details.yrs > summary'); if (sm) S.yrsOpen = !sm.parentElement.open;
+});
+document.getElementById('panel').addEventListener('toggle', ev => { if (ev.target.matches && ev.target.matches('details.yrs') && ev.target.isConnected) S.yrsOpen = ev.target.open; }, true);
+const yrsOpen = () => S.yrsOpen ? ' open' : '';
 // back to the all-states summary from any state view
 const BACK = '<button type="button" class="backbtn" data-back>&larr; All states</button>';
 document.getElementById('panel').addEventListener('click', ev => {
@@ -805,7 +816,7 @@ const DEFS = {
 };
 function renderDef() {
   const d = DEFS[S.measure]; if (!d) return;
-  document.getElementById('defbox').innerHTML = `<h4>What it counts</h4><p class="defname">${d.name}</p><p>${d.body}</p><p class="tnote">${d.note}</p>
+  document.getElementById('defbox').innerHTML = `<h4 class="defh">Definition of ${d.name.toLowerCase()}</h4><p>${d.body}</p><p class="tnote">${d.note}</p>
     <p class="tnote defsrc">Source: ${d.links.map(([t, u]) => `<a href="${u}">${t}</a>`).join(' · ')} (FBI, Crime in the United States)</p>`;
 }
 function renderPanel() {
@@ -836,8 +847,8 @@ function renderPanel() {
     <li>FBI estimate: <b>${fmtR(w.est)}</b> per 100,000 <span class="muted">(fills in agencies that did not report)</span></li>
     <li>U.S. rate: <b>${fmtR(usRate())}</b> per 100,000</li></ul>
     ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
-    <p style="margin:14px 0 2px"><b>Recent years</b> <span class="muted">— per 100,000</span></p>
-    <table><thead><tr><th>Year</th><th class="num">Reported</th><th class="num">FBI estimate</th><th class="num">Coverage</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <details class="yrs"${yrsOpen()}><summary>Recent years <span class="muted">— per 100,000</span></summary>
+    <table><thead><tr><th>Year</th><th class="num">Reported</th><th class="num">FBI estimate</th><th class="num">Coverage</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 
 // ----- table view -----
