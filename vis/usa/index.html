@@ -288,6 +288,7 @@
     #app.mode-trend .seg[aria-labelledby="lbl-measure"] button:nth-child(n+3) { border-bottom: 0; }
   }
   select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 210px; }
+  .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -383,6 +384,8 @@
           <button type="button" data-scale="log" aria-pressed="false">Log</button>
         </div></div>
     </div>
+    <div class="ctl chart-add" id="chartAddCtl"><label class="ctl-label" for="chartAdd" id="chartAddLbl">Add a state</label>
+      <select id="chartAdd" class="pick"><option value="">Choose…</option></select></div>
     <div class="chips" id="chips" tabindex="-1" aria-label="States on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
@@ -888,7 +891,14 @@ function renderTrendTable() {
 
 // ----- trend chart -----
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+// "Add a state" menu beside the chart, so states can be added without scrolling back up to the map
+function renderChartAdd() {
+  const sel = document.getElementById('chartAdd'), on = new Set(S.picks.map(p => p.id));
+  sel.innerHTML = '<option value="">Choose…</option>' + DATA.states.filter(s => !on.has(s.ab)).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.ab}">${s.name}</option>`).join('');
+}
+document.getElementById('chartAdd').addEventListener('change', e => { const v = e.target.value; if (v) select(v); });
 function renderChips() {
+  renderChartAdd();
   const c = document.getElementById('chips');
   c.innerHTML = `<span class="chip"><span class="key dash" style="border-color:var(--ref-us)"></span>United States (FBI)</span>` +
     S.picks.map((p, i) => `<span class="chip">${pickDash(p) ? `<span class="key dash" style="border-color:${pickColor(p)}"></span>` : `<span class="key" style="background:${pickColor(p)}"></span>`}${stateName(p.id)}<button type="button" class="x" data-rm="${i}" aria-label="Remove ${stateName(p.id)} from the chart">×</button></span>`).join('') +

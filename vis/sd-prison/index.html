@@ -288,6 +288,8 @@
   .panel table.demo th[scope=row] { font-weight: 500; color: var(--text-primary); }
   .panel table.demo td.num, .panel table.demo th.num { white-space: nowrap; }
   .panel table.demo tr.dim th, .panel table.demo tr.dim td { color: var(--text-secondary); }
+  select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 260px; }
+  .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -416,6 +418,8 @@
           <button type="button" data-scale="log" aria-pressed="false">Log</button>
         </div></div>
     </div>
+    <div class="ctl chart-add" id="chartAddCtl"><label class="ctl-label" for="chartAdd" id="chartAddLbl">Add a county</label>
+      <select id="chartAdd" class="pick"><option value="">Choose…</option></select></div>
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
@@ -1055,7 +1059,19 @@ function groupSeries(narrow) {
   if (S.showUS && S.lines !== 'places') groups.forEach(x => out.push({ label: `U.S. ${narrow ? x.short : x.name}`, full: `United States: ${x.name}`, vals: series('US', x.k, S.smooth), color: gColor(x.g), w: 2, dash: '7 5', g: x.g, us: true }));
   return out;
 }
+// Menu beside the chart: "Add a county" (Places) or "Chart a county" (Race, Men and women), so no scrolling back up to the map
+function renderChartAdd() {
+  const sel = document.getElementById('chartAdd'), places = S.lines === 'places', on = new Set(S.picks.map(p => p.id));
+  document.getElementById('chartAddLbl').textContent = places ? 'Add a county' : 'Chart a county';
+  const cs = FIPS.filter(f => !(places && on.has(f))).map(f => [f, countyName(f)]).sort((a, b) => a[1].localeCompare(b[1]));
+  sel.innerHTML = '<option value="">Choose…</option>' + (places ? '' : `<option value="SD"${S.gplace === 'SD' ? ' disabled' : ''}>South Dakota</option>`) + cs.map(([f, n]) => `<option value="${f}"${!places && S.gplace === f ? ' disabled' : ''}>${n}</option>`).join('');
+}
+document.getElementById('chartAdd').addEventListener('change', e => {
+  const v = e.target.value; if (!v) return;
+  if (S.lines === 'places') select(v); else { S.gplace = v; S.sel = v === 'SD' ? null : v; paint(); }
+});
 function renderChips() {
+  renderChartAdd();
   const c = document.getElementById('chips');
   if (S.lines !== 'places') {
     const pl = S.gplace, key = s => `<span class="key${s.us ? ' dash' : ''}" style="${s.us ? 'border-color' : 'background'}:${s.color}"></span>`;

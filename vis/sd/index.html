@@ -270,6 +270,8 @@
   .panel h3:focus { outline: none; }
   footer .postdates { margin: 6px 0 0; }
   footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
+  select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 260px; }
+  .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -362,6 +364,8 @@
           <button type="button" data-scale="log" aria-pressed="false">Log</button>
         </div></div>
     </div>
+    <div class="ctl chart-add" id="chartAddCtl"><label class="ctl-label" for="chartAdd" id="chartAddLbl">Add a county or reservation</label>
+      <select id="chartAdd" class="pick"><option value="">Choose…</option></select></div>
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
@@ -1030,7 +1034,15 @@ function renderTrendTable() {
 
 // ----- trend chart -----
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+// "Add a county or reservation" menu beside the chart, so places can be added without scrolling back up to the map
+function renderChartAdd() {
+  const sel = document.getElementById('chartAdd'), on = new Set(S.picks.map(p => p.kind + ':' + p.id));
+  const opts = (kind, ids) => ids.filter(id => !on.has(kind + ':' + id)).map(id => [id, kind === 'county' ? COUNTY[id].name + ' County' : RES_INFO[id].name + ' Reservation']).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${kind}:${id}">${n}</option>`).join('');
+  sel.innerHTML = '<option value="">Choose…</option>' + `<optgroup label="Counties">${opts('county', Object.keys(COUNTY))}</optgroup><optgroup label="Reservations">${opts('res', Object.keys(RES_INFO))}</optgroup>`;
+}
+document.getElementById('chartAdd').addEventListener('change', e => { const v = e.target.value; if (!v) return; const [kind, id] = v.split(':'); select(kind, id); });
 function renderChips() {
+  renderChartAdd();
   const c = document.getElementById('chips');
   c.innerHTML = `<span class="chip"><span class="key dash" style="border-color:var(--ref-us)"></span>United States, all police (FBI)</span><span class="chip"><span class="key" style="background:var(--text-primary)"></span>South Dakota, all police (FBI)</span>` +
     S.picks.map((p, i) => `<span class="chip">${pickDash(p) ? `<span class="key dash" style="border-color:${pickColor(p)}"></span>` : `<span class="key" style="background:${pickColor(p)}"></span>`}${placeName(p.kind, p.id)}<button type="button" class="x" data-rm="${i}" aria-label="Remove ${placeName(p.kind, p.id)} from chart">×</button></span>`).join('') +

@@ -321,6 +321,7 @@
   }
   #app[data-ui="adm"] .held-only { display: none; }
   #app:not([data-tab="adm"]) .adm-only, #app:not([data-tab="pri"]) .pri-only, #app:not([data-tab="inc"]) .inc-only { display: none; }
+  .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -452,6 +453,8 @@
           <button type="button" data-scale="log" aria-pressed="false">Log</button>
         </div></div>
     </div>
+    <div class="ctl chart-add" id="chartAddCtl"><label class="ctl-label" for="chartAdd" id="chartAddLbl">Add a state</label>
+      <select id="chartAdd" class="pick"><option value="">Choose…</option></select></div>
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
@@ -1096,7 +1099,20 @@ function groupSeries(narrow) {
   if (S.showUS && pl !== 'US') groups.forEach(x => out.push({ label: `U.S. ${x.short}`, full: `United States: ${x.name}`, vals: series('US', x.k), color: gColor(x.g), w: 2, dash: '7 5', g: x.g, us: true }));
   return out;
 }
+// Menu beside the chart: "Add a state" (Places) or "Chart a state" (Race, Men and women), so no scrolling back up to the map
+function renderChartAdd() {
+  const sel = document.getElementById('chartAdd'), places = S.lines === 'places', on = new Set(S.picks.map(p => p.id));
+  document.getElementById('chartAddLbl').textContent = places ? 'Add a state' : 'Chart a state';
+  const st = ABS.filter(ab => !(places && on.has(ab))).map(ab => `<option value="${ab}"${!places && S.gplace === ab ? ' disabled' : ''}>${stName(ab)}</option>`).join('');
+  const fed = places && on.has('FED') ? '' : `<option value="FED"${!places && S.gplace === 'FED' ? ' disabled' : ''}>Federal prisons</option>`;
+  sel.innerHTML = '<option value="">Choose…</option>' + (places ? '' : `<option value="US"${S.gplace === 'US' ? ' disabled' : ''}>United States (states combined)</option>`) + st + fed;
+}
+document.getElementById('chartAdd').addEventListener('change', e => {
+  const v = e.target.value; if (!v) return;
+  if (S.lines === 'places') select(v); else { S.gplace = v; S.sel = v === 'US' ? null : v; pickSel.value = v === 'US' ? '' : v; paint(); }
+});
 function renderChips() {
+  renderChartAdd();
   const c = document.getElementById('chips');
   if (S.lines !== 'places') {
     const pl = S.gplace, key2 = s => `<span class="key${s.us ? ' dash' : ''}" style="${s.us ? 'border-color' : 'background'}:${s.color}"></span>`;
@@ -1128,8 +1144,10 @@ function renderChart() {
     ...S.picks.map(p => ({ label: shortName(p.id), full: stName(p.id), vals: series(p.id, k), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
   ];
   const where = stName(S.gplace), T = TAB[S.tab];
-  document.getElementById('chartTitle').textContent = S.lines === 'race' ? `${where}: ${T.what} by race${S.sex !== 'a' ? `, ${S.sex === 'm' ? 'men' : 'women'}` : ''}, per 100,000 residents in each group, ${ty0}–${ty1}`
-    : S.lines === 'sex' ? `${where}: ${T.what}, men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents in each group, ${ty0}–${ty1}`
+  // Federal prisons: say "federal prison", not the states' wording (no jails, so the same on Prison and jail)
+  const what = S.gplace === 'FED' ? (S.tab === 'adm' ? 'admissions to federal prison' : 'people in federal prison') : T.what;
+  document.getElementById('chartTitle').textContent = S.lines === 'race' ? `${where}: ${what} by race${S.sex !== 'a' ? `, ${S.sex === 'm' ? 'men' : 'women'}` : ''}, per 100,000 residents in each group, ${ty0}–${ty1}`
+    : S.lines === 'sex' ? `${where}: ${what}, men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents in each group, ${ty0}–${ty1}`
     : `${T.title}, ${groupLower()}: per 100,000 ${popLabel()}, ${ty0}–${ty1}`;
   const svgc = document.getElementById('chart'); svgc.innerHTML = '';
   const Hh = narrow ? 360 : 420, mt = 30, mb = 34;
