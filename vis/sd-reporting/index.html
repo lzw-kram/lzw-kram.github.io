@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Regularly Do South Dakota Tribes and Sheriffs Report Crime Data? | Lucas Wiscons</title>
+<meta name="description" content="Which South Dakota tribal police, county sheriffs and city police departments sent the FBI a full year of crime data each year from 2000 to 2025, and how many residents they serve.">
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --surface-2: #f6f6f6; --up: #c2413d; --down: #1f6fc9;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --border: #d9d9d9;
+    --nodata: #e6e6e6;
+    --nodata-line: #8a8a8a;
+    --nodata-bg: #7d7d7d;
+    --county-line: #ffffff;
+    --res-line: #191919;
+    --hatch: #ffffff;
+    --focus: #191919;
+    --accent: #1b64be;
+    --band: #f3f3f3;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --ref-us: #8a8a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --surface-2: #232323; --up: #e8706b; --down: #5aa3f0;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --border: #3a3a3a;
+      --nodata: #383838;
+      --nodata-line: #7a7a7a;
+      --nodata-bg: #5c5c5c;
+      --county-line: #191919;
+      --res-line: #efefef;
+      --hatch: #191919;
+      --focus: #efefef;
+      --accent: #84b9f3;
+      --band: #232323;
+      --grid: #303030;
+      --axis: #474747;
+      --ref-us: #8a8a8a;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #232323; --up: #e8706b; --down: #5aa3f0; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --border: #3a3a3a; --nodata: #383838; --nodata-line: #7a7a7a; --nodata-bg: #5c5c5c; --county-line: #191919; --res-line: #efefef; --hatch: #191919;
+    --focus: #efefef; --accent: #84b9f3; --band: #232323; --grid: #303030; --axis: #474747; --ref-us: #8a8a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #ffffff; }
+  @media (prefers-color-scheme: dark) { body { background: #191919; } }
+  :root[data-theme="dark"] body { background: #191919; }
+  :root[data-theme="light"] body { background: #ffffff; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+  .seg-sm button { font-size: 14px; padding: 4px 11px; }
+  .viz-root {
+    background: var(--surface-1); color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px; line-height: 1.55; max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px;
+  }
+  a { color: var(--accent); }
+  .back { font-size: 15px; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 10px 0 6px; font-weight: 650; }
+  h2 { font-size: 20px; margin: 32px 0 8px; font-weight: 650; }
+  .sub { color: var(--text-secondary); margin: 0 0 18px; max-width: 760px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin: 0 0 14px; }
+  .ctl { display: flex; align-items: center; gap: 8px; }
+  .ctl-label { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    font: inherit; font-size: 15px; padding: 6px 14px; border: 0; background: var(--surface-1); color: var(--text-primary);
+    cursor: pointer; border-right: 1px solid var(--border);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
+  .seg button:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .slider-ctl input[type=range] { width: 230px; accent-color: var(--text-primary); cursor: pointer; }
+  .slider-ctl input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #startOut, #endOut { font-weight: 650; min-width: 68px; font-variant-numeric: tabular-nums; }
+  .slider-note { font-size: 14px; }
+  /* Change over time: one track, two handles (earlier period on the left, later period on the right) */
+  .dual-row { display: flex; align-items: center; gap: 10px; }
+  .dual { position: relative; width: 300px; height: 30px; flex: 0 0 auto; }
+  .dual-track, .dual-fill { position: absolute; top: 13px; height: 4px; border-radius: 2px; }
+  .dual-track { left: 9px; right: 9px; background: var(--grid); }
+  .dual-fill { background: var(--text-primary); }
+  .dual-tick { position: absolute; top: 22px; width: 1px; height: 5px; background: var(--text-secondary); }
+  .dual input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 30px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+  .dual input[type=range]::-webkit-slider-runnable-track { height: 30px; background: transparent; }
+  .dual input[type=range]::-moz-range-track { height: 30px; background: transparent; }
+  .dual input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 20px; height: 20px; margin-top: 5px; border-radius: 50%; background: var(--text-primary); border: 2px solid var(--surface-1); box-shadow: 0 0 0 1px var(--text-primary); cursor: grab; }
+  .dual input[type=range]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--text-primary); border: 2px solid var(--surface-1); box-shadow: 0 0 0 1px var(--text-primary); cursor: grab; }
+  .dual input[type=range]:focus-visible { outline: none; }
+  .dual input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dual input[type=range]:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #fromOut, #toOut { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .trend-hint { flex-basis: 100%; font-size: 15px; color: var(--text-secondary); margin: -2px 0 0; }
+  @media (max-width: 600px) { .dual-ctl { flex-wrap: wrap; width: 100%; } .dual-row { flex: 1 1 100%; } .dual { flex: 1 1 0; width: auto; min-width: 140px; } }
+  @media (max-width: 600px) { .slider-ctl { flex-wrap: wrap; } .slider-ctl input[type=range] { width: 100%; order: 3; } }
+  .check { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; }
+  /* Show reservations: an on/off switch (still a checkbox underneath, announced as a switch) */
+  .switch input { -webkit-appearance: none; appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--text-secondary); position: relative; cursor: pointer; transition: background .15s; flex: none; }
+  .switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-1); box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: transform .15s; }
+  .switch input:checked { background: var(--text-primary); }
+  .switch input:checked::before { transform: translateX(16px); }
+  .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  figure { margin: 0; }
+  .mapwrap { position: relative; }
+  svg.map { width: 100%; height: auto; display: block; }
+  .county { stroke: var(--county-line); stroke-width: 0.8; cursor: pointer; }
+  .res { stroke: var(--res-line); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; }
+  .county:hover, .res:hover { stroke: var(--focus); stroke-width: 2.2; }
+  .county.sel, .res.sel { stroke: var(--focus); stroke-width: 3; }
+  .county:focus, .res:focus { outline: none; stroke: var(--focus); stroke-width: 3; }
+  .state-line { fill: none; stroke: var(--text-secondary); stroke-width: 1; pointer-events: none; }
+  .res-label {
+    font-size: 12.5px; font-weight: 650; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1);
+    stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; text-anchor: middle;
+  }
+  .ortl { stroke: none; cursor: pointer; }
+  @media (max-width: 600px) { .res-label { font-size: 24px; stroke-width: 6px; } }
+  .hide-res .res, .hide-res .ortl, .hide-res .res-label, .hide-res .res-hatch { display: none; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.4;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14); max-width: 250px; display: none; z-index: 5;
+  }
+  .tip b { display: block; font-size: 15px; }
+  .tip .muted { color: var(--text-secondary); }
+
+  .legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: flex-start; }
+  .legend h3 { font-size: 15px; margin: 0 0 6px; font-weight: 650; width: 100%; }
+  .legend ul { list-style: none; margin: 0; padding: 0; }
+  .legend li { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin: 3px 0; }
+  .legend li .note { color: var(--text-secondary); }
+  .sw { width: 22px; height: 15px; border-radius: 3px; flex: none; border: 1px solid var(--border); overflow: hidden; }
+  .caveat { font-size: 14px; color: var(--text-secondary); margin: 10px 0 0; }
+
+  aside.panel {
+    border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--surface-1);
+    position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto;
+  }
+  @media (max-width: 900px) { aside.panel { position: static; max-height: none; } }
+  .panel h3 { margin: 0 0 2px; font-size: 20px; line-height: 1.3; }
+  .panel .kind { color: var(--text-secondary); font-size: 14px; margin: 0 0 12px; }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .big small { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+  .panel ul { padding-left: 18px; margin: 8px 0; }
+  .panel li { margin: 4px 0; font-size: 15px; }
+  .panel table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 6px; }
+  .panel th, .panel td { text-align: left; padding: 4px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .panel th { font-weight: 650; color: var(--text-secondary); }
+  .panel td.num, .panel th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 650; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--border); }
+  .panel h4 { margin: 16px 0 6px; font-size: 13px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; color: var(--text-secondary); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin: 6px 0; }
+  .stat { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+  .stat b { display: block; font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; font-size: 13px; line-height: 1.25; color: var(--text-secondary); margin-top: 2px; }
+  .panel table.cmp { font-size: 14px; margin: 4px 0; }
+  .panel table.cmp th[scope=row] { font-weight: 500; color: var(--text-primary); padding-right: 8px; }
+  .panel table.cmp tr.here th[scope=row], .panel table.cmp tr.here td { font-weight: 700; }
+  .panel table.cmp td.num, .panel table.cmp th.num { white-space: nowrap; }
+  .stats.two { grid-template-columns: 1fr 1fr; }
+  .stats.two .stat { display: flex; align-items: baseline; gap: 8px; }
+  .stats.two .stat span { margin-top: 0; }
+  .panel table.cmp td.chg { font-weight: 650; }
+  .lab2 { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.25; }
+  .chips .clear { margin: 0 0 0 2px; font-size: 14px; padding: 3px 12px; border-radius: 999px; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 4px 0 16px; }
+  .tabs [role=tab] { font: inherit; font-size: 16px; font-weight: 650; padding: 9px 16px 8px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--text-secondary); cursor: pointer; border-radius: 6px 6px 0 0; }
+  .tabs [role=tab]:hover { color: var(--text-primary); background: var(--surface-2); }
+  .tabs [role=tab][aria-selected=true] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+  .tabs [role=tab]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #app[data-tab="details"] .main-only, #app:not([data-tab="details"]) .details-only { display: none !important; }
+  .details-intro { margin: 0 0 12px; max-width: 760px; font-size: 15px; color: var(--text-secondary); }
+  .responsible { margin: 10px 0 16px; max-width: 760px; font-size: 15px; line-height: 1.45; color: var(--text-primary); }
+  .tnote { font-size: 13px; color: var(--text-secondary); margin: 4px 0 0; }
+  .arw { font-size: .8em; margin-right: 3px; }
+  .arw.up { color: var(--up); } .arw.down { color: var(--down); } .arw.flat { color: var(--text-secondary); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cite { margin-top: 28px; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .cite h2 { font-size: 16px; margin: 0 0 6px; }
+  .cite p { margin: 6px 0; font-size: 15px; }
+  .cite #citeText { padding-left: 2em; text-indent: -2em; }
+  .cite .btn { margin-top: 4px; }
+  .flag { border-left: 3px solid var(--text-primary); padding: 4px 0 4px 10px; margin: 10px 0; font-size: 15px; }
+  .muted { color: var(--text-secondary); }
+  .why { background: var(--surface-2, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+  .why ul { margin: 4px 0 0; padding-left: 18px; }
+  .why li { margin: 3px 0; }
+
+  details.disclose { border-top: 0; border-left: 4px solid var(--text-primary); padding: 4px 0 4px 14px; margin: 4px 0 16px; }
+  details.disclose summary { font-size: 17px; }
+  details.disclose[open] { padding-bottom: 6px; }
+  details.read { margin-top: 26px; }
+  .read ul, details ul { padding-left: 20px; max-width: 820px; }
+  .read li, details li { margin: 6px 0; }
+  details { border-top: 1px solid var(--border); padding: 10px 0; }
+  details summary { cursor: pointer; font-weight: 650; font-size: 18px; }
+  .tablewrap { overflow-x: auto; }
+  table.data { border-collapse: collapse; font-size: 14.5px; min-width: 620px; width: 100%; margin-top: 10px; }
+  table.data th, table.data td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data th button { font: inherit; font-weight: 650; background: none; border: 0; color: var(--text-primary); cursor: pointer; padding: 0; }
+  .viz-root:not(.mode-trend) .trend-only { display: none !important; }
+  .viz-root.mode-trend .not-trend { display: none !important; }
+  #trendSection { margin-top: 26px; }
+  #trendSection h2 { margin-top: 0; }
+  .chart-head { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
+  .chips:focus { outline: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 14.5px; }
+  .chip .x { font: inherit; font-size: 17px; line-height: 1; border: 0; background: none; color: var(--text-secondary); cursor: pointer; padding: 0 4px; border-radius: 50%; }
+  .chip .x:hover, .chip .x:focus-visible { color: var(--text-primary); outline: 2px solid var(--accent); }
+  .chip:not(:has(.x)) { padding-right: 10px; }
+  .key { width: 16px; height: 4px; border-radius: 2px; display: inline-block; flex: none; }
+  .key.dash { height: 0; border-top: 3px dashed; }
+  .warn { font-size: 14px; font-weight: 600; }
+  .chartwrap { position: relative; }
+  svg.chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  .ax { font-size: 12.5px; fill: var(--text-secondary); }
+  .endlab { font-size: 13.5px; fill: var(--text-primary); font-weight: 600; }
+  .halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
+  .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
+  .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
+  footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
+
+  .viz-root { --sheriff: #404040; --city: #8c8c8c; --full: #3d3d3d; --part: #cdcdcd; --part-text: #191919; --zero: #737373; --zero-text: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --sheriff: #d2d2d2; --city: #8a8a8a; --full: #d4d4d4; --part: #5a5a5a; --part-text: #efefef; --zero: #a3a3a3; --zero-text: #191919; } }
+  :root[data-theme="dark"] .viz-root { --sheriff: #d2d2d2; --city: #8a8a8a; --full: #d4d4d4; --part: #5a5a5a; --part-text: #efefef; --zero: #a3a3a3; --zero-text: #191919; }
+  .findings { border: 1px solid var(--border); border-radius: 10px; padding: 4px 18px 10px; margin: 0 0 22px; max-width: 900px; }
+  .findings > summary { cursor: pointer; padding: 10px 0 2px; }
+  .findings > summary h2 { display: inline; margin: 0; font-size: 18px; }
+  .findings > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  details.findings { border-top: 1px solid var(--border); }
+  .findings ul { padding-left: 20px; margin: 6px 0; }
+  .findings li { margin: 7px 0; }
+  .defnote { font-size: 15px; color: var(--text-secondary); margin: -6px 0 6px; }
+  .block { margin-top: 8px; }
+  .block h2 { margin-top: 26px; }
+  h3.minor { font-size: 16px; margin: 18px 0 4px; font-weight: 650; }
+  .sectnote { font-size: 15px; color: var(--text-secondary); margin: 0 0 6px; max-width: 820px; }
+  #noResNote { margin: 0 0 4px; }
+  .key.ghost { opacity: .4; height: 3px; }
+  table.periods tr.ghostrow th, table.periods tr.ghostrow td { color: var(--text-secondary); }
+  .chip.ghost { color: var(--text-secondary); }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .keys .chip { padding-right: 10px; }
+  .key.dash { width: 18px; }
+  .ax.note { font-size: 12.5px; }
+  svg.chart:focus { outline: none; }
+  svg.chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .tip .trow { font-size: 13.5px; margin-top: 2px; white-space: normal; }
+  .tip { max-width: 320px; }
+  table.periods { border-collapse: collapse; font-size: 15px; margin-top: 4px; }
+  table.periods th, table.periods td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: bottom; }
+  table.periods td.num, table.periods th.num { text-align: right; padding-left: 14px; font-variant-numeric: tabular-nums; }
+  table.periods thead th { font-weight: 650; }
+  table.periods th[scope=row] { font-weight: 500; }
+  @media (min-width: 601px) { table.periods th[scope=row] { white-space: nowrap; } }
+  table.periods th[scope=row] .key { margin-right: 8px; vertical-align: middle; }
+  table.periods th.num { white-space: nowrap; }
+  table.periods .sm { display: none; }
+  @media (max-width: 600px) {
+    table.periods { font-size: 14px; width: 100%; } table.periods td.num, table.periods th.num { padding-left: 6px; } table.periods th, table.periods td { padding-right: 0; }
+    table.periods .lab2 { display: none; } table.periods { font-size: 13.5px; } table.periods th[scope=row] { line-height: 1.3; }
+    table.periods .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } table.periods .sm { display: inline; }
+  }
+  table.data caption.tcap { text-align: left; font-size: 14px; color: var(--text-secondary); }
+  .glegend { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14.5px; }
+  .glegend li { display: flex; align-items: center; gap: 8px; }
+  .gsw { width: 20px; height: 20px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 650; flex: none; }
+  .gsw.f, td.c.f { background-color: var(--full); }
+  .gsw.p, td.c.p { background-color: var(--part); color: var(--part-text); }
+  .gsw.n, td.c.n { box-shadow: inset 0 0 0 1px var(--border); }
+  .gsw.z, td.c.z { background-color: var(--zero); color: var(--zero-text); box-shadow: none; }
+  .grid-wrap, .tablewrap { position: relative; }   /* keeps screen-reader-only text inside the scroll box, so phones don't scroll sideways */
+  .grid-wrap { overflow-x: auto; margin: 4px 0 14px; }
+  table.grid { border-collapse: separate; border-spacing: 2px; font-size: 13.5px; }
+  table.grid caption { text-align: left; font-weight: 650; font-size: 15.5px; padding: 6px 0 4px; }
+  table.grid th.name { position: sticky; left: 0; z-index: 1; background: var(--surface-1); text-align: left; font-weight: 500; padding: 0 10px 0 0; white-space: nowrap; min-width: 118px; }
+  table.grid thead th { font-weight: 500; color: var(--text-secondary); font-size: 11.5px; text-align: center; padding: 0 0 2px; }
+  table.grid thead th.five { color: var(--text-primary); font-weight: 650; }
+  table.grid td.c { width: 20px; min-width: 20px; height: 20px; padding: 0; text-align: center; font-size: 11px; font-weight: 650; border-radius: 3px; line-height: 20px; }
+  table.grid .tot { text-align: right; padding-left: 10px; font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+  details.gdet { border-top: 0; padding: 4px 0; }
+  details.gdet[open] > summary { margin-bottom: 4px; }
+  details.gdet summary { font-size: 15.5px; }
+  table.routes { border-collapse: collapse; font-size: 15px; width: 100%; max-width: 980px; margin: 4px 0 8px; }
+  table.routes th, table.routes td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); }
+  table.routes thead th { font-weight: 650; border-bottom: 2px solid var(--text-primary); }
+  table.routes th[scope=row] { font-weight: 650; width: 170px; }
+  table.routes td { width: calc(50% - 85px); }
+  @media (max-width: 700px) {
+    table.routes, table.routes tbody, table.routes tr, table.routes th, table.routes td { display: block; width: auto; }
+    table.routes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table.routes tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    table.routes th[scope=row], table.routes td { border: 0; padding: 3px 0; }
+    table.routes td::before { content: attr(data-label) ": "; font-weight: 650; }
+  }
+  details.sect { border-top: 1px solid var(--border); margin-top: 26px; padding: 8px 0 4px; }
+  details.sect > summary { cursor: pointer; }
+  details.sect > summary h2 { display: inline; margin: 0; font-size: 20px; }
+  details.sect > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  details.sect[open] > summary { margin-bottom: 8px; }
+  ul.when { list-style: none; padding: 0; margin: 6px 0; max-width: 860px; }
+  ul.when li { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
+  @media (max-width: 600px) { ul.when li { grid-template-columns: 1fr; gap: 2px; } }
+  ul.when ul.subl { list-style: disc; padding-left: 20px; margin: 4px 0 0; }
+  ul.when ul.subl li { display: list-item; border: 0; padding: 2px 0; }
+</style>
+<body>
+<main class="viz-root" id="app">
+  <div class="topbar">
+    <a class="back" href="/vis/">&larr; Visualizations</a>
+    <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
+      <div class="seg seg-sm" role="group" aria-labelledby="lbl-theme">
+        <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </div></div>
+  </div>
+  <h1>How regularly do South Dakota tribes and sheriffs report crime data?</h1>
+  <p class="sub">How many tribal police agencies, county sheriffs and city police departments sent the FBI a full year of crime data each year from 2000 to 2025, and how many residents those agencies serve. For crime rates, see the <a href="/vis/sd/">South Dakota map</a>.</p>
+  <p class="responsible"><b>Use responsibly.</b> This page shows whether agencies sent data, not how well they police or how much crime there is. A gap can come from software, staffing or the reporting route, not only from the agency. City and county data passes through the state; tribal data reaches the FBI by a separate route (see <a href="#routesHead">How the data gets to the FBI</a>).</p>
+
+  <details class="findings" id="findings" open>
+    <summary><h2 id="findHead">What the data shows</h2></summary>
+    <ul>
+      <li><b>Tribes were usually ahead, with big exceptions.</b> By agency count, tribes led sheriffs in 14 of the 20 years from 2006 to 2025, including every year from 2021 to 2024. Sheriffs led in 2009, 2015 and 2018–2020, and the two tied in 2025.</li>
+      <li><b>The 2021 drop points to the state route.</b> Full-year reporting by sheriffs and city police, whose data passes through the state, fell by about half in 2021 and has only partly recovered. Tribes, whose data takes a separate route, did not drop. Most departments still sent something (103 in 2021, against 114 in 2020), but only 55 sent all 12 months, against 107.</li>
+      <li><b>The 2018–2019 tribal gap was regional.</b> All nine tribes are missing July 2018 and October 2018 through January 2019; most are missing through July 2019. Most other tribes in the BIA's Great Plains Region (4 of 6, in North Dakota and Nebraska) are missing the same 2018 months, and tribes in other regions mostly are not. That points to the regional reporting channel, not nine separate agencies. Counting partial years, every tribe still sent some data every year from 2006 to 2024.</li>
+      <li><b>Sheriffs in reservation counties report far less often.</b> Since 2021, only 1 to 3 of the 9 sheriffs in mostly-reservation counties sent a full year in any year, against 25 to 43 of the other 57 (about 45% to 75%). Those nine counties hold about 12% of the people South Dakota's sheriffs serve, but about half of the people whose sheriff missed a full year in 2024 and 2025.</li>
+      <li><b>Tribal reporting did not rise after the 2010 Tribal Law and Order Act.</b> The act required the Bureau of Justice Statistics to build a tribal crime data system and support tribes' participation in national records systems, which BJS tracks by counting tribal agencies that send the FBI 12 months of data (<a href="https://bjs.ojp.gov/content/pub/pdf/tcdca14.pdf">BJS, 2014</a>). South Dakota's tribes sent full years 86% of the time in 2006–2009 and 68% in 2011–2020, mostly because none did in 2018 or 2019 (and only 4 of 9 did in 2015).</li>
+      <li><b>Tribe-level data starts in 2006.</b> Before 2009, the BIA sent the FBI one combined total for the tribes that reported through it, so the FBI's tribe-by-tribe numbers for 2006–2008 were most likely broken out later (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>). Earlier years show only a few months for Pine Ridge and Standing Rock (see <a href="#whenHead">What changed when</a>).</li>
+    </ul>
+    <p class="tnote">These points use the default setting: full years only.</p>
+  </details>
+
+  <div class="controls" role="group" aria-label="Chart options">
+    <div class="ctl"><span class="ctl-label" id="lbl-mode">Count</span>
+      <div class="seg" role="group" aria-labelledby="lbl-mode">
+        <button type="button" data-mode="count" aria-pressed="true">Agencies</button>
+        <button type="button" data-mode="pop" aria-pressed="false">Residents served</button>
+      </div></div>
+    <label class="check switch"><input type="checkbox" role="switch" id="partial"> Include partial years</label>
+    <label class="check switch"><input type="checkbox" role="switch" id="noRes" aria-describedby="noResNote"> Leave out reservation-county sheriffs</label>
+  </div>
+  <p class="defnote" id="defNote"></p>
+
+  <section class="block" aria-labelledby="mainTitle">
+    <h2 id="mainTitle"></h2>
+    <div class="keys" id="keysMain"></div>
+    <p class="tnote" id="noResNote"></p>
+    <div class="chartwrap"><svg class="chart" id="chartMain" tabindex="0" role="img" aria-labelledby="mainTitle mainDesc"></svg><div class="tip" id="tipMain" role="status" aria-live="polite"></div></div>
+    <p class="sr" id="mainDesc">Line chart. Focus the chart and use the left and right arrow keys to read each year.</p>
+    <p class="tnote">Shaded years, 2000–2005: the BIA sent most tribal crime data to the FBI as one combined total, so the tribal line there mostly reflects missing tribe-level records, not tribes that didn't report.</p>
+    <p class="tnote">Point at the chart, or select it and use the arrow keys, to see each year's numbers.</p>
+    <h3 class="minor">Averages by period</h3>
+    <div class="tablewrap"><table class="periods" id="periods"></table></div>
+    <p class="tnote">Each cell is the average of the yearly shares in that period. For tribes, 2000–05 mostly reflects missing tribe-level records (the shaded years in the chart).</p>
+  </section>
+
+  <section class="block" aria-labelledby="sherTitle">
+    <h2 id="sherTitle"></h2>
+    <p class="sectnote">The nine mostly-reservation counties are Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd and Ziebach. Their sheriffs serve about 42,000–47,000 people, depending on the year; the other 57 sheriffs serve about 276,000–317,000.</p>
+    <div class="keys" id="keysSher"></div>
+    <div class="chartwrap"><svg class="chart" id="chartSher" tabindex="0" role="img" aria-labelledby="sherTitle sherDesc"></svg><div class="tip" id="tipSher" role="status" aria-live="polite"></div></div>
+    <p class="sr" id="sherDesc">Line chart. Focus the chart and use the left and right arrow keys to read each year.</p>
+  </section>
+
+  <section class="block" aria-labelledby="gridTitle">
+    <h2 id="gridTitle">Which agencies sent data, year by year</h2>
+    <p class="sectnote">Each square is one agency in one year. The number in a light square is how many months it sent; point at a square to see which months.</p>
+    <ul class="glegend" aria-label="Key">
+      <li><span class="gsw f"></span>All 12 months</li>
+      <li><span class="gsw p">7</span>Some months</li>
+      <li><span class="gsw n"></span>No months</li>
+      <li><span class="gsw z">0</span>Sent 3 or more months, every one showing zero crimes (agencies serving more than 2,000 residents)</li>
+    </ul>
+    <div id="grids"></div>
+  </section>
+
+  <details class="sect" id="routes" open>
+    <summary><h2 id="routesHead">How the data gets to the FBI</h2></summary>
+    <p class="sectnote">City and county agencies and tribal police send their data to the FBI by two separate routes.</p>
+    <div class="tablewrap"><table class="routes">
+      <thead><tr><th scope="col"><span class="sr">Question</span></th><th scope="col">City police and county sheriffs</th><th scope="col">Tribal police</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Who sends it to the FBI</th>
+          <td data-label="City police and county sheriffs">The state. Agencies enter reports in the state's web-based system, or export them from their own records system and send them in monthly, to the Attorney General's Criminal Statistical Analysis Center, which passes them to the FBI (<a href="https://atg.sd.gov/docs/CrimeInSD2020.pdf">Crime in South Dakota 2020</a>).</td>
+          <td data-label="Tribal police">Not the state. In 2019 the BIA's Office of Justice Services described collecting monthly crime statistics from tribal and BIA police and sending them to the FBI each quarter (<a href="https://www.congress.gov/116/meeting/house/109906/witnesses/HHRG-116-II24-Wstate-AddingtonC-20190911.pdf">BIA testimony, 2019</a>). Today the BIA says tribes that run their own police under contracts or compacts report directly to the FBI, and the BIA reports for the police it runs itself (<a href="https://www.bia.gov/node/16106">BIA</a>).</td></tr>
+        <tr><th scope="row">Format</th>
+          <td data-label="City police and county sheriffs">Incident-based (NIBRS) since 2008.</td>
+          <td data-label="Tribal police">Summary counts through 2020; incident-based (NIBRS) since 2021 (Flandreau since December 2020), according to the FBI's agency records.</td></tr>
+        <tr><th scope="row">In the state's crime report?</th>
+          <td data-label="City police and county sheriffs">Yes (<i>Crime in South Dakota</i>).</td>
+          <td data-label="Tribal police">No. The state's report says crime data from reservations is collected directly by the FBI (<a href="https://atg.sd.gov/docs/CrimeInSD2020.pdf">Crime in South Dakota 2020</a>).</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sectnote">Because the routes are separate, a problem on one doesn't show up on the other. That would explain why sheriffs and city police dropped together in 2021 while tribes did not, and why all nine tribes went missing together in 2018–2019. Before 2009, the FBI's reports also lumped BIA-submitted tribal data together; it was first broken out by tribe for 2009 (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>).</p>
+  </details>
+
+  <details class="sect" id="when" open>
+    <summary><h2 id="whenHead">What changed when</h2></summary>
+    <ul class="when">
+      <li><b>2006</b><span>The first year of regular tribe-by-tribe records in the FBI's data, for South Dakota's tribes and for most tribal agencies in nine other states checked. These early numbers were most likely broken out after the 2009 change. Before 2006, only Pine Ridge (2000, 2001, 2005) and Standing Rock (2004) show any months, and none shows a full year. Open questions for the FBI and BIA: why these records reach back only to 2006, and whether earlier years can be recovered.</span></li>
+      <li><b>2008</b><span>South Dakota's state program begins taking only NIBRS (incident-based) data from cities and counties (<a href="https://mylrc.sdlegislature.gov/api/Documents/Resource/282755.pdf">Crime in South Dakota 2024</a>).</span></li>
+      <li><b>2009</b><span>The BIA's tribal data starts reaching the FBI tribe by tribe instead of as one combined total, so tribal police can be compared with each other and with city and county agencies. In 2008, 25 tribes nationwide already reported straight to the FBI (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>; <a href="https://ucr.fbi.gov/state-program-bulletins-and-newsletters/spb-09-5-022013.pdf">FBI, 2009</a>).</span></li>
+      <li><b>July 29, 2010</b><span>The Tribal Law and Order Act is signed. It directs the Bureau of Justice Statistics to build a tribal crime data system and help tribes take part in national records systems (<a href="https://bjs.ojp.gov/content/pub/pdf/tcdca14.pdf">BJS, 2014</a>).</span></li>
+      <li><b>2015</b><span>4 of 9 tribes send full years. The FBI holds no October–December data from Flandreau, Pine Ridge, Rosebud or Yankton, nor from Turtle Mountain (North Dakota) or Santee (Nebraska), in the same BIA region. Outside that region, only 1 of the 89 tribal agencies checked that sent 2015 data has this gap.</span></li>
+      <li><b>2018–2019</b><span>No tribe sends a full year, and the gap is regional.
+        <ul class="subl">
+          <li>The FBI holds no July or October–December 2018 data from 13 of the 15 tribal agencies in the BIA's Great Plains Region, which covers North Dakota, South Dakota and Nebraska (<a href="https://www.bia.gov/regional-offices/great-plains">BIA</a>); 11 have exactly January–June, August and September.</li>
+          <li>Outside the region, 5 of the 89 tribal agencies checked that sent 2018 data have that gap, and none has the same pattern.</li>
+          <li>Nebraska's tribes began sending data again in January 2019; most South Dakota tribes not until August 2019.</li>
+          <li>At the time, the BIA collected monthly crime statistics from tribal and BIA police and sent them to the FBI each quarter (<a href="https://www.congress.gov/116/meeting/house/109906/witnesses/HHRG-116-II24-Wstate-AddingtonC-20190911.pdf">BIA testimony, 2019</a>; <a href="https://ucr.fbi.gov/crime-in-the-u.s/2018/crime-in-the-u.s.-2018/additional-data-collections/federal-crime-data/table-1">FBI, 2018</a>), so the likeliest cause is in that regional channel. No public explanation was found.</li>
+          <li>Nationally, tribal agencies with full years fell from 152 in 2017 to 96 in 2018 (<a href="https://bjs.ojp.gov/sites/bjs/files/media/document/tcdca21.pdf">BJS, 2021</a>).</li>
+        </ul></span></li>
+      <li><b>2020</b><span>COVID-19. Full-year reporting by sheriffs (83%) and city police (84%) held steady, so the pandemic's first year alone does not explain the 2021 drop. Rosebud sent only January–April 2020; we found no reason on record.</span></li>
+      <li><b>2021</b><span>The FBI goes NIBRS-only nationwide on January 1 (<a href="https://bjs.ojp.gov/sites/bjs/files/media/document/tcdca21.pdf">BJS, 2021</a>). In South Dakota, full-year reporting by sheriffs and city police falls by about half. The Attorney General's office cited technical and staffing issues and did not mention COVID (<a href="https://atg.sd.gov/OurOffice/Media/pressreleasesdetail.aspx?id=2348">SD Attorney General</a>).</span></li>
+    </ul>
+  </details>
+
+  <details class="read" id="about">
+    <summary>About the data</summary>
+    <ul>
+      <li><b>Source:</b> FBI Crime Data Explorer, months of violent-crime data sent by each agency, retrieved December 10, 2026.</li>
+      <li><b>Full year</b> means the agency sent all 12 months. <b>Include partial years</b> counts any agency that sent at least one month. Sending a month does not mean every crime that month was recorded.</li>
+      <li><b>Same agencies every year:</b> the 9 tribal police agencies, 66 county sheriffs and 62 city police departments that report today. City departments that have closed (mostly small towns) are left out. An agency that sent nothing in a year counts as not reporting, even if it did not exist yet.</li>
+      <li><b>Tribes:</b> Pine Ridge counts as reporting if either of its two FBI codes sent the months; both sent data in 2006–2012. Flandreau used an older code before 2017. Standing Rock files under North Dakota.</li>
+      <li><b>Residents served:</b> for tribes, the 2020–2024 American Community Survey population of each reservation and its trust land (65,527 in all, including Standing Rock's North Dakota side), held the same every year. For sheriffs and city police, the population the FBI assigns each agency that year. Where the FBI gave none (mostly small towns before 2004), the nearest year's figure is used, the later year when two are equally near. A reservation-county sheriff's population includes residents that tribal police also serve.</li>
+      <li><b>Zero reports:</b> 49 agency-years in which an agency serving more than 2,000 residents sent 3 or more months, every one showing zero violent and zero property crimes. Nearly all are sheriffs; the others are Springfield's police (2011) and Yankton's tribal police (2017 and 2018). They count as sent here and are marked in the grid; the <a href="/vis/sd/">South Dakota crime map</a> treats them as not reported. Oglala Lakota County's sheriff did this every year from 2006 to 2016.</li>
+      <li><b>Nearly empty years:</b> some full years are almost all empty months. Yankton's tribal police sent 12 months in 2023 and in 2024 but reported crimes in only 2 and 1 of them, and BJS's published tables leave Yankton out for 2021–2024. Months with no crimes can be genuine for small agencies, so the page does not drop them.</li>
+      <li><b>Printed reports can differ:</b> "full year" here means 12 months in the FBI's data as it stands today. The FBI's printed annual reports, and BJS's tables drawn from them, sometimes list fewer agencies, mostly because data arrived or was revised after printing.</li>
+      <li><b>Not included:</b> the Highway Patrol, campus police and other state agencies.</li>
+      <li><b>Comparison with other tribes:</b> months of violent-crime data sent in 2014–2020 by the 119 tribal agencies the FBI lists in North Dakota, Nebraska, Minnesota, Montana, Wyoming, Arizona, New Mexico, Washington and Oklahoma (FBI Crime Data Explorer, retrieved December 11, 2026). "Agencies checked" outside the Great Plains Region means the 90 that sent at least 10 months in 2017; the 2015 and 2018 counts leave out the one agency each year that has no data at all for that year. The 2006 comparison uses all 118 of the 119 agencies that have any data from 1985 to 2025. A missing month means the FBI holds no data for it today; it can't show whether data was never sent or was sent and not accepted.</li>
+      <li><b>National counts:</b> the Bureau of Justice Statistics' count of 12 tribal agencies nationally in 2008 counts agencies the FBI printed separately in its annual report, not agencies that sent data (<a href="https://bjs.ojp.gov/content/pub/ascii/tcdca12.txt">BJS, 2012</a>). Before 2009, the BIA sent the FBI one combined total for tribal police (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>), so tribe-by-tribe numbers for 2006–2008 were most likely broken out later. The FBI's data does not show when each month's data arrived, so this can't be confirmed from the data itself.</li>
+    </ul>
+  </details>
+
+  <details id="tableview">
+    <summary>Table view</summary>
+    <div class="tablewrap"><table class="data" id="datatable"></table></div>
+  </details>
+
+  <section class="cite" aria-labelledby="citeHead">
+    <h2 id="citeHead">Suggested citation</h2>
+    <p id="citeText">Wiscons, L. (2026). <i>How regularly do South Dakota tribes and sheriffs report crime data? Full-year reporting to the FBI, 2000–2025</i> [Interactive chart]. Retrieved <span id="citeDate"></span>, from <span id="citeUrl"></span></p>
+    <button type="button" class="btn" id="citeCopy">Copy citation</button>
+  </section>
+
+  <footer>
+    Built by Dr. Lucas Wiscons. Data from the FBI Crime Data Explorer (months reported and agency populations, retrieved December 10–11, 2026) and the U.S. Census Bureau (American Community Survey 2020–2024). AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>.
+  </footer>
+</main>
+
+<script>
+(function () {
+  const d = new Date(), url = 'https://wiscons.me/vis/sd-reporting';
+  document.getElementById('citeDate').textContent = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('citeUrl').textContent = url;
+  const btn = document.getElementById('citeCopy'), box = document.getElementById('citeText');
+  btn.addEventListener('click', async () => {
+    const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy citation'; }, 2000); };
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([box.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([box.textContent], { type: 'text/plain' }) })]);
+      done(); return;
+    } catch (e) {}
+    try { await navigator.clipboard.writeText(box.textContent); done(); return; } catch (e) {}
+    try { const r = document.createRange(); r.selectNodeContents(box); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press Ctrl+C or ⌘C'; } catch (e) {}
+  });
+})();
+
+const DATA = {"years":[2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"agencies":[{"id":"0605","g":"tribal","name":"Cheyenne River","full":"Cheyenne River Tribal","codes":["SD0200100"],"m":[0,0,0,0,0,0,12,12,12,5,12,9,11,12,12,12,12,12,8,6,12,12,12,12,12,12],"p":[7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582,7582],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,391,0,3647,4087,0,0,0,0,0,447,3722,0,0,0,0,0,0]},{"id":"0855","g":"tribal","name":"Crow Creek","full":"Crow Creek Tribal","codes":["SD0080100"],"m":[0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,12,8,4,12,12,12,12,12,6],"p":[1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752,1752],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,447,3712,0,0,0,0,0,63]},{"id":"1100","g":"tribal","name":"Flandreau","full":"Flandreau Santee Sioux Tribal","codes":["SDDI01800","SDDI01700"],"m":[0,0,0,0,0,0,3,12,12,12,12,12,12,12,12,9,9,12,8,4,12,11,12,12,12,12],"p":[520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,3584,0,0,0,0,0,0,0,0,511,895,0,447,3712,0,4063,0,0,0,0]},{"id":"1860","g":"tribal","name":"Lake Traverse","full":"Sisseton-Wahpeton Tribal","codes":["SD0540200"],"m":[0,0,0,0,0,0,12,12,12,11,12,12,12,12,12,11,12,12,8,5,11,12,12,12,12,12],"p":[11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084,11084],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,4079,0,0,0,0,0,2047,0,0,447,3720,3839,0,0,0,0,0]},{"id":"2030","g":"tribal","name":"Lower Brule","full":"Lower Brule Tribal","codes":["SD0420200"],"m":[0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,12,8,4,12,12,12,12,12,12],"p":[1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521,1521],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,447,3712,0,0,0,0,0,0]},{"id":"2810","g":"tribal","name":"Pine Ridge","full":"Pine Ridge Sioux Tribal","codes":["SD0560200","SDDI01000"],"m":[1,2,0,0,0,1,12,12,12,12,12,12,12,12,12,7,12,12,6,4,12,12,12,12,12,12],"p":[18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758,18758],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[1,1032,0,0,0,1,0,0,0,0,0,0,0,0,0,499,0,0,63,3712,0,0,0,0,0,0]},{"id":"3235","g":"tribal","name":"Rosebud","full":"Rosebud Tribal","codes":["SD0600200"],"m":[0,0,0,0,0,0,12,12,12,3,10,12,12,12,12,9,12,12,8,4,4,12,12,12,3,0],"p":[10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180,10180],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,7,4092,0,0,0,0,511,0,0,447,3712,15,0,0,0,7,0]},{"id":"3970","g":"tribal","name":"Standing Rock","full":"Standing Rock Agency","codes":["NDDI00300"],"m":[0,0,0,0,1,0,12,12,12,12,12,12,12,12,12,12,12,12,8,10,12,8,9,12,12,10],"p":[7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546,7546],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,447,4092,0,3135,3031,0,0,1023]},{"id":"4700","g":"tribal","name":"Yankton","full":"Yankton Tribal","codes":["SD0110400"],"m":[0,0,0,0,0,0,10,12,12,12,12,12,12,12,12,3,12,12,8,2,9,12,12,12,12,12],"p":[6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584,6584],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,3711,0,0,0,0,0,0,0,0,7,0,0,447,2052,4084,0,0,0,0,0]},{"id":"SD0010000","g":"sheriff","name":"Aurora","full":"Aurora County Sheriff's Office","codes":["SD0010000"],"m":[12,5,12,12,11,12,12,11,12,12,11,12,12,12,12,12,12,10,12,12,12,4,11,11,12,12],"p":[3058,3065,3083,2974,2951,2954,2923,2919,2836,2853,2710,2743,2724,2774,2726,2740,2734,2728,2757,2793,2756,2715,2781,2760,2781,2757],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3856,0,0,4091,0,0,4079,0,0,3071,0,0,0,0,0,0,4089,0,0,0,15,4094,4093,0,0],"res":0},{"id":"SD0020000","g":"sheriff","name":"Beadle","full":"Beadle County Sheriff's Office","codes":["SD0020000"],"m":[12,0,12,12,12,12,10,12,12,12,12,12,12,12,12,12,12,11,12,12,12,9,9,8,12,12],"p":[5130,5142,5172,5021,4934,4885,4847,4877,4762,4849,4806,4865,4898,5032,5046,4963,5069,4920,5165,5097,5099,5004,5005,4880,4875,4969],"z":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,4092,0,0,0,0,0,0,0,0,0,0,3071,0,0,0,2543,1967,2526,0,0],"res":0},{"id":"SD0030000","g":"sheriff","name":"Bennett","full":"Bennett County Sheriff's Office","codes":["SD0030000"],"m":[0,0,0,12,12,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,0,0,0],"p":[3574,3582,3603,3550,2502,2502,2557,2554,2431,2395,2360,2389,2394,2385,2385,2346,2352,2374,2406,2374,2313,2315,2492,2367,2335,2348],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":1},{"id":"SD0040000","g":"sheriff","name":"Bon Homme","full":"Bon Homme County Sheriff's Office","codes":["SD0040000"],"m":[12,12,11,12,11,0,1,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12,12],"p":[7260,7277,7319,4566,3788,2998,3061,3381,3164,3218,2583,2615,2575,2620,2596,2561,2579,2538,2621,2537,2559,2494,2651,3782,2673,2704],"z":[0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"k":[0,0,3583,0,2047,0,512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4079,0,0,0,0],"res":0},{"id":"SD0050000","g":"sheriff","name":"Brookings","full":"Brookings County Sheriff's Office","codes":["SD0050000"],"m":[12,12,12,12,12,3,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[9716,9739,9796,9730,9885,9515,9479,9737,9887,9902,9909,10030,10111,10313,10096,9972,10238,10126,10556,10575,10744,10665,11448,11673,11683,12049],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,1537,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0060000","g":"sheriff","name":"Brown","full":"Brown County Sheriff's Office","codes":["SD0060000"],"m":[12,12,12,12,12,7,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12],"p":[9446,9468,9524,9385,9321,9325,9314,9616,9378,9347,8982,9091,9157,9336,9149,8945,9123,9036,9523,8996,9108,8841,8658,8294,7993,8220],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4093,0,0],"res":0},{"id":"SD0070000","g":"sheriff","name":"Brule","full":"Brule County Sheriff's Office","codes":["SD0070000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,11,12,12,12,9,11,10,9,8],"p":[2281,2286,2300,2204,2240,2242,2253,2287,2251,2258,2165,2191,2200,2223,2224,2193,2203,2164,2278,2178,2263,2211,2213,2265,2221,2246],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,4031,0,0,0,4076,4087,3551,991,447],"res":0},{"id":"SD0080000","g":"sheriff","name":"Buffalo","full":"Buffalo County Sheriff's Office","codes":["SD0080000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":[2032,2037,2048,1997,2011,2094,2116,2152,2129,2162,1912,1935,2010,2065,2047,2101,2125,2052,2019,2034,1965,1946,1915,1820,1855,1799],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":1},{"id":"SD0090000","g":"sheriff","name":"Butte","full":"Butte County Sheriff's Office","codes":["SD0090000"],"m":[2,0,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,10,1,0,12],"p":[4529,3891,3915,3906,4675,4651,4687,4762,4619,4668,4516,4571,4635,4656,4636,4556,4577,4503,4608,4557,4747,4756,4938,5044,5038,5148],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3951,4,0,0],"res":0},{"id":"SD0100000","g":"sheriff","name":"Campbell","full":"Campbell County Sheriff's Office","codes":["SD0100000"],"m":[0,0,0,12,12,12,12,12,12,12,12,12,12,11,12,12,12,7,12,11,12,10,6,9,0,0],"p":[1782,1786,1796,1746,1693,1615,1577,1475,1358,1314,1466,1484,1443,1380,1302,1358,1380,1356,1374,1356,1366,1362,1395,1332,1320,1334],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,2047,0,0,0,1615,0,4094,0,4092,2333,511,0,0],"res":0},{"id":"SD0110000","g":"sheriff","name":"Charles Mix","full":"Charles Mix County Sheriff's Office","codes":["SD0110000"],"m":[12,12,12,12,12,12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12],"p":[7164,7181,7223,7103,5487,6239,6324,6410,6106,6064,6333,6410,6458,6487,6453,6445,6546,6522,6648,6468,6500,6420,6370,6479,6509,6690],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,2558,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2047,0,0],"res":0},{"id":"SD0120000","g":"sheriff","name":"Clark","full":"Clark County Sheriff's Office","codes":["SD0120000"],"m":[0,0,12,12,0,0,0,0,3,1,12,12,12,12,12,12,12,9,12,12,11,3,1,0,0,0],"p":[4143,4153,2881,2774,2724,2750,2633,2542,2357,3375,3691,3736,2540,2528,2551,2584,2611,2598,2647,2661,2686,2716,2746,2770,2794,2837],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,19,2,0,0,0,0,0,0,0,3577,0,0,3583,1568,256,0,0,0],"res":0},{"id":"SD0130000","g":"sheriff","name":"Clay","full":"Clay County Sheriff's Office","codes":["SD0130000"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[3772,3780,3803,2954,2953,2914,2866,2950,2940,2934,3106,3144,3192,3240,3063,2967,3185,3163,3279,3132,3125,3109,3478,3376,3373,3403],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0140000","g":"sheriff","name":"Codington","full":"Codington County Sheriff's Office","codes":["SD0140000"],"m":[0,2,12,12,12,12,1,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[5660,5673,5707,5721,5787,5745,5790,6175,5912,5904,5745,5815,5849,6022,5924,5782,5836,5778,6045,5678,5842,5721,5901,5653,5587,5837],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,2560,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0150000","g":"sheriff","name":"Corson","full":"Corson County Sheriff's Office","codes":["SD0150000"],"m":[12,11,12,12,12,11,12,12,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[3406,3414,3433,3352,3321,3390,3403,3387,3270,3209,3214,3253,3229,4106,4257,4190,4215,4123,4244,4146,4088,4002,3876,3786,3722,3716],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,2047,0,0,0,4079,0,0,0,0,4094,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":1},{"id":"SD0160000","g":"sheriff","name":"Custer","full":"Custer County Sheriff's Office","codes":["SD0160000"],"m":[0,0,0,12,10,8,4,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,10,12,12,12],"p":[7275,7292,7335,7181,7324,7381,7627,7783,7551,7534,7818,7913,8024,8025,8119,8049,8073,8217,8400,8320,8622,8626,8587,9342,9338,9603],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,2559,3058,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4047,0,0,0],"res":0},{"id":"SD0170000","g":"sheriff","name":"Davison","full":"Davison County Sheriff's Office","codes":["SD0170000"],"m":[12,12,12,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[4183,4193,4217,4160,4102,4149,4113,4427,4242,4224,4250,4301,4331,4435,4318,4080,4136,4061,4181,3951,4076,3976,4372,4279,4183,4302],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,4091,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0180000","g":"sheriff","name":"Day","full":"Day County Sheriff's Office","codes":["SD0180000"],"m":[12,9,12,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,12,12,12,12,12],"p":[4315,4325,4351,4207,3475,3464,3424,3453,3921,3822,3824,3870,3889,3779,3750,3710,3708,3723,3765,3694,3682,3601,3750,3778,3745,3752],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"k":[0,4081,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0190000","g":"sheriff","name":"Deuel","full":"Deuel County Sheriff's Office","codes":["SD0190000"],"m":[12,9,12,12,12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12],"p":[4498,4508,4535,4426,4402,4292,4329,4327,4241,4262,4364,4417,4408,4420,4317,4281,4320,4190,4292,4304,4350,4318,4273,4373,4347,4346],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,1022,0,0,0,4088,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4031,0,0,0],"res":0},{"id":"SD0200000","g":"sheriff","name":"Dewey","full":"Dewey County Sheriff's Office","codes":["SD0200000"],"m":[12,7,12,12,9,6,9,12,10,12,12,12,12,12,12,2,12,9,12,2,0,11,9,12,0,0],"p":[5552,5565,5599,5621,5737,5713,4810,5714,5092,5436,4780,4838,4943,5098,5106,5157,5183,5219,5362,5353,5369,5128,4659,4465,4534,4697],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"k":[0,3971,0,0,511,1008,1918,0,3070,0,0,0,0,0,0,6,0,4067,0,5,0,3967,2543,0,0,0],"res":1},{"id":"SD0210000","g":"sheriff","name":"Douglas","full":"Douglas County Sheriff's Office","codes":["SD0210000"],"m":[12,12,12,12,12,8,11,11,7,12,11,12,12,12,12,12,12,10,10,7,9,0,0,12,2,12],"p":[3458,3466,2698,1736,1715,1709,1717,1648,1526,1486,1477,2331,2305,2985,3034,2953,2968,2908,2937,2907,2912,2879,2837,2744,2823,2855],"z":[0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,1,0,0,0,0,0],"k":[0,0,0,0,0,3191,4091,2047,2794,0,4093,0,0,0,0,0,0,3327,3963,947,2975,0,0,0,3,0],"res":0},{"id":"SD0220000","g":"sheriff","name":"Edmunds","full":"Edmunds County Sheriff's Office","codes":["SD0220000"],"m":[12,11,12,12,12,5,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8,8,9,12,12],"p":[4367,4377,4403,4269,4257,4124,4144,4073,3977,4008,4071,4121,4102,4037,4037,3940,3976,3912,3918,3824,3803,3769,4117,4098,4055,4038],"z":[0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0],"k":[0,3071,0,0,0,1729,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1439,2523,2303,0,0],"res":0},{"id":"SD0230000","g":"sheriff","name":"Fall River","full":"Fall River County Sheriff's Office","codes":["SD0230000"],"m":[0,0,0,0,1,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12],"p":[15790,15826,3351,3277,3295,3272,3278,3285,3163,3117,3383,3424,3366,3431,3300,3279,3298,3232,3235,3181,3191,3147,3892,3867,3808,3803],"z":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,508,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0240000","g":"sheriff","name":"Faulk","full":"Faulk County Sheriff's Office","codes":["SD0240000"],"m":[12,10,12,12,12,8,11,11,12,12,12,12,12,12,12,12,12,10,11,12,12,11,10,11,12,12],"p":[2640,2646,2662,2503,2490,2454,2404,2329,2241,2222,2364,2393,2394,2397,2393,2343,2326,2340,2336,2308,2290,2285,2160,2120,2144,2141],"z":[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"k":[0,3837,0,0,0,2175,3839,4091,0,0,0,0,0,0,0,0,0,1919,3967,0,0,3839,2045,2047,0,0],"res":0},{"id":"SD0250000","g":"sheriff","name":"Grant","full":"Grant County Sheriff's Office","codes":["SD0250000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0],"p":[4207,4217,4241,4157,4166,4161,4058,4036,3905,3880,4003,4051,3990,3990,3967,3928,3924,3899,3952,3939,3941,3882,4098,3949,4006,4096],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,0,0,0,128,0,0],"res":0},{"id":"SD0260000","g":"sheriff","name":"Gregory","full":"Gregory County Sheriff's Office","codes":["SD0260000"],"m":[12,9,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,12,11,10,11,12],"p":[2774,2780,2797,2621,2636,2540,2245,2183,2057,2050,2372,2401,2366,2409,2373,2335,2347,2315,2405,2344,2354,2355,2236,2166,2203,2268],"z":[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3991,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4079,4085,2047,0],"res":0},{"id":"SD0270000","g":"sheriff","name":"Haakon","full":"Haakon County Sheriff's Office","codes":["SD0270000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":[1311,1314,1322,1238,1218,1216,1165,1119,1085,1071,1158,1173,1152,1175,1130,1082,1098,1113,1170,1130,1131,1091,1092,1067,1079,1077],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0280000","g":"sheriff","name":"Hamlin","full":"Hamlin County Sheriff's Office","codes":["SD0280000"],"m":[0,0,0,12,1,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[4469,4208,4235,4215,4279,4253,5059,5028,4982,5020,5135,5198,5259,5201,5222,5225,6058,6014,5505,5584,5663,5680,5768,5827,5897,6073],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,2048,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0290000","g":"sheriff","name":"Hand","full":"Hand County Sheriff's Office","codes":["SD0290000"],"m":[12,11,12,12,12,11,1,10,9,12,11,12,12,12,12,11,11,8,11,12,11,10,11,9,0,0],"p":[2211,2216,2229,2103,2103,2008,1958,1969,1911,1915,1942,1966,1960,1937,1931,1879,1898,1875,1910,1864,1846,1788,1778,1801,1758,1789],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4093,0,0,0,4079,1,3582,4060,0,4093,0,0,0,0,4079,3583,503,4091,0,4091,2045,4087,511,0,0],"res":0},{"id":"SD0300000","g":"sheriff","name":"Hanson","full":"Hanson County Sheriff's Office","codes":["SD0300000"],"m":[0,0,0,5,12,11,12,12,11,12,12,12,12,12,12,12,11,11,12,12,12,11,0,0,0,0],"p":[3139,3146,3164,3380,3540,3811,3776,3823,3694,3672,3331,3372,3414,3414,3423,3419,3387,3364,3454,3357,3466,3482,3573,3452,3453,3484],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,3714,0,2047,0,0,4094,0,0,0,0,0,0,0,4079,3071,0,0,0,3839,0,0,0,0],"res":0},{"id":"SD0310000","g":"sheriff","name":"Harding","full":"Harding County Sheriff's Office","codes":["SD0310000"],"m":[12,12,6,12,12,11,2,12,12,12,12,12,12,12,12,12,12,11,12,12,12,6,5,5,12,12],"p":[1353,1356,981,918,1299,1252,1227,1202,1164,1127,1255,1270,1283,1349,1268,1246,1269,1277,1248,1241,1304,1310,1346,1339,1321,1330],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,63,0,0,4031,3,0,0,0,0,0,0,0,0,0,0,4094,0,0,0,159,1349,1095,0,0],"res":0},{"id":"SD0320000","g":"sheriff","name":"Hughes","full":"Hughes County Sheriff's Office","codes":["SD0320000"],"m":[12,12,12,12,12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[2605,2611,2627,2737,2769,2809,2845,3102,2920,2909,3376,3417,3471,3706,3577,3549,3549,3537,3791,3576,3685,3541,3824,3704,3657,3768],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,511,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0330000","g":"sheriff","name":"Hutchinson","full":"Hutchinson County Sheriff's Office","codes":["SD0330000"],"m":[12,3,8,12,12,6,12,12,10,12,9,12,12,12,12,12,12,5,12,12,12,9,12,6,12,0],"p":[5690,5703,5736,5632,3511,3499,3462,3428,3304,3260,3274,3314,3275,3243,3192,3188,3291,3257,3369,3293,3303,3302,3425,3326,3313,3401],"z":[0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"k":[0,41,2006,0,0,2835,0,0,4029,0,3563,0,0,0,0,0,0,1132,0,0,0,1951,0,63,0,0],"res":0},{"id":"SD0340000","g":"sheriff","name":"Hyde","full":"Hyde County Sheriff's Office","codes":["SD0340000"],"m":[12,12,12,12,11,3,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,11],"p":[1671,1675,1685,784,790,815,812,787,722,702,1420,1437,1410,1454,1386,1384,1390,1335,1310,1257,1289,1260,1222,1151,1158,1207],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,3071,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4094],"res":0},{"id":"SD0350000","g":"sheriff","name":"Jackson","full":"Jackson County Sheriff's Office","codes":["SD0350000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,12,0,0,0,0,0,12,12],"p":[2224,2229,2243,2198,2197,2237,2207,2259,2134,2065,2377,2406,2515,2570,2564,2607,2653,2642,2631,2603,2654,2614,2408,2277,2215,2196],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,16,64,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0360000","g":"sheriff","name":"Jerauld","full":"Jerauld County Sheriff's Office","codes":["SD0360000"],"m":[12,5,12,12,12,10,8,11,11,12,12,12,12,12,12,12,12,11,12,12,12,12,8,9,12,12],"p":[2295,2300,2314,2230,2199,2110,2152,2069,1965,1956,2071,2096,2108,2049,2064,1978,1976,1981,2029,2022,2004,1962,1626,1647,1654,1702],"z":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,93,0,0,0,4083,495,4094,4079,0,0,0,0,0,0,0,0,4091,0,0,0,0,2012,1759,0,0],"res":0},{"id":"SD0370000","g":"sheriff","name":"Jones","full":"Jones County Sheriff's Office","codes":["SD0370000"],"m":[0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,4,12,12,12,7,2,2,0,11],"p":[581,583,585,528,529,530,502,1065,1043,1010,1006,1018,1014,1022,1001,962,907,910,484,469,460,469,406,409,388,402],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1632,0,0,0,1447,144,72,0,3839],"res":0},{"id":"SD0380000","g":"sheriff","name":"Kingsbury","full":"Kingsbury County Sheriff's Office","codes":["SD0380000"],"m":[0,0,2,12,12,12,0,12,0,0,0,0,0,0,0,0,0,1,12,12,12,11,11,12,12,12],"p":[5815,5829,5863,5686,5603,5512,5575,5484,5357,5361,5148,5211,5237,5284,5053,5035,4951,4953,4951,4857,4916,4941,5207,5329,5270,5279],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,2080,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,4087,2047,0,0,0],"res":0},{"id":"SD0390000","g":"sheriff","name":"Lake","full":"Lake County Sheriff's Office","codes":["SD0390000"],"m":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,12,12,12,12,12,12],"p":[4736,4747,4775,4751,4778,4781,4853,5079,5122,5291,4726,4783,4974,5120,5214,5310,5469,5550,5667,5643,5618,5417,4798,4866,4900,4945],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0400000","g":"sheriff","name":"Lawrence","full":"Lawrence County Sheriff's Office","codes":["SD0400000"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[8789,7964,8011,7900,7989,8043,8090,8396,8465,8606,8282,8383,8446,8589,8540,8245,8326,8457,8763,8675,8924,8987,9053,9323,9571,9959],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0410000","g":"sheriff","name":"Lincoln","full":"Lincoln County Sheriff's Office","codes":["SD0410000"],"m":[0,0,0,2,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[11274,11301,11368,8543,9525,10406,11208,12698,17873,15883,13523,13687,14271,15307,15522,15940,16419,16689,17821,17898,18810,19032,18871,19273,19853,21181],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,2056,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0420000","g":"sheriff","name":"Lyman","full":"Lyman County Sheriff's Office","codes":["SD0420000"],"m":[12,12,12,12,0,12,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,0,12,0,0,0],"p":[3895,3904,3927,3994,3950,4003,3949,3982,3918,3808,3755,3801,3849,3826,3927,3885,3892,3898,3945,3801,3782,3777,3840,3676,3684,3729],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":1},{"id":"SD0450000","g":"sheriff","name":"Marshall","full":"Marshall County Sheriff's Office","codes":["SD0450000"],"m":[12,10,12,12,12,10,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,10,12,12,12],"p":[4576,4587,4614,4423,4309,4383,4452,4466,4297,4301,4656,4713,4649,4711,4799,4670,4784,4803,4852,5137,4967,4877,4336,4395,4391,4423],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3069,0,0,0,3711,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3583,4055,0,0,0],"res":0},{"id":"SD0430000","g":"sheriff","name":"McCook","full":"McCook County Sheriff's Office","codes":["SD0430000"],"m":[12,12,12,12,12,12,12,12,8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[4461,4472,3792,3246,2729,2790,5379,5346,5758,5664,5618,5686,5619,5649,5672,5630,5585,5599,5511,5497,5582,5475,5767,5819,5820,5801],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,3783,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0440000","g":"sheriff","name":"McPherson","full":"McPherson County Sheriff's Office","codes":["SD0440000"],"m":[0,0,0,0,12,12,12,12,11,12,12,12,12,12,12,11,12,12,12,12,12,11,12,12,12,12],"p":[1803,1807,1818,1772,1279,1283,1227,1207,1148,1139,1134,2026,2019,2000,2010,1970,1965,1984,1998,1952,1946,1923,2046,2387,2298,2286],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,4094,0,0,0,0,0,0,4079,0,0,0,0,0,2047,0,0,0,0],"res":0},{"id":"SD0460000","g":"sheriff","name":"Meade","full":"Meade County Sheriff's Office","codes":["SD0460000"],"m":[12,12,12,12,12,12,12,12,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[17322,17362,17465,17663,17981,18102,18027,18216,17202,17238,16572,14034,14085,14395,14963,14591,14588,14894,15233,14940,15148,15048,15557,15657,15461,15602],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0470000","g":"sheriff","name":"Mellette","full":"Mellette County Sheriff's Office","codes":["SD0470000"],"m":[0,7,12,12,9,0,0,3,0,2,12,12,12,12,12,12,0,0,12,12,12,4,0,0,0,0],"p":[2083,2088,2101,1947,2136,2103,2104,2128,2016,1975,2048,2073,2090,2136,2094,2105,2048,2103,2107,2029,2064,2082,1913,1874,1818,1814],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"k":[0,4064,0,0,511,0,0,7,0,3,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0],"res":1},{"id":"SD0480000","g":"sheriff","name":"Miner","full":"Miner County Sheriff's Office","codes":["SD0480000"],"m":[12,11,12,12,5,7,12,12,11,12,12,12,12,11,12,12,12,8,12,12,12,10,11,12,12,12],"p":[2884,2891,2907,2819,2740,2640,2604,2541,2434,2395,2389,2418,2386,2325,2323,2288,2204,2254,2219,2178,2198,2172,2349,2296,2258,2305],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4063,0,0,31,1087,0,0,4087,0,0,0,0,3967,0,0,0,2903,0,0,0,4055,2047,0,0,0],"res":0},{"id":"SD0490000","g":"sheriff","name":"Minnehaha","full":"Minnehaha County Sheriff's Office","codes":["SD0490000"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[24068,24125,24271,24978,20151,25522,25813,29846,25569,29745,27890,28228,28593,29925,29445,28313,28655,28172,29913,27762,28718,27764,30617,28936,27798,29036],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0500000","g":"sheriff","name":"Moody","full":"Moody County Sheriff's Office","codes":["SD0500000"],"m":[0,0,0,12,12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[6595,6610,6072,5982,3658,3734,3780,3878,3721,3657,3551,4196,4185,4165,4097,4035,4110,4144,4292,4219,4269,4198,4010,4014,4097,4211],"z":[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,1279,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0560000","g":"sheriff","name":"Oglala Lakota","full":"Oglala Lakota County Sheriff's Office","codes":["SD0560000"],"m":[0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,1,0,0,0,0,0,0,0,0],"p":[12568,12568,12568,13284,13323,13433,13762,14194,13757,13792,13586,13751,14085,14294,14252,14290,14492,14473,14532,14291,14235,14024,13590,13427,13282,13299],"z":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"res":1},{"id":"SD0510000","g":"sheriff","name":"Pennington","full":"Pennington County Sheriff's Office","codes":["SD0510000"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[26117,26177,26332,27818,28362,28503,28640,30090,29627,30117,25192,28238,28743,29631,29347,29292,29027,28853,30232,29191,29708,29434,28761,27700,27081,27355],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0520000","g":"sheriff","name":"Perkins","full":"Perkins County Sheriff's Office","codes":["SD0520000"],"m":[12,12,12,12,12,12,12,12,11,12,11,12,12,12,12,12,10,12,12,12,12,11,10,12,12,12],"p":[1965,1970,1982,1933,1901,1874,1808,1815,1708,1697,1755,1776,1788,3078,3056,3032,3019,2968,2988,2894,2851,2799,2833,2779,2814,2830],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,4093,0,4031,0,0,0,0,0,3063,0,0,0,0,4093,2045,0,0,0],"res":0},{"id":"SD0530000","g":"sheriff","name":"Potter","full":"Potter County Sheriff's Office","codes":["SD0530000"],"m":[12,10,12,12,12,12,12,10,12,12,11,12,12,11,12,12,12,11,12,12,12,9,1,0,0,0],"p":[1341,1344,1352,1256,1262,784,752,752,679,659,761,770,781,792,783,748,746,1127,1117,1064,1061,1056,1379,1339,1316,1334],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4090,0,0,0,0,0,4085,0,0,4094,0,0,3967,0,0,0,4093,0,0,0,1007,4,0,0,0],"res":0},{"id":"SD0540000","g":"sheriff","name":"Roberts","full":"Roberts County Sheriff's Office","codes":["SD0540000"],"m":[0,0,2,12,12,12,4,12,12,12,12,12,12,12,12,12,12,12,12,12,12,2,12,12,12,12],"p":[7444,7461,7505,7245,6926,6340,6356,6453,6261,6480,6764,6846,6934,7485,7397,7456,7436,7366,7523,7546,7592,7495,7384,7714,7729,7874],"z":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,2112,0,0,0,3585,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,0,0,0,0],"res":0},{"id":"SD0550000","g":"sheriff","name":"Sanborn","full":"Sanborn County Sheriff's Office","codes":["SD0550000"],"m":[12,12,12,12,12,9,7,11,12,12,4,0,0,0,0,0,12,12,12,12,12,9,8,7,1,12],"p":[2675,2681,2697,2600,2634,2643,2561,2528,2423,2428,2355,2384,2419,2329,2318,2319,2350,2391,2476,2421,2342,2304,2456,2456,2409,2410],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3453,3779,4079,0,0,15,0,0,0,0,0,0,0,0,0,0,2687,703,501,1,0],"res":0},{"id":"SD0570000","g":"sheriff","name":"Spink","full":"Spink County Sheriff's Office","codes":["SD0570000"],"m":[12,6,12,12,10,12,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,10],"p":[7454,7471,7515,7153,7032,7027,6952,6940,6675,6599,6415,6493,6543,6727,6668,6612,6533,6389,6441,6457,6370,6269,6242,6167,6072,6056],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,63,0,0,1023,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3039],"res":0},{"id":"SD0580000","g":"sheriff","name":"Stanley","full":"Stanley County Sheriff's Office","codes":["SD0580000"],"m":[12,12,12,12,11,4,12,11,12,12,12,12,12,12,12,12,12,11,12,12,12,11,11,12,12,12],"p":[2772,2778,2795,2775,2776,2820,2851,2856,2796,2701,2966,3002,3036,2986,2982,2967,2943,2981,3032,3006,3112,3116,3109,3008,3049,3029],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,3839,3600,0,4094,0,0,0,0,0,0,0,0,0,4063,0,0,0,3967,4087,0,0,0],"res":0},{"id":"SD0590000","g":"sheriff","name":"Sully","full":"Sully County Sheriff's Office","codes":["SD0590000"],"m":[12,11,12,12,11,0,0,12,12,12,12,12,11,12,12,12,12,9,12,12,12,6,5,3,0,0],"p":[1556,1560,1569,1511,1469,1443,1441,1437,1398,1339,1373,1390,1390,1456,1455,1448,1433,1421,1418,1384,1393,1384,1517,1478,1500,1473],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,2047,0,0,3071,0,0,0,0,0,0,0,4091,0,0,0,0,511,0,0,0,1358,1442,21,0,0],"res":0},{"id":"SD0600000","g":"sheriff","name":"Todd","full":"Todd County Sheriff's Office","codes":["SD0600000"],"m":[0,0,0,12,8,12,1,0,0,0,0,0,0,0,0,0,0,0,0,6,12,1,0,0,0,0],"p":[9050,9071,9125,9492,9549,9802,9958,10368,10324,10316,9612,9729,9933,10111,10081,9894,10002,10190,10177,10290,10236,10316,9314,9152,9102,9142],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,255,0,1,0,0,0,0,0,0,0,0,0,0,0,0,4032,0,1,0,0,0,0],"res":1},{"id":"SD0610000","g":"sheriff","name":"Tripp","full":"Tripp County Sheriff's Office","codes":["SD0610000"],"m":[0,0,0,0,12,11,12,12,12,12,12,12,12,11,12,12,12,11,12,12,12,12,0,9,12,12],"p":[3293,3301,3321,3242,3203,3165,3172,3206,2983,2915,2747,2781,2764,2652,2633,2607,2577,2590,2629,2574,2604,2544,2740,2653,2676,2771],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3583,0,0,0,0,0,0,0,4063,0,0,0,3967,0,0,0,0,0,2035,0,0],"res":0},{"id":"SD0620000","g":"sheriff","name":"Turner","full":"Turner County Sheriff's Office","codes":["SD0620000"],"m":[0,0,4,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,0,0,0],"p":[8849,8870,8487,5933,5900,6349,6284,6735,6516,6514,6452,6530,6510,6464,6479,6350,6541,6619,6715,6718,6750,6687,7067,7142,7282,7390],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,3840,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0630000","g":"sheriff","name":"Union","full":"Union County Sheriff's Office","codes":["SD0630000"],"m":[0,0,2,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[6123,6137,6175,5729,5851,6019,6102,6555,6574,6682,6906,6989,7101,7510,7486,7553,7504,7543,7800,8041,8411,8541,8945,9073,9924,10284],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,3072,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0640000","g":"sheriff","name":"Walworth","full":"Walworth County Sheriff's Office","codes":["SD0640000"],"m":[12,12,12,12,12,10,12,11,12,12,10,12,12,12,12,12,12,12,12,12,12,12,10,11,12,12],"p":[1664,1668,1679,1595,1566,1544,1409,1439,1340,1311,1331,1347,1381,1382,1358,1329,1333,2022,2058,2015,1991,1928,2087,2023,2012,2055],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,4092,0,3071,0,0,3966,0,0,0,0,0,0,0,0,0,0,0,4077,4079,0,0],"res":0},{"id":"SD0660000","g":"sheriff","name":"Yankton","full":"Yankton County Sheriff's Office","codes":["SD0660000"],"m":[12,12,12,12,12,10,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[8124,8143,8192,8043,8080,8082,8063,8272,8041,8074,7982,8079,8136,8241,8155,8050,8126,7947,8285,8026,8137,7957,8003,7781,7754,7851],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,4075,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"res":0},{"id":"SD0670000","g":"sheriff","name":"Ziebach","full":"Ziebach County Sheriff's Office","codes":["SD0670000"],"m":[12,7,12,12,11,12,11,12,12,12,12,12,12,12,12,12,12,1,12,12,12,0,1,1,0,0],"p":[2320,2326,2339,2389,2351,2446,2219,2317,2225,2129,2004,2028,2073,2090,2035,2015,2002,1994,1991,1946,1987,1878,1770,1780,1700,1806],"z":[0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0],"k":[0,4033,0,0,2047,0,3967,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,32,8,0,0],"res":1},{"id":"SD0060100","g":"city","name":"Aberdeen","full":"Aberdeen Police Department","codes":["SD0060100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[24658,24715,24861,24416,24293,24355,24284,23992,24382,24441,26091,26408,26593,26999,27629,28219,28498,28800,28713,28870,28494,28385,28206,28100,28004,27791],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0040400","g":"city","name":"Avon","full":"Avon Police Department","codes":["SD0040400"],"m":[0,0,0,12,0,0,12,12,12,12,12,12,12,12,12,12,12,0,12,12,12,0,0,4,10,0],"p":[552,552,552,552,553,551,547,536,518,511,590,597,587,581,581,574,567,591,597,597,590,583,573,598,599,610],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3592,4059,0]},{"id":"SD0090100","g":"city","name":"Belle Fourche","full":"Belle Fourche Police Department","codes":["SD0090100"],"m":[12,7,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8,12,12,12,12],"p":[4565,4576,4603,4515,4616,4683,4711,4769,4926,5001,5594,5662,5739,5676,5755,5733,5714,5662,5544,5600,5712,5755,5799,5960,5955,5908],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,2207,0,0,2047,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3615,0,0,0,0]},{"id":"SD0630100","g":"city","name":"Beresford","full":"Beresford Police Department","codes":["SD0630100"],"m":[12,12,12,12,12,0,0,0,0,0,0,0,12,12,12,12,12,11,12,12,12,12,12,12,12,12],"p":[2006,2011,2022,1990,1973,1997,2043,2069,2224,2166,2005,2029,2072,2049,2038,2029,1969,1962,1944,1989,2028,2046,2112,2105,2079,2065],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4079,0,0,0,0,0,0,0,0]},{"id":"SD0510300","g":"city","name":"Box Elder","full":"Box Elder Police Department","codes":["SD0510300"],"m":[12,12,12,12,12,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[2841,2848,2864,2907,2909,2873,3015,3112,3312,3601,7800,7895,7997,9079,9432,9614,9607,9623,9761,10077,10402,10876,12710,12916,14589,14429],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3087,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0490300","g":"city","name":"Brandon","full":"Brandon Police Department","codes":["SD0490300"],"m":[12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8,12,12],"p":[5693,5706,5740,6238,6578,6858,7231,7956,7445,9195,8785,8892,9008,9393,9678,9992,10042,10090,10107,10244,10205,10297,10914,11150,10935,10786],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4091,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,927,0,0]},{"id":"SD0050100","g":"city","name":"Brookings","full":"Brookings Police Department","codes":["SD0050100"],"m":[12,12,12,12,12,10,1,5,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[18504,18547,18656,18783,18623,18828,18859,18805,19546,19986,22056,22324,22478,22741,23145,23501,23971,24198,24206,24823,24682,25088,23725,24316,24638,24860],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3959,1,1704,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0260300","g":"city","name":"Burke","full":"Burke Police Department","codes":["SD0260300"],"m":[12,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,1,12,12,1,7,8,8,12,12],"p":[676,678,681,639,646,616,611,590,565,561,604,611,603,605,601,592,586,583,586,586,584,586,575,567,577,593],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,2048,254,2301,3898,0,0]},{"id":"SD0410100","g":"city","name":"Canton","full":"Canton Police Department","codes":["SD0410100"],"m":[10,0,0,12,10,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[3110,3117,3135,3038,2980,3093,3189,3237,4275,3680,3057,3094,3224,3268,3321,3375,3380,3437,3481,3521,3615,3635,3033,3059,2975,2949],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[1023,0,0,0,1023,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0620200","g":"city","name":"Centerville","full":"Centerville Police Department","codes":["SD0620200"],"m":[0,0,0,12,7,0,0,12,12,12,12,12,12,12,12,12,1,9,12,12,11,0,0,0,12,12],"p":[888,888,888,888,884,886,871,856,843,837,882,893,890,887,887,872,865,878,868,879,870,868,929,957,968,966],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1004,0,0,0,0,0,0,0,0,0,0,0,1,3871,0,0,4093,0,0,0,0,0]},{"id":"SD0070100","g":"city","name":"Chamberlain","full":"Chamberlain Police Department","codes":["SD0070100"],"m":[0,0,0,0,8,0,3,0,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12,0],"p":[2338,2343,2357,2259,2299,2273,2276,2241,2249,2255,2387,2416,2427,2405,2457,2405,2383,2364,2388,2345,2364,2344,2451,2510,2497,2448],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,4080,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3839,0,0,0,0]},{"id":"SD0120100","g":"city","name":"Clark","full":"Clark Police Department","codes":["SD0120100"],"m":[0,0,12,12,12,7,9,12,2,0,0,0,3,12,10,12,12,11,12,12,12,5,8,10,12,12],"p":[1296,1296,1296,1247,1225,1229,1195,1128,1050,1050,1129,1129,1129,1045,1041,1029,1033,1033,1035,1056,1053,1072,1139,1163,1162,1171],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,2801,511,0,3,0,0,0,3584,0,3067,0,0,2047,0,0,0,31,2040,1535,0,0]},{"id":"SD0400100","g":"city","name":"Deadwood","full":"Deadwood Police Department","codes":["SD0400100"],"m":[12,12,12,12,12,1,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[1380,1383,1391,1318,1318,1324,1306,1269,1283,1273,1270,1285,1298,1260,1292,1258,1255,1262,1305,1307,1293,1294,1255,1294,1413,1401],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,2048,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0200400","g":"city","name":"Eagle Butte","full":"Eagle Butte Police Department","codes":["SD0200400"],"m":[12,11,12,12,6,12,0,12,12,12,12,12,12,12,12,12,12,3,12,11,12,0,0,0,0,0],"p":[619,620,624,672,671,671,1831,950,953,927,1318,1334,1350,1363,1357,1362,1355,1354,1349,1350,1349,1417,1260,1235,1221,1276],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4091,0,0,63,0,0,0,0,0,0,0,0,0,0,0,0,7,0,2047,0,0,0,0,0,0]},{"id":"SD0630200","g":"city","name":"Elk Point","full":"Elk Point Police Department","codes":["SD0630200"],"m":[12,10,12,12,12,12,0,0,0,0,0,0,0,0,0,0,0,0,11,12,12,10,8,12,12,12],"p":[1714,1718,1728,1798,1810,1848,1850,1885,1911,1965,1963,1987,2026,1998,1960,1931,1854,1831,1809,1857,1860,1864,2113,2084,2054,2057],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,4092,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2047,0,0,1023,3828,0,0,0]},{"id":"SD0460200","g":"city","name":"Faith","full":"Faith Police Department","codes":["SD0460200"],"m":[12,11,12,12,12,3,12,11,11,12,11,12,12,12,12,12,11,5,12,12,12,2,0,0,0,0],"p":[489,490,493,482,503,496,478,456,441,436,421,426,429,420,438,419,414,420,417,413,410,409,366,362,352,349],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3839,0,0,0,1552,0,4091,4031,0,4093,0,0,0,0,0,3839,2952,0,0,0,5,0,0,0,0]},{"id":"SD0500100","g":"city","name":"Flandreau","full":"Flandreau Police Department","codes":["SD0500100"],"m":[0,0,0,0,1,1,0,0,2,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[2343,2343,2343,2343,2343,2334,2345,2306,2250,2206,2341,2369,2363,2311,2291,2268,2296,2331,2332,2323,2314,2288,2338,2324,2353,2372],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,1,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0330100","g":"city","name":"Freeman","full":"Freeman Police Department","codes":["SD0330100"],"m":[0,0,0,0,8,9,12,12,12,12,12,12,12,12,12,12,12,2,12,12,12,7,0,2,0,0],"p":[1276,1276,1276,1276,1276,1243,1232,1178,1182,1181,1306,1322,1305,1260,1252,1267,1284,1308,1286,1290,1272,1250,1317,1304,1305,1302],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,4080,3815,0,0,0,0,0,0,0,0,0,0,0,257,0,0,0,239,0,6,0,0]},{"id":"SD0530100","g":"city","name":"Gettysburg","full":"Gettysburg Police Department","codes":["SD0530100"],"m":[12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,0,0,3,12,12,9,9,0,0,0],"p":[1352,1355,1363,1266,1268,1255,1178,1130,1061,1031,1162,1176,1192,1180,1210,1174,1163,1153,1108,1110,1070,1075,1116,1073,1062,1052],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3515,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,161,0,0,3821,895,0,0,0]},{"id":"SD0260100","g":"city","name":"Gregory","full":"Gregory Police Department","codes":["SD0260100"],"m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"p":[1342,1345,1353,1248,1257,1204,1195,1218,1171,1161,1295,1311,1294,1282,1268,1258,1247,1237,1250,1244,1237,1246,1175,1204,1219,1280],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0]},{"id":"SD0060200","g":"city","name":"Groton","full":"Groton Police Department","codes":["SD0060200"],"m":[12,1,12,12,10,0,0,0,0,0,0,0,0,0,0,0,0,0,2,12,12,1,0,0,0,0],"p":[1356,1359,1367,1347,1350,1360,1376,1370,1404,1414,1458,1476,1486,1491,1495,1504,1518,1517,1514,1506,1477,1477,1379,1373,1345,1334],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,2,0,0,1023,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,1,0,0,0,0]},{"id":"SD0230200","g":"city","name":"Hot Springs","full":"Hot Springs Police Department","codes":["SD0230200"],"m":[12,12,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[4129,4139,4163,4059,4073,4128,4134,4095,4040,4015,3711,3756,3694,3541,3478,3464,3507,3540,3426,3485,3477,3479,3605,3694,3686,3663],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,2047,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0020100","g":"city","name":"Huron","full":"Huron Police Department","codes":["SD0020100"],"m":[12,12,3,0,0,0,0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,10,12,12,12],"p":[11893,11921,11991,11618,11475,11271,11172,10779,10788,10945,12592,12745,12849,12956,13225,13307,13459,13204,13193,13840,13469,13504,14217,14561,14740,14579],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3327,0,0,0]},{"id":"SD0630400","g":"city","name":"Jefferson","full":"Jefferson Police Department","codes":["SD0630400"],"m":[0,0,0,12,11,12,12,12,12,12,12,12,12,12,12,12,11,11,12,9,12,9,9,0,12,0],"p":[594,594,594,594,590,596,595,593,596,600,547,554,562,547,539,532,511,501,495,507,507,512,455,449,440,443],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,3839,0,0,0,0,0,0,0,0,0,0,0,3583,2047,0,4053,0,2783,511,0,0,0]},{"id":"SD0350100","g":"city","name":"Kadoka","full":"Kadoka Police Department","codes":["SD0350100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,7,12,12,0,0,0,0,0,0],"p":[706,708,712,687,681,682,673,673,647,628,654,662,690,695,699,710,718,716,711,714,724,714,559,548,537,527],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1335,0,0,0,0,0,0,0,0]},{"id":"SD0070200","g":"city","name":"Kimball","full":"Kimball Police Department","codes":["SD0070200"],"m":[0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,1,1,12,12,12,8,4,0,0,0],"p":[745,747,751,705,711,704,698,678,682,687,703,712,715,707,715,695,682,675,677,662,670,663,591,569,585,574],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,64,0,0,0,3287,57,0,0,0]},{"id":"SD0280500","g":"city","name":"Lake Norden","full":"Lake Norden Police Department","codes":["SD0280500"],"m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0],"p":[477,477,477,477,477,477,477,477,477,477,477,477,477,477,477,477,477,477,477,506,528,547,618,611,612,642],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0400200","g":"city","name":"Lead","full":"Lead Police Department","codes":["SD0400200"],"m":[12,12,12,12,12,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12],"p":[3027,3034,3052,2963,2964,2970,2913,2837,2874,2878,3124,3162,3189,3076,3105,3006,2974,2990,2957,2958,2923,2929,2965,3031,3054,3053],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4087,0,0,0]},{"id":"SD0410200","g":"city","name":"Lennox","full":"Lennox Police Department","codes":["SD0410200"],"m":[0,0,0,12,12,0,12,8,12,12,12,12,12,12,12,12,12,12,2,12,12,7,11,12,12,12],"p":[1976,1976,1976,1976,1946,2031,2108,2154,2846,2453,2111,2137,2225,2229,2264,2302,2304,2364,2424,2476,2520,2540,2385,2488,2518,2569],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,255,0,0,0,0,0,0,0,0,0,0,3,0,0,2143,4093,0,0,0]},{"id":"SD0390100","g":"city","name":"Madison","full":"Madison Police Department","codes":["SD0390100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[6540,6555,6594,6533,6357,6203,6271,6221,6294,6478,6474,6553,6723,6904,7057,7282,7411,7584,7441,7558,7357,7120,5967,6066,6069,6068],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0030100","g":"city","name":"Martin","full":"Martin Police Department","codes":["SD0030100"],"m":[0,0,0,2,11,4,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,7,0],"p":[1058,1058,1058,1058,1058,1043,1056,1029,1002,986,1071,1084,1086,1071,1073,1063,1059,1071,1066,1071,1042,1057,957,936,923,919],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,3072,2047,3648,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,0]},{"id":"SD0330300","g":"city","name":"Menno","full":"Menno Police Department","codes":["SD0330300"],"m":[0,0,0,1,12,9,12,11,12,12,12,12,12,12,12,12,12,2,12,12,12,0,0,0,0,0],"p":[712,712,712,712,712,710,702,675,664,648,608,615,608,587,582,586,593,623,618,622,615,616,620,615,619,618],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,2048,0,4088,0,4091,0,0,0,0,0,0,0,0,0,1025,0,0,0,0,0,0,0,0]},{"id":"SD0250100","g":"city","name":"Milbank","full":"Milbank Police Department","codes":["SD0250100"],"m":[12,8,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":[3640,3648,3670,3551,3525,3487,3383,3257,3191,3159,3353,3394,3342,3288,3304,3250,3162,3180,3103,3131,3077,3039,3458,3464,3506,3548],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3407,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0290100","g":"city","name":"Miller","full":"Miller Police Department","codes":["SD0290100"],"m":[12,11,12,12,12,9,12,12,11,12,12,12,12,12,12,12,12,11,12,9,12,6,4,9,12,12],"p":[1530,1534,1543,1454,1447,1419,1375,1343,1319,1321,1489,1507,1502,1460,1454,1428,1427,1409,1361,1353,1318,1290,1302,1330,1319,1298],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3967,0,0,0,4069,0,0,3583,0,0,0,0,0,0,0,0,3583,0,4082,0,591,263,3563,0,0]},{"id":"SD0170100","g":"city","name":"Mitchell","full":"Mitchell Police Department","codes":["SD0170100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[14558,14592,14678,14688,14803,14985,14809,14894,14861,14769,15254,15440,15541,15555,15600,15797,15749,15806,15653,15733,15726,15741,15579,15657,15607,15608],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0640100","g":"city","name":"Mobridge","full":"Mobridge Police Department","codes":["SD0640100"],"m":[12,12,12,12,4,12,10,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,0,12,12],"p":[3574,3582,3603,3403,3337,3306,3304,3188,3086,3113,3465,3507,3593,3478,3539,3527,3465,3587,3528,3550,3442,3364,3154,3221,3217,3213],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,39,0,4092,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0370100","g":"city","name":"Murdo","full":"Murdo Police Department","codes":["SD0370100"],"m":[0,0,0,12,1,0,0,0,0,0,0,0,0,0,0,0,0,1,12,12,12,10,11,0,0,0],"p":[612,613,617,566,567,567,539,539,539,539,539,539,447,447,447,447,447,447,447,442,432,456,435,453,440,461],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,256,0,0,0,2815,3583,0,0,0]},{"id":"SD0630500","g":"city","name":"North Sioux City","full":"North Sioux City Police Department","codes":["SD0630500"],"m":[12,12,12,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[2288,2293,2307,2352,2419,2502,2513,2545,2549,2547,2530,2561,2604,2550,2503,2663,2772,2766,2821,2932,2975,2997,2987,3018,3049,3063],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,4087,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0330200","g":"city","name":"Parkston","full":"Parkston Police Department","codes":["SD0330200"],"m":[12,5,12,12,11,12,10,12,12,12,11,12,12,12,12,12,12,11,12,9,12,9,1,0,12,0],"p":[1674,1678,1688,1643,1608,1588,1572,1506,1489,1467,1508,1526,1505,1471,1460,1467,1483,1510,1495,1497,1473,1450,1536,1524,1539,1538],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,496,0,0,3967,0,1023,0,0,0,4093,0,0,0,0,0,0,2047,0,4082,0,3031,512,0,0,0]},{"id":"SD0270100","g":"city","name":"Philip","full":"Philip Police Department","codes":["SD0270100"],"m":[0,0,0,0,0,0,0,0,0,0,11,12,12,12,12,12,12,1,12,12,12,0,5,1,0,0],"p":[885,887,892,823,806,795,762,728,726,716,779,788,776,782,759,738,747,764,785,773,764,751,722,733,756,750],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,4094,0,0,0,0,0,0,1,0,0,0,0,1816,4,0,0]},{"id":"SD0320100","g":"city","name":"Pierre","full":"Pierre Police Department","codes":["SD0320100"],"m":[12,12,12,12,12,9,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[13876,13908,13990,14072,14059,14075,14160,14124,14051,13901,13646,13812,14016,13996,14061,14150,14068,14064,14050,14018,13888,13710,13977,13924,13822,13719],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,511,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0110200","g":"city","name":"Platte","full":"Platte Police Department","codes":["SD0110200"],"m":[12,1,12,12,12,5,0,0,0,0,0,0,0,1,0,0,0,0,12,12,12,8,7,11,10,12],"p":[1367,1370,1378,1342,1340,1318,1328,1317,1278,1276,1230,1245,1255,1244,1247,1252,1273,1280,1278,1263,1261,1259,1243,1232,1226,1238],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,32,0,0,0,1123,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,2034,1494,3839,3581,0]},{"id":"SD0510100","g":"city","name":"Rapid City","full":"Rapid City Police Department","codes":["SD0510100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[59607,59746,60098,60519,61400,61862,62647,63162,64556,66170,67956,68782,69979,70406,71481,73801,74573,74986,75290,76343,78492,79910,78063,80850,80957,81185],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0040100","g":"city","name":"Scotland","full":"Scotland Police Department","codes":["SD0040100"],"m":[0,0,0,12,10,10,12,12,12,12,12,12,12,12,12,12,12,1,12,12,12,0,0,2,12,3],"p":[859,859,859,859,853,846,836,816,792,780,841,851,837,832,830,828,816,816,814,814,800,787,770,795,785,786],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,1023,4092,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2056,0,25]},{"id":"SD0490200","g":"city","name":"Sioux Falls","full":"Sioux Falls Police Department","codes":["SD0490200"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[123975,124263,124997,131048,134985,137590,140593,144985,155110,158672,153888,155760,158354,161754,167339,172313,175152,177888,180335,185628,187370,191508,199879,206559,210926,213449],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0540100","g":"city","name":"Sisseton","full":"Sisseton Police Department","codes":["SD0540100"],"m":[12,2,12,12,12,2,0,0,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12,12],"p":[2572,2578,2593,2579,2616,2574,2560,2515,2447,2437,2470,2500,2530,2505,2451,2480,2451,2426,2395,2423,2392,2360,2389,2384,2401,2422],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,65,0,0,0,768,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4031,0,0,0,0]},{"id":"SD0400300","g":"city","name":"Spearfish","full":"Spearfish Police Department","codes":["SD0400300"],"m":[12,12,12,12,12,12,3,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[8606,8626,8677,8687,8946,9265,9427,9796,10144,10171,10494,10622,10704,10778,11246,11225,11429,11697,11763,11842,11902,12047,12517,13276,13657,14229],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,1057,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0040200","g":"city","name":"Springfield","full":"Springfield Police Department","codes":["SD0040200"],"m":[0,0,0,1,12,0,12,12,12,12,12,12,12,12,12,12,12,1,12,12,12,0,0,0,0,0],"p":[780,780,780,780,780,1543,1534,1510,1490,1479,1989,2013,1999,1979,1978,1958,1947,1945,1936,1935,1915,1909,2053,1917,1914,1913],"z":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,2048,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"id":"SD0460100","g":"city","name":"Sturgis","full":"Sturgis Police Department","codes":["SD0460100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[6442,6457,6495,6431,6444,6421,6308,6090,5937,5899,6627,6708,6731,6652,6950,6767,6699,6868,6949,6983,6955,7013,7121,7206,7056,6993],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0460300","g":"city","name":"Summerset","full":"Summerset Police Department","codes":["SD0460300"],"m":[0,0,0,0,0,0,0,12,12,12,11,12,12,12,12,12,12,12,12,12,12,0,1,12,12,12],"p":[451,451,451,451,451,451,451,451,451,442,1814,1836,1841,1923,2085,2195,2329,2499,2690,2796,2769,2793,3059,3091,3008,3022],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,3839,0,0,0,0,0,0,0,0,0,0,0,1024,0,0,0]},{"id":"SD0410500","g":"city","name":"Tea","full":"Tea Police Department","codes":["SD0410500"],"m":[12,4,1,12,12,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[1742,1746,1756,1954,2004,2262,2474,2922,4373,4073,3806,3852,4021,4459,4583,4718,5064,5261,5725,5898,6340,6739,6894,7634,8055,8310],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,15,512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0330400","g":"city","name":"Tripp","full":"Tripp Police Department","codes":["SD0330400"],"m":[12,0,0,3,12,12,5,12,12,12,12,12,12,12,12,12,12,6,12,12,12,0,0,0,5,0],"p":[711,713,717,708,690,682,671,643,633,623,647,655,646,625,620,622,627,637,630,630,621,611,562,557,562,561],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,3584,0,0,31,0,0,0,0,0,0,0,0,0,0,95,0,0,0,0,0,0,3968,0]},{"id":"SD0040300","g":"city","name":"Tyndall","full":"Tyndall Police Department","codes":["SD0040300"],"m":[0,0,0,12,12,5,12,12,12,12,12,12,12,12,12,12,12,1,12,12,12,2,0,0,0,0],"p":[1201,1201,1201,1201,1191,1179,1164,1135,1103,1088,1067,1080,1064,1054,1064,1057,1046,1046,1041,1036,1017,1010,1049,1083,1083,1089],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,3968,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,96,0,0,0,0]},{"id":"SD0130100","g":"city","name":"Vermillion","full":"Vermillion Police Department","codes":["SD0130100"],"m":[12,5,12,12,12,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,12,12],"p":[9765,9788,9845,10108,10157,10040,10041,9810,10251,10523,10571,10700,10826,10892,10723,10732,10774,10892,10804,10833,10969,11088,11927,12015,12110,11916],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,3203,0,0,0,4063,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3583,0,0,0]},{"id":"SD0620600","g":"city","name":"Viborg","full":"Viborg Police Department","codes":["SD0620600"],"m":[0,0,0,12,11,5,4,12,12,12,12,12,12,12,12,12,12,1,12,1,0,0,0,0,0,0],"p":[829,829,829,829,822,818,805,793,771,768,782,792,791,773,777,764,758,773,768,775,765,761,805,832,843,841],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,3071,3680,323,0,0,0,0,0,0,0,0,0,0,1,0,512,0,0,0,0,0,0]},{"id":"SD0110300","g":"city","name":"Wagner","full":"Wagner Police Department","codes":["SD0110300"],"m":[0,0,0,0,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,10,12,12,12,12],"p":[1633,1633,1633,1633,1633,1602,1613,1596,1545,1538,1566,1585,1599,1575,1574,1578,1593,1589,1589,1561,1544,1534,1425,1413,1407,1416],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,63,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4071,0,0,0,0]},{"id":"SD0140100","g":"city","name":"Watertown","full":"Watertown Police Department","codes":["SD0140100"],"m":[12,12,12,12,12,5,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[20237,20284,20403,20277,20365,20339,20421,20568,20565,20515,21482,21743,21902,21900,22118,22195,22186,22283,22323,22233,22248,22383,22832,23193,23417,23699],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,1984,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"SD0180100","g":"city","name":"Webster","full":"Webster Police Department","codes":["SD0180100"],"m":[0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,5,1,1,0,0,0,0],"p":[1952,1957,1968,1892,1837,1812,1765,1732,1692,1641,1886,1909,1917,1839,1822,1819,1785,1795,1757,1746,1709,1675,1689,1708,1675,1653],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1473,32,16,0,0,0,0]},{"id":"SD0400400","g":"city","name":"Whitewood","full":"Whitewood Police Department","codes":["SD0400400"],"m":[7,9,12,12,12,4,11,12,11,12,12,12,12,12,12,12,12,12,12,10,11,0,11,9,12,12],"p":[846,846,851,840,851,844,832,810,845,850,927,938,949,934,942,921,916,931,949,969,984,1006,908,948,962,983],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[4064,4019,0,0,0,60,4094,0,3071,0,0,0,0,0,0,0,0,0,0,4092,4079,0,3071,3263,0,0]},{"id":"SD0610100","g":"city","name":"Winner","full":"Winner Police Department","codes":["SD0610100"],"m":[12,12,12,12,6,7,12,12,12,12,12,12,12,12,12,12,12,12,12,11,12,11,11,12,12,12],"p":[3137,3144,3162,3081,3027,2950,2940,2892,2768,2705,2897,2932,2914,2821,2835,2846,2805,2850,2832,2843,2813,2773,2834,2881,2914,2978],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,63,3704,0,0,0,0,0,0,0,0,0,0,0,0,0,2047,0,4093,3583,0,0,0]},{"id":"SD0410600","g":"city","name":"Worthing","full":"Worthing Police Department","codes":["SD0410600"],"m":[0,0,0,12,11,0,0,0,0,0,0,12,12,12,12,12,12,1,0,0,0,0,0,0,0,0],"p":[632,632,632,632,646,699,751,858,1184,1047,877,888,926,927,943,958,955,971,993,999,1022,1040,926,943,914,910],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,3583,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"id":"SD0660100","g":"city","name":"Yankton","full":"Yankton Police Department","codes":["SD0660100"],"m":[12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12],"p":[13528,13559,13639,13497,13556,13579,13822,13805,13660,13831,14454,14630,14728,14561,14622,14573,14575,14579,14523,14730,14712,14669,15507,15588,15698,15732],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"k":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]};
+const Y = DATA.years, A = DATA.agencies, Y0 = Y[0], Y1 = Y[Y.length - 1];
+const S = { mode: 'count', partial: false, noRes: false };
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const fmtN = n => n.toLocaleString('en-US');
+const pct = v => Math.round(v) + '%';
+
+const MAIN = [
+  { id: 'tribal', label: 'Tribal police', color: 'var(--accent)', w: 3, dash: 'none', r: 3.5, pick: a => a.g === 'tribal' },
+  { id: 'sheriff', get label() { return S.noRes ? 'County sheriffs, mostly non-reservation counties' : 'County sheriffs'; }, get short() { return S.noRes ? 'Sheriffs, mostly non-reservation counties' : 'County sheriffs'; }, color: 'var(--sheriff)', w: 2.25, dash: 'none', r: 3, pick: a => a.g === 'sheriff' && !(S.noRes && a.res === 1) },
+  { id: 'city', label: 'City police', color: 'var(--city)', w: 2.25, dash: '6 4', r: 3, pick: a => a.g === 'city' },
+];
+const SHER_ALL = { id: 'sheriffAll', label: 'County sheriffs, all counties', short: 'Sheriffs, all counties', color: 'var(--sheriff)', w: 2, dash: 'none', r: 0, ghost: true, pick: a => a.g === 'sheriff' };
+// with the toggle on, the all-counties sheriffs go right after the other-counties line in keys, tooltips and tables
+const withAll = rows => S.noRes ? rows.flatMap(r => r.d.id === 'sheriff' ? [r, { d: SHER_ALL, s: series(SHER_ALL) }] : [r]) : rows;
+const SHER = [
+  { id: 'res', label: 'Sheriffs, mostly-reservation counties', short: 'Mostly-reservation counties', color: 'var(--text-primary)', w: 2.5, dash: 'none', r: 3.5, pick: a => a.g === 'sheriff' && a.res === 1 },
+  { id: 'oth', label: 'Sheriffs, mostly non-reservation counties', short: 'Mostly non-reservation counties', color: 'var(--sheriff)', w: 2.25, dash: '6 4', r: 3, pick: a => a.g === 'sheriff' && a.res === 0 },
+];
+const reports = (a, i) => S.partial ? a.m[i] > 0 : a.m[i] === 12;
+function series(def) {
+  const ags = A.filter(def.pick);
+  return Y.map((y, i) => {
+    let n = 0, p = 0, P = 0;
+    ags.forEach(a => { P += a.p[i]; if (reports(a, i)) { n++; p += a.p[i]; } });
+    return { y, n, N: ags.length, p, P, v: S.mode === 'count' ? n / ags.length * 100 : p / P * 100 };
+  });
+}
+const what = () => S.partial ? 'sent any months' : 'sent all 12 months';
+function tipLine(d) {
+  return S.mode === 'count' ? `${d.n} of ${d.N} (${pct(d.v)})` : `${pct(d.v)} (${fmtN(d.p)} of ${fmtN(d.P)} residents)`;
+}
+
+const keyHTML = d => `<span class="key${d.dash !== 'none' ? ' dash' : ''}${d.ghost ? ' ghost' : ''}" style="${d.dash !== 'none' ? 'border-top-color' : 'background'}:${d.color}"></span>`;
+function keys(id, defs) {
+  $(id).innerHTML = defs.map(d => `<span class="chip${d.ghost ? ' ghost' : ''}">${keyHTML(d)}${d.label}</span>`).join('');
+}
+
+const CH = {};
+function renderChart(svgId, tipId, defs, notes, ghost, band) {
+  const svg = $(svgId), wrap = svg.parentNode;
+  const W = Math.round(Math.max(300, Math.min(1140, wrap.clientWidth || 900)));
+  const narrow = W < 600;
+  const H = narrow ? 300 : 360, ml = 46, mr = narrow ? 10 : 16, mt = 34, mb = 30;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const x = y => ml + (y - Y0) / (Y1 - Y0) * (W - ml - mr);
+  const yy = v => mt + (1 - v / 100) * (H - mt - mb);
+  [0, 25, 50, 75, 100].forEach(v => {
+    el('line', { x1: ml, x2: W - mr, y1: yy(v), y2: yy(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)' }, svg);
+    el('text', { x: ml - 8, y: yy(v) + 4, class: 'ax', 'text-anchor': 'end' }, svg).textContent = v + '%';
+  });
+  for (let y = Y0; y <= Y1; y += narrow ? 10 : 5) {
+    el('line', { x1: x(y), x2: x(y), y1: H - mb, y2: H - mb + 5, stroke: 'var(--axis)' }, svg);
+    el('text', { x: x(y), y: H - mb + 20, class: 'ax', 'text-anchor': y === Y1 ? 'end' : 'middle' }, svg).textContent = y;
+  }
+  if (narrow) { el('text', { x: x(Y1), y: H - mb + 20, class: 'ax', 'text-anchor': 'end' }, svg).textContent = Y1; }
+  // years with no regular tribe-level records, shaded behind the lines
+  if (band) el('rect', { x: x(band.y0), y: mt, width: x(band.y1 + 0.5) - x(band.y0), height: H - mt - mb, fill: 'var(--text-primary)', opacity: 0.07, 'data-band': 'pre2006' }, svg);
+  // reference years: the 2010 law and the 2021 drop, labelled above the plot
+  const labs = [];
+  notes.forEach(nt => {
+    el('line', { x1: x(nt.y), x2: x(nt.y), y1: mt - 14, y2: H - mb, stroke: 'var(--text-secondary)', 'stroke-dasharray': '3 3' }, svg);
+    const t = el('text', { x: x(nt.y) + 5, y: mt - 18, class: 'ax note' }, svg); t.textContent = narrow ? nt.short : nt.long;
+    labs.push({ t, nt });
+  });
+  // keep each label inside the frame and clear of the one before it
+  labs.forEach((L, k) => {
+    let b = L.t.getBBox();
+    if (b.x + b.width > W - 2) { L.t.setAttribute('x', x(L.nt.y) - 5); L.t.setAttribute('text-anchor', 'end'); b = L.t.getBBox(); }
+    if (k > 0) {
+      let pb = labs[k - 1].t.getBBox();
+      if (b.x < pb.x + pb.width + 8) { L.t.textContent = L.nt.short; labs[k - 1].t.textContent = labs[k - 1].nt.short; b = L.t.getBBox(); pb = labs[k - 1].t.getBBox(); }
+      // still too close on the narrowest screens: drop this label to a second row
+      if (b.x < pb.x + pb.width + 6) L.t.setAttribute('y', mt - 5);
+    }
+  });
+  if (band) {
+    const bt = el('text', { x: x(band.y0), y: mt - 18, class: 'ax note' }, svg); bt.textContent = narrow ? band.short : band.long;
+    if (labs.length) {
+      let b = bt.getBBox(); const nb = labs[0].t.getBBox();
+      if (b.x + b.width + 8 > nb.x) { bt.textContent = band.short; b = bt.getBBox(); }
+      // still too close on the narrowest screens: drop it to a second row
+      if (b.x + b.width + 6 > nb.x && Math.abs(Number(labs[0].t.getAttribute('y')) - (mt - 18)) < 1) bt.setAttribute('y', mt - 5);
+    }
+  }
+  const data = defs.map(d => ({ d, s: series(d) }));
+  const gs = ghost ? { d: ghost, s: series(ghost) } : null;
+  if (gs) el('path', { d: gs.s.map((p, i) => (i ? 'L' : 'M') + x(p.y).toFixed(1) + ',' + yy(p.v).toFixed(1)).join(''), fill: 'none', stroke: ghost.color, 'stroke-width': ghost.w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.35, 'data-series': ghost.id }, svg);
+  data.slice().reverse().forEach(({ d, s }) => {
+    const path = s.map((p, i) => (i ? 'L' : 'M') + x(p.y).toFixed(1) + ',' + yy(p.v).toFixed(1)).join('');
+    el('path', { d: path, fill: 'none', stroke: d.color, 'stroke-width': d.w, 'stroke-dasharray': d.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'data-series': d.id }, svg);
+    s.forEach(p => el('circle', { cx: x(p.y), cy: yy(p.v), r: d.r - 0.5, fill: d.color, 'data-series': d.id, 'data-year': p.y }, svg));
+  });
+  const cross = el('line', { x1: 0, x2: 0, y1: mt, y2: H - mb, stroke: 'var(--text-primary)', 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const hi = el('g', {}, svg);
+  const hit = el('rect', { x: ml - 10, y: 0, width: W - ml - mr + 20, height: H, fill: 'transparent' }, svg);
+  const tip = $(tipId);
+  const st = CH[svgId] || (CH[svgId] = { yi: null });
+  function show(i) {
+    st.yi = i;
+    const px = x(Y[i]);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    hi.innerHTML = '';
+    data.forEach(({ d, s }) => el('circle', { cx: px, cy: yy(s[i].v), r: d.r + 2, fill: d.color, stroke: 'var(--surface-1)', 'stroke-width': 2 }, hi));
+    const rows = gs ? data.flatMap(r => r.d.id === 'sheriff' ? [r, gs] : [r]) : data;
+    tip.innerHTML = `<b>${Y[i]}</b>` + rows.map(({ d, s }) => `<div class="trow">${keyHTML(d)}${d.short || d.label}: ${tipLine(s[i])}</div>`).join('');
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth, left = px + 14 + tw > W ? px - 14 - tw : px + 14;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (mt + 4) + 'px';
+  }
+  function hide() { st.yi = null; cross.setAttribute('visibility', 'hidden'); hi.innerHTML = ''; tip.style.display = 'none'; }
+  const near = ev => { const r = svg.getBoundingClientRect(); const vx = (ev.clientX - r.left) * W / r.width; return Math.max(0, Math.min(Y.length - 1, Math.round((vx - ml) / (W - ml - mr) * (Y1 - Y0)))); };
+  hit.addEventListener('pointermove', ev => show(near(ev)));
+  hit.addEventListener('pointerdown', ev => show(near(ev)));
+  hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse' && document.activeElement !== svg) hide(); });
+  svg.onfocus = () => show(st.yi == null ? Y.length - 1 : st.yi);
+  svg.onblur = hide;
+  svg.onkeydown = ev => {
+    const i = st.yi == null ? Y.length - 1 : st.yi;
+    const k = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: Y.length - 1 }[ev.key];
+    if (k != null) { ev.preventDefault(); show(Math.max(0, Math.min(Y.length - 1, k))); }
+    else if (ev.key === 'Escape') hide();
+  };
+  if (st.yi != null && document.activeElement === svg) show(st.yi);
+  return data;
+}
+
+const NOTES = [
+  { y: 2010, long: 'Tribal Law and Order Act, July 2010', short: '2010 law' },
+  { y: 2021, long: '2021 statewide drop', short: '2021 drop' },
+];
+const BAND = { y0: 2000, y1: 2005, long: 'Shaded: crime and reporting data by tribe not available', short: 'No data by tribe' };
+const PERIODS = [[2000, 2005], [2006, 2009], [2011, 2020], [2021, 2025]];
+function renderPeriods(data) {
+  const avg = (s, a, b) => { const v = s.filter(p => p.y >= a && p.y <= b); return v.reduce((t, p) => t + p.v, 0) / v.length; };
+  $('periods').innerHTML = `<thead><tr><th scope="col">Group</th>${PERIODS.map(([a, b]) => `<th scope="col" class="num"><span class="lg">${a}–${String(b).slice(2)}</span><span class="sm" aria-hidden="true">’${String(a).slice(2)}–${String(b).slice(2)}</span>${a === 2006 ? '<span class="lab2">before the law</span>' : a === 2011 ? '<span class="lab2">after the law</span>' : a === 2021 ? '<span class="lab2">since the drop</span>' : '<span class="lab2">&nbsp;</span>'}</th>`).join('')}</tr></thead><tbody>` +
+    withAll(data).map(({ d, s }) => `<tr${d.ghost ? ' class="ghostrow"' : ''}><th scope="row">${keyHTML(d)}${d.label}</th>${PERIODS.map(([a, b]) => `<td class="num">${pct(avg(s, a, b))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+function renderTable(data) {
+  data = withAll(data);
+  $('datatable').innerHTML = `<caption class="tcap">${S.mode === 'count' ? 'Agencies that ' + what() : 'Share of residents served by agencies that ' + what()}</caption><thead><tr><th scope="col">Year</th>${data.map(({ d }) => `<th scope="col" class="num">${d.label}</th>`).join('')}</tr></thead><tbody>` +
+    Y.map((y, i) => `<tr><th scope="row">${y}</th>${data.map(({ s }) => `<td class="num">${tipLine(s[i])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+function render() {
+  const unit = S.mode === 'count' ? 'Share of agencies' : 'Share of residents served by agencies';
+  $('mainTitle').textContent = `${unit} that ${what()}, ${Y0}–${Y1}`;
+  $('sherTitle').textContent = `County sheriffs by type of county (${S.mode === 'count' ? 'agencies' : 'residents served'})`;
+  $('defNote').textContent = S.partial
+    ? 'Showing agencies that sent at least one month of the year.'
+    : 'Showing agencies that sent all 12 months. Turn on Include partial years to also count agencies that sent part of the year.';
+  $('noResNote').textContent = S.noRes
+    ? 'Solid sheriffs line: the 57 sheriffs outside Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd and Ziebach counties. The faint line is all 66, for comparison.'
+    : 'Sheriffs line: all 66 county sheriffs.';
+  keys('keysMain', S.noRes ? MAIN.concat([SHER_ALL]) : MAIN);
+  const data = renderChart('chartMain', 'tipMain', MAIN, NOTES, S.noRes ? SHER_ALL : null, BAND);
+  renderChart('chartSher', 'tipSher', SHER, NOTES);
+  renderPeriods(data); renderTable(data);
+}
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monthList(k) {
+  const on = MON.map((_, j) => (k >> j) & 1), out = [];
+  for (let j = 0; j < 12; j++) {
+    if (!on[j]) continue;
+    let e = j; while (e + 1 < 12 && on[e + 1]) e++;
+    if (e - j >= 2) out.push(MON[j] + '–' + MON[e]); else for (let q = j; q <= e; q++) out.push(MON[q]);
+    j = e;
+  }
+  return out.join(', ');
+}
+function buildGrids() {
+  const head = `<thead><tr><th scope="col" class="name">Agency</th>${Y.map(y => `<th scope="col" class="yr${y % 5 === 0 ? ' five' : ''}"><span class="sr">${String(y).slice(0, 2)}</span>${String(y).slice(2)}</th>`).join('')}<th scope="col" class="tot">Full years</th></tr></thead>`;
+  const row = a => `<tr><th scope="row" class="name" title="${a.full}">${a.name}</th>${a.m.map((m, i) => {
+    const c = m === 12 ? 'f' : m > 0 ? 'p' : 'n', z = a.z[i] ? ' z' : '';
+    const t = `${a.name}, ${Y[i]}: ${m} of 12 months${a.k[i] ? ' (' + monthList(a.k[i]) + ')' : ''}${a.z[i] ? ', all showing zero crimes' : ''}`;
+    const txt = a.z[i] ? `0<span class="sr"> crimes in ${m} months</span>` : m > 0 && m < 12 ? m : `<span class="sr">${m}</span>`;
+    return `<td class="c ${c}${z}" title="${t}">${txt}</td>`;
+  }).join('')}<td class="tot">${a.m.filter(m => m === 12).length}</td></tr>`;
+  const table = (cap, rows) => `<div class="grid-wrap"><table class="grid"><caption class="sr">${cap}</caption>${head}<tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  const T = A.filter(a => a.g === 'tribal'), R = A.filter(a => a.g === 'sheriff' && a.res === 1), O = A.filter(a => a.g === 'sheriff' && a.res === 0), C = A.filter(a => a.g === 'city');
+  $('grids').innerHTML =
+    `<details class="gdet" open><summary>Tribal police (${T.length})</summary>${table(`Tribal police (${T.length})`, T)}</details>` +
+    `<details class="gdet" open><summary>County sheriffs in mostly-reservation counties (${R.length})</summary>${table(`County sheriffs in mostly-reservation counties (${R.length})`, R)}</details>` +
+    `<details class="gdet"><summary>County sheriffs in mostly non-reservation counties (${O.length})</summary>${table(`County sheriffs in mostly non-reservation counties (${O.length})`, O)}</details>` +
+    `<details class="gdet"><summary>City police (${C.length})</summary>${table(`City police (${C.length})`, C)}</details>`;
+}
+
+function setPressed(attr, v) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === v)); }
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; setPressed('mode', S.mode); render(); }));
+$('partial').addEventListener('change', e => { S.partial = e.target.checked; render(); });
+$('noRes').addEventListener('change', e => { S.noRes = e.target.checked; render(); });
+keys('keysSher', SHER);
+buildGrids();
+let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 150); });
+function applyTheme(th) {
+  const r = document.documentElement;
+  if (th === 'auto') delete r.dataset.theme; else r.dataset.theme = th;
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === th));
+  try { localStorage.setItem('sdrep-theme', th); } catch (e) {}
+}
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
+let savedTheme = 'auto';
+try { savedTheme = localStorage.getItem('sdrep-theme') || 'auto'; } catch (e) {}
+applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
+render();
+</script>
+</body>
+</html>
