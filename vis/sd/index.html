@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reported Crime in South Dakota | Lucas Wiscons</title>
 <meta name="description" content="Interactive map of reported violent and property crime rates in South Dakota counties and reservations, 1985–2025, and how they have changed, with data problems highlighted.">
+<link rel="canonical" href="https://wiscons.me/vis/sd/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucas Wiscons">
+<meta property="og:title" content="Reported Crime in South Dakota">
+<meta property="og:description" content="Interactive map of reported violent and property crime rates in South Dakota counties and reservations, 1985–2025, and how they have changed, with data problems highlighted.">
+<meta property="og:url" content="https://wiscons.me/vis/sd/">
+<meta property="og:image" content="https://wiscons.me/og/sd.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of South Dakota counties and reservations shaded by reported crime rate">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
 <style>
   .viz-root {
     color-scheme: light;
@@ -145,7 +157,7 @@
   .tip .muted { color: var(--text-secondary); }
 
   .legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: flex-start; }
-  .legend h3 { font-size: 15px; margin: 0 0 6px; font-weight: 650; width: 100%; }
+  .legend h2 { font-size: 15px; margin: 0 0 6px; font-weight: 650; width: 100%; }
   .legend ul { list-style: none; margin: 0; padding: 0; }
   .legend li { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin: 3px 0; }
   .legend li .note { color: var(--text-secondary); }
@@ -324,7 +336,7 @@
   <div class="layout">
     <figure>
       <div class="mapwrap" id="mapwrap">
-        <svg class="map" id="map" role="img" aria-labelledby="map-title"><title id="map-title">Map of South Dakota counties and reservations colored by reported crime rate</title></svg>
+        <svg class="map" id="map" role="group" aria-labelledby="map-title"><title id="map-title">Map of South Dakota counties and reservations colored by reported crime rate</title></svg>
         <div class="tip" id="tip" role="status" aria-live="polite"></div>
       </div>
       <div class="legend" id="legend"></div>
@@ -820,7 +832,7 @@ function renderLegend() {
   if (S.view === 'trend') {
     const ramp = isDark() ? RAMP_DARK : RAMP_LIGHT, m = MK[S.measure];
     const sd = refChange('SD', m, S.start), us = refChange('US', m, S.start), st = stateChange(m);
-    L.innerHTML = `<h3>Change in ${MEASURE_LABEL[S.measure].toLowerCase()} rate: ${winLabel(S.start)} average vs. ${winLabel(S.end)} average</h3>
+    L.innerHTML = `<h2>Change in ${MEASURE_LABEL[S.measure].toLowerCase()} rate: ${winLabel(S.start)} average vs. ${winLabel(S.end)} average</h2>
       <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span>${CH_WORDS[i]}</span></li>`).join('')}</ul>
       <ul><li>${swatch(ramp[5], isLightFill(ramp[5]) ? 'hatchOnLight' : 'hatchOnDark')}Striped = limited data</li><li>${swatch('url(#nodata)')}Too little data to compare</li></ul>`;
     document.getElementById('caveat').textContent = `Red = rose, blue = fell. South Dakota, city, county and campus police: ${changeWords(st.ratio).toLowerCase()} (${fmt(st.start)} → ${fmt(st.end)} per 100,000). South Dakota, all police (FBI; tribal police included from 2006): ${changeWords(sd.ratio).toLowerCase()} (${fmt(sd.start)} → ${fmt(sd.end)}). United States (FBI): ${changeWords(us.ratio).toLowerCase()} (${fmt(us.start)} → ${fmt(us.end)}).`;
@@ -834,7 +846,7 @@ function renderLegend() {
       ['Limited', 'counties: 30–79%, over 110%, or most residents American Indian; reservations: 1 year, or reports that look incomplete'],
       ['Too little data', 'counties: under 30%, or over 150%; reservations: no usable years'],
     ];
-    L.innerHTML = `<h3>Data coverage, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${winLabel(S.win)}</h3><ul>
+    L.innerHTML = `<h2>Data coverage, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${winLabel(S.win)}</h2><ul>
       ${rows.map((r, i) => `<li>${swatch(C[i])}<span><b>${r[0]}</b> <span class="note">— ${r[1]}</span></span></li>`).join('')}</ul>`;
     document.getElementById('caveat').textContent = 'Blue = complete reporting. Red = little or none. Coverage shows where police agencies sent reports to the FBI, not how much crime there is.';
     return;
@@ -844,7 +856,7 @@ function renderLegend() {
   const words = ['Much lower', 'Lower', 'Somewhat lower', 'About the same', 'Somewhat higher', 'Higher', 'Much higher'];
   const notes = ['under ¼ of statewide', '¼ to ½ of statewide', '½ to 0.8×', '0.8× to 1.25×', '1.25× to 2×', '2× to 4×', 'over 4× statewide'];
   const limitedFill = ramp[5];
-  L.innerHTML = `<h3>${MEASURE_LABEL[S.measure]} per 100,000 residents per year, ${winLabel(S.win)}, compared with the statewide rate (${fmt(stateRate())})</h3>
+  L.innerHTML = `<h2>${MEASURE_LABEL[S.measure]} per 100,000 residents per year, ${winLabel(S.win)}, compared with the statewide rate (${fmt(stateRate())})</h2>
     <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}</b> ${ranges[i]} <span class="note">— ${notes[i]}</span></span></li>`).join('')}</ul>
     <ul><li>${swatch(limitedFill, isLightFill(limitedFill) ? 'hatchOnLight' : 'hatchOnDark')}Striped = limited data or small numbers</li><li>${swatch('url(#nodata)')}Too little data</li></ul>`;
   document.getElementById('caveat').textContent = 'Blue = lower than the statewide rate. Red = higher. Statewide rate uses city, county and campus agencies, with partial years scaled up. Reservation rates use tribal police reports and Census population.';
