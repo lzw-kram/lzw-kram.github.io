@@ -88,6 +88,7 @@
 
   .controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin: 0 0 14px; }
   .ctl { display: flex; align-items: center; gap: 8px; }
+  [hidden] { display: none !important; }
   .ctl-label { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .seg button {
@@ -1220,12 +1221,21 @@ toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.s
 let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { scalePatterns(); if (S.view === 'trend') renderChart(); }, 150); });
 function setLines(v) {
   S.lines = v; setPressed('lines', v);
-  document.getElementById('chartSexCtl').hidden = v === 'sex';
-  document.getElementById('chartRaceCtl').hidden = v === 'race';
+  setGroupCtls();
   setUSCtl();
   paint();
 }
 document.querySelectorAll('[data-lines]').forEach(b => b.addEventListener('click', () => setLines(b.dataset.lines)));
+// In the Race and Men and women views, the chart's own copy of that selector has no effect on the lines, so gray it out.
+// The selectors above the map stay active and keep both copies in step (they share data-sex / data-race).
+function setGroupCtls() {
+  [['chartSexCtl', S.lines === 'sex', 'The lines already show men and women. People above the map still changes the map.'],
+   ['chartRaceCtl', S.lines === 'race', 'The lines already show each race group. Race above the map still changes the map.']].forEach(([id, off, why]) => {
+    const c = document.getElementById(id);
+    c.classList.toggle('is-off', off); c.title = off ? why : '';
+    c.querySelectorAll('button').forEach(b => { b.disabled = off; });
+  });
+}
 function setUSCtl() {
   const off = S.lines === 'places', c = document.getElementById('usCtl');
   c.classList.toggle('is-off', off);
