@@ -296,9 +296,12 @@
   .state.sel, .state:focus { outline: none; stroke: var(--focus); stroke-width: 3; }
   .state-mesh { fill: none; stroke: var(--county-line); stroke-width: 0.9; stroke-linejoin: round; pointer-events: none; }
   .sbox { stroke: var(--text-secondary); stroke-width: 0.8; }
-  .fedbox { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 1.3; stroke-dasharray: 4 3; }
-  .fedbox.sel, .fedbox:focus { stroke-dasharray: none; stroke-width: 3; }
-  .fed-label { fill: var(--text-primary); }
+  .fedbox { fill: var(--surface-2); stroke: var(--text-primary); stroke-width: 2; }
+  .fedbox:hover { stroke-width: 3; }
+  .fedbox.sel, .fedbox:focus { outline: none; stroke: var(--focus); stroke-width: 4; }
+  .fed-label { fill: var(--text-primary); font-size: 16px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  .fed-sub { fill: var(--text-secondary); font-size: 12.5px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  @media (max-width: 600px) { .fed-label { font-size: 24px; } .fed-label { transform: translateY(6px); } .fed-sub { display: none; } }
   .st-label { font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; letter-spacing: .02em; }
   @media (max-width: 600px) { .st-label { font-size: 21px; } }
   select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 210px; }
@@ -339,7 +342,7 @@
     <summary>Before you use this map</summary>
     <ul>
       <li><b>Two kinds of count.</b> <i>People incarcerated</i> counts the people under each state prison system's authority on December 31 (<i>Prison only</i>), or adds people in local jails on an average day, most of whom have not been convicted (<i>Prison and jail</i>). <i>Prison admissions</i> counts each time someone is sent to state prison during a year, including returns for parole violations, so one person can be counted twice.</li>
-      <li><b>Federal prisons are shown on their own.</b> Federal prisoners (about 157,000 at the end of 2023) are not assigned to states, so they are not in any state's rate. The <b>FED</b> box near Hawaii shows them per 100,000 U.S. residents; it is not colored, because it is not comparable with a state. Tribal jails, immigration detention centers and youth facilities are not counted anywhere.</li>
+      <li><b>Federal prisons are shown on their own.</b> Federal prisoners (about 157,000 at the end of 2023) are not assigned to states, so they are not in any state's rate. The <b>Federal</b> box above Michigan shows them per 100,000 U.S. residents; it is not colored, because it is not comparable with a state. Tribal jails, immigration detention centers and youth facilities are not counted anywhere.</li>
       <li><b>Rates are per 100,000 residents of all ages</b> in each group, the Bureau of Justice Statistics' convention. Children count in the population, so groups with more children, such as Hispanic and Native American residents, have lower rates on this basis than per adult.</li>
       <li><b>Race is recorded by each state's prison system,</b> and population by the Census Bureau, so a group's rate is off if the two count it differently. Some states don't record Hispanic origin at all, and before about 2000 many counted Hispanic prisoners as White or Black too. Those groups are left out (gray) where it shows in the numbers. Elsewhere Hispanic origin is often under-recorded, so Hispanic rates probably run low and White rates high in many states.</li>
       <li><b>Admissions by race exist only for some states:</b> those that sent person-by-person records to the federal admissions program in a given year (25–42 states a year, 1990–2019). The rest are gray.</li>
@@ -462,7 +465,7 @@
       <li>Use <b>People</b> and <b>Race</b> to map one group, for example Black women. Rates are per 100,000 residents of all ages in that group. Race starts in 1990, when population figures by race begin.</li>
       <li><b>Striped</b> states have limited data: fewer than 20 people counted in the group, race records with gaps, or (under Prison only and on Prison admissions) one combined prison-and-jail system.</li>
       <li><b>Dotted gray</b> states have no rate for the group and year chosen. Click one to see why.</li>
-      <li>The dashed <b>FED</b> box near Hawaii is federal prisons. It is not colored, because federal prisoners aren't assigned to states. Click it for its numbers, and to add it to the chart.</li>
+      <li>The <b>Federal</b> box above Michigan is federal prisons. It is not colored, because federal prisoners aren't assigned to states. Click it for its numbers, and to add it to the chart.</li>
       <li>Click a state, or use <b>Find a state</b>, for its details: the rate, the U.S. rate, each race group's share and rate, and men and women.</li>
       <li><b>Change over time</b> compares two years. Drag the two handles of the <b>Compare</b> slider to pick them. <b>Purple</b> = rose, <b>green</b> = fell, <b>light gray</b> = about the same. Click states to add them to the chart (up to 10).</li>
       <li>The chart's <b>Lines show</b> switch compares places (one group, several states), race groups, or men and women (one place, one line per group). In the group views, click a state to chart its groups; dashed lines are the U.S.</li>
@@ -753,10 +756,13 @@ SMALL.forEach((ab, j) => {
   wire(r, ab);
   rec.box = r; rec.boxH = h; rec.label = t;
 });
-const FEDBOX = { x: 342, y: 568, w: 52, h: 24 };
+// In the open space north of Michigan (Lake Superior and Ontario), clear of every state
+const FEDBOX = { x: 646, y: 34, w: 112, h: 46 };
+const fedSub = { el: null };
 {
-  const r = el('rect', { x: FEDBOX.x, y: FEDBOX.y, width: FEDBOX.w, height: FEDBOX.h, rx: 4, class: 'state fedbox', tabindex: 0, role: 'button' }, gBoxes);
-  const t = el('text', { x: FEDBOX.x + FEDBOX.w / 2, y: FEDBOX.y + 16.5, class: 'st-label fed-label' }, gLabels); t.textContent = 'FED';
+  const r = el('rect', { x: FEDBOX.x, y: FEDBOX.y, width: FEDBOX.w, height: FEDBOX.h, rx: 6, class: 'state fedbox', tabindex: 0, role: 'button' }, gBoxes);
+  const t = el('text', { x: FEDBOX.x + FEDBOX.w / 2, y: FEDBOX.y + 20, class: 'fed-label' }, gLabels); t.textContent = 'Federal';
+  fedSub.el = el('text', { x: FEDBOX.x + FEDBOX.w / 2, y: FEDBOX.y + 37, class: 'fed-sub' }, gLabels);
   wire(r, 'FED');
   shapes.push({ ab: 'FED', p: r, h: null, d: null, box: null, label: t, fed: true });
 }
@@ -779,7 +785,9 @@ function paint() {
     if (s.fed) {   // never colored: federal prisoners come from every state
       const w = S.view === 'trend' ? null : cell('FED'), ch = S.view === 'trend' ? change('FED') : null;
       s.p.setAttribute('aria-label', `Federal prisons (not assigned to states): ${ch ? (ch.tier === 'none' ? 'no comparison' : changeWords(ch.ratio)) : w.rate == null ? 'no rate' : fmt(w.rate) + ' per 100,000 U.S. residents'}`);
-      s.p.classList.toggle('sel', S.sel === 'FED'); return;
+      s.p.classList.toggle('sel', S.sel === 'FED');
+      fedSub.el.textContent = ch ? (ch.tier === 'none' ? 'no comparison' : `${ch.ratio >= 1 ? '+' : '−'}${Math.abs(Math.round((ch.ratio - 1) * 100))}%`) : w.rate == null ? 'no rate' : `${fmt(w.rate)} per 100k`;
+      return;
     }
     const fc = fillFor(s.ab);
     let tier, label;
@@ -806,7 +814,7 @@ function paint() {
   gPicks.innerHTML = '';
   const outline = (sh, color, dash) => {
     const draw = (attrs, tag) => { el(tag, Object.assign({}, attrs, { fill: 'none', stroke: 'var(--surface-1)', 'stroke-width': 7, 'stroke-linejoin': 'round' }), gPicks); el(tag, Object.assign({}, attrs, { fill: 'none', stroke: color, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-dasharray': dash || 'none' }), gPicks); };
-    if (sh.fed) { draw({ x: FEDBOX.x, y: FEDBOX.y, width: FEDBOX.w, height: FEDBOX.h, rx: 4 }, 'rect'); return; }
+    if (sh.fed) { draw({ x: FEDBOX.x, y: FEDBOX.y, width: FEDBOX.w, height: FEDBOX.h, rx: 6 }, 'rect'); return; }
     if (!SMALL.includes(sh.ab)) draw({ d: sh.d }, 'path');
     if (sh.box) draw({ x: sh.box.getAttribute('x'), y: sh.box.getAttribute('y'), width: BOX.w, height: BOX.h, rx: 3 }, 'rect');
   };
@@ -847,7 +855,7 @@ function swatch(fill, hatch) {
   const f = fill === 'url(#nodata)' ? 'url(#nodata-sw)' : fill;
   return `<svg class="sw" viewBox="0 0 22 15" aria-hidden="true"><rect width="22" height="15" fill="${f}"/>${hatch ? `<rect width="22" height="15" fill="url(#${hatch}-sw)"/>` : ''}</svg>`;
 }
-const fedLegend = `<li><svg class="sw" viewBox="0 0 22 15" aria-hidden="true"><rect x="1" y="1" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2"/></svg><span><b>FED</b> = federal prisons, not assigned to states, so not colored. Click it for details.</span></li>`;
+const fedLegend = `<li><svg class="sw" viewBox="0 0 22 15" aria-hidden="true"><rect x="1" y="1" width="20" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Federal</b> (box above Michigan) = federal prisons, not assigned to states, so not colored. Click it for details.</span></li>`;
 function renderLegend() {
   const L = document.getElementById('legend'), cav = document.getElementById('caveat');
   const ramp = S.view === 'trend' ? divRamp() : seqRamp(), limFill = S.view === 'trend' ? ramp[5] : ramp[3];
@@ -869,7 +877,7 @@ function renderLegend() {
   L.innerHTML = `<h2>${TAB[S.tab].title}, ${groupLower()}: per 100,000 ${popLabel()}${S.tab === 'adm' ? ' per year' : ''}, ${S.win}, compared with the U.S. rate (${fmt(usRate())})</h2>
     <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}</b> ${ranges[i]} <span class="note">— ${notes[i]}</span></span></li>`).join('')}</ul>
     <ul>${lim}<li>${swatch('url(#nodata)')}No data</li>${fedLegend}</ul>`;
-  cav.textContent = 'Yellow = lower than the U.S. rate for the same group. Darker purple = higher. State rates leave out federal prisons, which are in the FED box.';
+  cav.textContent = 'Yellow = lower than the U.S. rate for the same group. Darker purple = higher. State rates leave out federal prisons, which are in the Federal box above Michigan.';
 }
 
 // ----- details panel -----
