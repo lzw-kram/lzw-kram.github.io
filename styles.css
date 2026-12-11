@@ -67,6 +67,8 @@ p { margin: 0 0 18px; }
 }
 .role { font-size: 19px; color: var(--muted); margin: 0 0 28px; line-height: 1.5; }
 .more { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 24px; }
+.home-links { padding-left: 22px; margin: 0 0 18px; }
+.home-links li { margin: 0 0 10px; }
 
 /* Demo cards */
 .card-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; }
