@@ -270,6 +270,7 @@
   .panel h3:focus { outline: none; }
   .panel table.demo thead th.num { white-space: normal; line-height: 1.25; font-size: 12.5px; vertical-align: bottom; }
   .panel table.demo th[scope=row] { width: 36%; }
+  .chart-controls { margin: 10px 0 2px; gap: 10px 22px; }
   footer .postdates { margin: 6px 0 0; }
   footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
 
@@ -350,7 +351,7 @@
         </div>
         <output id="toOut" for="toSlider">2017–19</output>
       </div></div>
-    <p class="trend-hint trend-only">Click a county to add it to the chart below. Click it again to take it off.</p>
+    <p class="trend-hint trend-only" id="trendHint">Click a county to add it to the chart below. Click it again to take it off.</p>
     <p class="trend-hint" id="groupNote" hidden></p>
   </div>
 
@@ -371,13 +372,35 @@
   <section id="trendSection" hidden>
     <div class="chart-head">
       <h2 id="chartTitle">Prison admissions per 100,000 residents ages 15–64, 1985–2019</h2>
-      <div class="ctl"><span class="ctl-label" id="lbl-smooth">Lines</span>
-        <div class="seg" role="group" aria-labelledby="lbl-smooth">
+    </div>
+    <div class="controls chart-controls" role="group" aria-label="Chart options">
+      <div class="ctl"><span class="ctl-label" id="lbl-lines">Lines show</span>
+        <div class="seg" role="group" aria-labelledby="lbl-lines">
+          <button type="button" data-lines="places" aria-pressed="true">Places</button>
+          <button type="button" data-lines="race" aria-pressed="false">Race</button>
+          <button type="button" data-lines="sex" aria-pressed="false">Men and women</button>
+        </div></div>
+      <div class="ctl" id="chartSexCtl"><span class="ctl-label" id="lbl-csex">People</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-csex">
+          <button type="button" data-sex="a" aria-pressed="true">Everyone</button>
+          <button type="button" data-sex="m" aria-pressed="false">Men</button>
+          <button type="button" data-sex="f" aria-pressed="false">Women</button>
+        </div></div>
+      <div class="ctl" id="chartRaceCtl"><span class="ctl-label" id="lbl-crace">Race</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-crace">
+          <button type="button" data-race="all" aria-pressed="true">All</button>
+          <button type="button" data-race="nat" aria-pressed="false">Native American</button>
+          <button type="button" data-race="wht" aria-pressed="false">White</button>
+          <button type="button" data-race="blk" aria-pressed="false">Black</button>
+        </div></div>
+      <label class="check" id="usCtl" hidden><input type="checkbox" id="showUS" checked> U.S. lines (dashed)</label>
+      <div class="ctl"><span class="ctl-label" id="lbl-smooth">Values</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-smooth">
           <button type="button" data-smooth="1" aria-pressed="true">3-year average</button>
           <button type="button" data-smooth="0" aria-pressed="false">Each year</button>
         </div></div>
       <div class="ctl"><span class="ctl-label" id="lbl-scale">Scale</span>
-        <div class="seg" role="group" aria-labelledby="lbl-scale">
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-scale">
           <button type="button" data-scale="lin" aria-pressed="true">Even steps</button>
           <button type="button" data-scale="log" aria-pressed="false">Log</button>
         </div></div>
@@ -396,6 +419,7 @@
       <li><b>Striped</b> counties have limited data: fewer than 10 admissions in the group and years chosen, or a mostly Native county that overlaps a reservation (see the note above the map).</li>
       <li><b>Dotted gray</b> counties don't have enough data for a rate, or have fewer than 100 residents ages 15–64 in the group chosen. Race starts in 1991 and race for men and women separately in 2013, so earlier years are dark gray for those groups.</li>
       <li>Click a county for <b>who was admitted</b>: each race group's share of admissions and of residents, its rate, and men and women.</li>
+      <li>The chart's <b>Lines show</b> switch compares places (one group, several counties), race groups or men and women (one place, one line per group). In the group views, click a county to chart its groups; dashed lines are the U.S.</li>
       <li><b>Change over time</b> compares two 3-year averages. Drag the two handles of the <b>Compare</b> slider to pick them. <b>Purple</b> = rose, <b>green</b> = fell, <b>light gray</b> = about the same. Click counties to add them to the chart (up to 10).</li>
     </ul>
   </details>
@@ -494,6 +518,7 @@ const MULTS = [0.25, 0.5, 0.8, 1.25, 2, 4];
 const TIER_LABEL = { good: 'Good data', limited: 'Limited data', none: 'Too little data' };
 
 const S = { view: 'rate', sex: 'a', race: 'all', sel: null, win: LAST, start: 1991, end: LAST, smooth: true, log: false, note: '', groupNote: '',
+  lines: 'places', gplace: 'SD', showUS: true,
   picks: [{ id: '46099', slot: 0 }, { id: '46103', slot: 1 }, { id: '46013', slot: 2 }] };
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && darkMQ.matches);
@@ -753,7 +778,14 @@ function paint() {
   document.getElementById('app').classList.toggle('mode-trend', S.view === 'trend');
   scalePatterns();
   gPicks.innerHTML = '';
-  if (S.view === 'trend') S.picks.forEach(p => {
+  const hint = document.getElementById('trendHint');
+  hint.textContent = S.lines === 'places' ? 'Click a county to add it to the chart below. Click it again to take it off.' : 'Click a county to chart its groups below. Click it again to go back to South Dakota.';
+  if (S.view === 'trend' && S.lines !== 'places' && S.gplace !== 'SD') {
+    const sh = shapes.find(x => x.id === S.gplace), d = sh.p.getAttribute('d');
+    el('path', { d, fill: 'none', stroke: 'var(--surface-1)', 'stroke-width': 7, 'stroke-linejoin': 'round' }, gPicks);
+    el('path', { d, fill: 'none', stroke: 'var(--text-primary)', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, gPicks);
+  }
+  if (S.view === 'trend' && S.lines === 'places') S.picks.forEach(p => {
     const sh = shapes.find(x => x.id === p.id); if (!sh) return;
     const d = sh.p.getAttribute('d');
     el('path', { d, fill: 'none', stroke: 'var(--surface-1)', 'stroke-width': 7, 'stroke-linejoin': 'round' }, gPicks);
@@ -770,7 +802,7 @@ function showTip(ev, f) {
   if (S.view === 'trend') {
     const ch = change(f);
     const line = ch.tier === 'none' ? (ch.zeroStart ? `No admissions counted in ${winLabel(S.start)}, so no rate to compare with` : 'Not enough data to compare') : `${changeWords(ch.ratio)} <span class="muted">(${fmt(ch.A.rate)} → ${fmt(ch.B.rate)})</span>`;
-    tip.innerHTML = `<b>${countyName(f)}</b>${groupLabel()}, ${winLabel(S.start)} to ${winLabel(S.end)}: ${line}${ch.tier === 'limited' ? '<br><span class="muted">Limited data</span>' : ''}<br><span class="muted">${isPicked(f) ? 'Click to remove from chart' : 'Click to add to chart'}</span>`;
+    tip.innerHTML = `<b>${countyName(f)}</b>${groupLabel()}, ${winLabel(S.start)} to ${winLabel(S.end)}: ${line}${ch.tier === 'limited' ? '<br><span class="muted">Limited data</span>' : ''}<br><span class="muted">${S.lines !== 'places' ? (S.gplace === f ? 'Click to go back to South Dakota on the chart' : 'Click to chart its groups') : isPicked(f) ? 'Click to remove from chart' : 'Click to add to chart'}</span>`;
   } else {
     const w = win(f, k, S.win);
     const line = w.rate == null ? 'Not enough data' : `${fmt(w.rate)} per 100,000 <span class="muted">(${relToState(w.rate)})</span>`;
@@ -822,7 +854,7 @@ document.getElementById('panel').addEventListener('click', ev => {
 });
 function select(f) {
   S.sel = f;
-  if (S.view === 'trend') togglePick(f);
+  if (S.view === 'trend') { if (S.lines === 'places') togglePick(f); else S.gplace = S.gplace === f ? 'SD' : f; }
   paint();
   if (window.innerWidth <= 900) document.getElementById('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -993,8 +1025,27 @@ function series(f, k, smooth) {
   });
 }
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+// Group lines: fixed colors per group (same validated palette as the place lines)
+const GSLOT = { nat: 0, wht: 1, blk: 2, m: 0, f: 1 };
+const gColor = g => (isDark() ? PICK_DARK : PICK_LIGHT)[GSLOT[g]];
+function groupSeries(narrow) {
+  const pl = S.gplace, where = pl === 'SD' ? 'South Dakota' : countyName(pl), out = [];
+  const groups = S.lines === 'race' ? ['nat', 'wht', 'blk'].map(g => ({ g, k: `${S.sex}.${g}`, name: RACE_NAME[g], short: narrow ? { nat: 'Native', wht: 'White', blk: 'Black' }[g] : RACE_NAME[g] }))
+    : ['m', 'f'].map(g => ({ g, k: `${g}.${S.race}`, name: g === 'm' ? 'Men' : 'Women', short: g === 'm' ? 'Men' : 'Women' }));
+  groups.forEach(x => out.push({ label: x.short, full: `${where}: ${x.name}`, vals: series(pl, x.k, S.smooth), color: gColor(x.g), w: 3, g: x.g }));
+  if (S.showUS) groups.forEach(x => out.push({ label: `U.S. ${narrow ? x.short : x.name}`, full: `United States: ${x.name}`, vals: series('US', x.k, S.smooth), color: gColor(x.g), w: 2, dash: '7 5', g: x.g, us: true }));
+  return out;
+}
 function renderChips() {
   const c = document.getElementById('chips');
+  if (S.lines !== 'places') {
+    const pl = S.gplace, key = s => `<span class="key${s.us ? ' dash' : ''}" style="${s.us ? 'border-color' : 'background'}:${s.color}"></span>`;
+    c.innerHTML = `<span class="chip"><b>${pl === 'SD' ? 'South Dakota' : countyName(pl)}</b>${pl === 'SD' ? '' : `<button type="button" class="x" id="backSD" aria-label="Go back to South Dakota">×</button>`}</span>` +
+      groupSeries(false).map(s => `<span class="chip">${key(s)}${s.us ? s.label : s.label}</span>`).join('') +
+      (pl === 'SD' ? '<span class="muted">Click a county on the map to chart its groups.</span>' : '');
+    const bk = document.getElementById('backSD'); if (bk) bk.addEventListener('click', () => { S.gplace = 'SD'; paint(); c.focus(); });
+    return;
+  }
   c.innerHTML = `<span class="chip"><span class="key" style="background:var(--text-primary)"></span>South Dakota</span>` +
     S.picks.map((p, i) => `<span class="chip">${pickDash(p) ? `<span class="key dash" style="border-color:${pickColor(p)}"></span>` : `<span class="key" style="background:${pickColor(p)}"></span>`}${countyName(p.id)}<button type="button" class="x" data-rm="${i}" aria-label="Remove ${countyName(p.id)} from chart">×</button></span>`).join('') +
     (S.picks.length ? '' : `<span class="muted">Click counties on the map to add them (up to ${MAX_PICKS}).</span>`) +
@@ -1011,11 +1062,14 @@ function renderChart() {
   const k = key();
   const W = Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
   const narrow = W < 640;
-  const ser = [
+  const ser = S.lines !== 'places' ? groupSeries(narrow) : [
     { label: narrow ? 'S.D.' : 'South Dakota', full: 'South Dakota', vals: series('SD', k, S.smooth), color: 'var(--text-primary)', w: 3 },
     ...S.picks.map(p => ({ label: C[p.id].n, full: countyName(p.id), vals: series(p.id, k, S.smooth), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
   ];
-  document.getElementById('chartTitle').textContent = `${groupLabel()}: prison admissions per 100,000 ${popLabel()}, ${Y0}–${YN}`;
+  const where = S.gplace === 'SD' ? 'South Dakota' : countyName(S.gplace);
+  document.getElementById('chartTitle').textContent = S.lines === 'race' ? `${where}: prison admissions by race${S.sex !== 'a' ? `, ${S.sex === 'm' ? 'men' : 'women'}` : ''}, per 100,000 residents ages 15–64 in each group, ${Y0}–${YN}`
+    : S.lines === 'sex' ? `${where}: prison admissions of men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents ages 15–64 in each group, ${Y0}–${YN}`
+    : `${groupLabel()}: prison admissions per 100,000 ${popLabel()}, ${Y0}–${YN}`;
   const svgc = document.getElementById('chart'); svgc.innerHTML = '';
   const Hh = narrow ? 360 : 420, mr = narrow ? 112 : 200, mt = 30, mb = 34;
   let ml = narrow ? 44 : 58;
@@ -1090,8 +1144,14 @@ function renderChart() {
   });
   ov.addEventListener('pointerleave', hide);
   const k2 = k.slice(2), s2 = k[0];
+  const groupMode = S.lines !== 'places';
+  const startNote = S.lines === 'race' ? (S.sex !== 'a' ? ' Race for men and women separately starts in 2013.' : ' Race starts in 1991.')
+    : S.lines === 'sex' ? (S.race !== 'all' ? ' Race for men and women separately starts in 2013.' : ' Sex was not recorded in 1986–1990.')
+    : (k2 !== 'all' && s2 !== 'a' ? ' Race for men and women separately starts in 2013.' : k2 !== 'all' ? ' Race starts in 1991.' : s2 !== 'a' ? ' Sex was not recorded in 1986–1990.' : '');
   document.getElementById('chartNote').textContent = 'Lines break where data is missing; 2012 is left out for every county. Shaded bands are the two periods the map compares. South Dakota = all counties combined, from the same records.' +
-    (k2 !== 'all' && s2 !== 'a' ? ' Race for men and women separately starts in 2013.' : k2 !== 'all' ? ' Race starts in 1991.' : s2 !== 'a' ? ' Sex was not recorded in 1986–1990.' : '') +
+    startNote + (groupMode ? ` Lines stop where a group has fewer than ${MIN_POP} residents ages 15–64.` : '') +
+    (S.lines === 'race' ? ' Black lines are choppy outside the largest counties.' : '') +
+    (groupMode && S.showUS ? ' Dashed U.S. lines use the same records from the states that have them (32–40 states; the set changes from year to year).' : '') +
     ' Counts after 2006 run below the state’s own totals (see Before you use this map).' +
     (useLog ? ' Log scale: equal steps up the axis mean equal percentage change. Years with zero admissions are not shown.' : spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : '');
 }
@@ -1132,6 +1192,15 @@ slider.addEventListener('input', () => { S.win = +slider.value; S.groupNote = ''
 fromSlider.addEventListener('input', () => { S.start = Math.min(+fromSlider.value, S.end - 3); S.groupNote = ''; syncSlider(); repaint(); });
 toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.start + 3); syncSlider(); repaint(); });
 let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { scalePatterns(); if (S.view === 'trend') renderChart(); }, 150); });
+function setLines(v) {
+  S.lines = v; setPressed('lines', v);
+  document.getElementById('chartSexCtl').hidden = v === 'sex';
+  document.getElementById('chartRaceCtl').hidden = v === 'race';
+  document.getElementById('usCtl').hidden = v === 'places';
+  paint();
+}
+document.querySelectorAll('[data-lines]').forEach(b => b.addEventListener('click', () => setLines(b.dataset.lines)));
+document.getElementById('showUS').addEventListener('change', e => { S.showUS = e.target.checked; renderChart(); });
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => { S.log = b.dataset.scale === 'log'; setPressed('scale', b.dataset.scale); renderChart(); }));
 document.querySelectorAll('[data-smooth]').forEach(b => b.addEventListener('click', () => { S.smooth = b.dataset.smooth === '1'; setPressed('smooth', b.dataset.smooth); renderChart(); }));
 darkMQ.addEventListener('change', paint);
