@@ -134,9 +134,10 @@ p { margin: 0 0 18px; }
 .filters { display: grid; gap: 10px; margin: 0 0 6px; }
 .filter-group { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .filter-label {
-  width: 72px; font-size: 13px; font-weight: 600; text-transform: uppercase;
+  min-width: 72px; font-size: 13px; font-weight: 600; text-transform: uppercase;
   letter-spacing: .05em; color: var(--muted);
 }
+.filter-hint { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .chip-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .chip {
   display: inline-block; padding: 3px 14px; border: 1px solid var(--line); border-radius: 999px;
