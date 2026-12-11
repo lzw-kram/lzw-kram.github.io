@@ -241,6 +241,19 @@
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
+  .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .side aside.panel { position: static; max-height: none; overflow: visible; }
+  @media (max-width: 900px) { .side { position: static; max-height: none; overflow: visible; } }
+  .defbox h4 { margin-top: 0; }
+  .defbox p { font-size: 15px; margin: 6px 0; }
+  .defbox .defname { font-weight: 700; font-size: 16px; margin-top: 2px; }
+  .defbox .tnote { font-size: 14px; color: var(--text-secondary); }
+  .defbox .defsrc { margin-top: 8px; }
+  .backbtn { font: inherit; font-size: 14.5px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 2px 0; margin: 0 0 8px; cursor: pointer; }
+  .backbtn:hover { text-decoration: underline; }
+  .backbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .panel h3:focus { outline: none; }
+  footer .postdates { margin: 6px 0 0; }
   footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
 </style>
 </head>
@@ -314,7 +327,10 @@
       <div class="legend" id="legend"></div>
       <p class="caveat" id="caveat"></p>
     </figure>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
+    <div class="side">
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+      <aside class="panel defbox" id="defbox" aria-live="polite" aria-label="Crime type definition"></aside>
+    </div>
   </div>
 
   <section id="trendSection" hidden>
@@ -400,6 +416,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons. Data from the FBI Crime Data Explorer (crime counts and agency populations, retrieved December 10, 2026) and the U.S. Census Bureau (population estimates, American Community Survey 2020–2024 and TIGERweb boundaries; county shapes via us-atlas). AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
   </footer>
 </main>
 
@@ -432,7 +449,7 @@ const RES_INFO = {
   '1100': { name: 'Flandreau', notes: ['Very small population (about 520). A few incidents move the rate a lot.', 'The tribe’s FBI agency code changed in 2017. Both codes are counted.'] },
   '1860': { name: 'Lake Traverse', notes: ['Most residents are not Native, so the rate per Native resident is much higher than the rate per resident.'] },
   '2030': { name: 'Lower Brule', notes: [] },
-  '2810': { name: 'Pine Ridge', notes: ['Treat these numbers as a minimum. Tribal police reports to the FBI include 12 homicides in 2023–25. The FBI itself investigated 31 homicides here in those years, not counting vehicle and unsafe-sleep deaths (SD Attorney General lists).', 'In 2021 the tribe’s police took 133,755 emergency calls, and FBI records show 77 violent and property offenses. Rapid City police took about 115,000 calls and recorded 3,110 offenses.', 'Two agencies reported for Pine Ridge in 2006–2013: Oglala Sioux Tribal and Pine Ridge Sioux Tribal. Both are counted. Since 2014 only Pine Ridge Sioux Tribal reports, so drops after 2013 likely reflect reporting, not less crime.'] },
+  '2810': { name: 'Pine Ridge', notes: ['Treat these numbers as a minimum. Tribal police reports to the FBI include 12 homicides in 2023–25. The FBI itself investigated 30 deaths here in those years as murder or manslaughter, not counting vehicle and unsafe-sleep deaths (SD Attorney General lists).', 'In 2021 the tribe’s police took 133,755 emergency calls, and FBI records show 77 violent and property offenses. Rapid City police took about 115,000 calls and recorded 3,110 offenses.', 'Two agencies reported for Pine Ridge in 2006–2013: Oglala Sioux Tribal and Pine Ridge Sioux Tribal. Both are counted. Since 2014 only Pine Ridge Sioux Tribal reports, so drops after 2013 likely reflect reporting, not less crime.'] },
   '3235': { name: 'Rosebud', notes: ['FBI records show complete reports through 2023, 3 months in 2024 and none in 2025.'] },
   '3970': { name: 'Standing Rock', notes: ['FBI records list this agency under North Dakota. Its numbers and population cover both the North Dakota and South Dakota sides.'] },
   '4700': { name: 'Yankton', notes: ['FBI records show zero property offenses in all 36 months of 2023–25, so no property rate is shown for those years. Most months show zero violent offenses too.'] },
@@ -753,7 +770,7 @@ function paint() {
     el('path', { d, fill: 'none', stroke: 'var(--surface-1)', 'stroke-width': 7, 'stroke-linejoin': 'round' }, g);
     el('path', { d, fill: 'none', stroke: pickColor(p), 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-dasharray': pickDash(p) || 'none' }, g);
   });
-  renderLegend(); renderPanel(); renderTable(); renderChart();
+  renderLegend(); renderPanel(); renderDef(); renderTable(); renderChart();
 }
 
 // ----- tooltip -----
@@ -865,10 +882,35 @@ function renderTrendPanel(P) {
   const head = ti.tier === 'none' ? `<div class="big">No comparison</div>` : `<div class="big">${arrow(e.ratio)}${changeWords(e.ratio)}</div>`;
   const ok = e && ti.tier !== 'none';
   const lst = `<h4>Rate per 100,000 per year</h4>${cmpTable([{ label: ti.name, e: ok ? e : null, here: true }, { label: 'South Dakota<span class="lab2">city, county &amp; campus police</span>', e: stateChange(m) }, { label: 'United States<span class="lab2">all police (FBI)</span>', e: refChange('US', m, S.start) }])}${ok ? `<p class="tnote">Years with usable data: ${e.startYears} of 3, then ${e.endYears} of 3.</p>` : ''}`;
-  P.innerHTML = `<h3>${ti.name}</h3><p class="kind">${MEASURE_LABEL[S.measure]} · <span class="pill">${ti.tier === 'none' ? 'Too little data' : ti.tier === 'limited' ? 'Limited data' : 'Good data'}</span></p>${head}${lst}
+  P.innerHTML = `${BACK}<h3>${ti.name}</h3><p class="kind">${MEASURE_LABEL[S.measure]} · <span class="pill">${ti.tier === 'none' ? 'Too little data' : ti.tier === 'limited' ? 'Limited data' : 'Good data'}</span></p>${head}${lst}
     ${notes.map(n => `<div class="flag">${n}</div>`).join('')}
     <button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>`;
   document.getElementById('pickBtn').addEventListener('click', () => { togglePick(kind, id); paint(); });
+}
+// back to the statewide summary from any county or reservation view
+const BACK = '<button type="button" class="backbtn" data-back>&larr; All of South Dakota</button>';
+document.getElementById('panel').addEventListener('click', ev => {
+  if (!ev.target.closest('[data-back]')) return;
+  S.sel = null; paint();
+  const h = document.querySelector('#panel h3'); if (h) { h.tabIndex = -1; h.focus(); }
+});
+// what each crime type counts (FBI definitions, with the caveats that matter for this map)
+const FBI_DEF = 'https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/';
+const DEFS = {
+  violent: { name: 'Violent crime', body: 'Four offenses that involve force or the threat of force: murder and nonnegligent manslaughter, rape, robbery and aggravated assault.',
+    note: 'Not counted: simple assault (an attack without a weapon or serious injury). In 2013 the FBI broadened its definition of rape, which raised counts from then on.',
+    links: [['FBI definition', FBI_DEF + 'violent-crime']] },
+  violentNoRape: { name: 'Violent crime, excluding rape', body: 'This map’s own measure: the FBI’s violent crime minus rape, leaving murder and nonnegligent manslaughter, robbery and aggravated assault.',
+    note: 'Leaving rape out keeps the trend from jumping in 2013, when the FBI broadened its definition of rape.',
+    links: [['FBI violent crime', FBI_DEF + 'violent-crime'], ['FBI rape definitions', FBI_DEF + 'rape']] },
+  property: { name: 'Property crime', body: 'Burglary, larceny-theft, motor vehicle theft and arson: crimes that take or destroy property. In the theft offenses, there is no force or threat of force against the victim.',
+    note: 'The numbers here include arson, which is a small share of the total.',
+    links: [['FBI definition', FBI_DEF + 'property-crime']] },
+};
+function renderDef() {
+  const d = DEFS[S.measure]; if (!d) return;
+  document.getElementById('defbox').innerHTML = `<h4>What it counts</h4><p class="defname">${d.name}</p><p>${d.body}</p><p class="tnote">${d.note}</p>
+    <p class="tnote defsrc">Source: ${d.links.map(([t, u]) => `<a href="${u}">${t}</a>`).join(' · ')} (FBI, Crime in the United States)</p>`;
 }
 function renderPanel() {
   const P = document.getElementById('panel');
@@ -898,7 +940,7 @@ function renderPanel() {
     if (c.overlaps.length) flags.push(`${c.overlaps.map(o => o[1] >= 99 ? `All of this county is part of the ${o[0]} Reservation` : `About ${o[1]}% of this county is part of the ${o[0]} Reservation`).join('. ')}. Tribal police reports are <b>not</b> included here. ${S.showRes ? 'See the reservation on the map.' : 'Turn on reservations to see them.'}`);
     const shareFor = (a, sh) => a.ws ? yrs.reduce((t, y) => t + a.ws[id][y - 1985], 0) / 3 : sh;
     const rows = (AG_COUNTY[id] || []).map(({ a, sh }) => `<tr><td>${a.n}${shareFor(a, sh) < 1 ? ` <span class="muted">(${Math.round(shareFor(a, sh) * 100)}% of city in this county)</span>` : ''}</td>${yrs.map(y => { const i = y - 1985; return `<td class="num">${isZero(a, i) ? '0<br><span class="muted">(left out)</span>' : cell(mk === 'p' ? a.pm[i] : a.y[i][0], mk === 'p' ? a.y[i][2] : a.y[i][1])}</td>`; }).join('')}</tr>`).join('');
-    P.innerHTML = `<h3>${c.name} County</h3><p class="kind">${MEASURE_LABEL[m]}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox('county', id, w)}
+    P.innerHTML = `${BACK}<h3>${c.name} County</h3><p class="kind">${MEASURE_LABEL[m]}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox('county', id, w)}
       <ul><li>Coverage: <b>${w.over || w.farOver ? pct(w.cov) : pct(Math.min(1, w.cov))}</b> of residents (about ${fmt(w.cpop)}, Census estimate)</li></ul>
       ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
       <p style="margin:14px 0 2px"><b>Agencies</b> <span class="muted">— ${MEASURE_LABEL[m].toLowerCase()} by year. "none" = no reports; "(8 mo)" = partial year.</span></p>
@@ -923,7 +965,7 @@ function renderPanel() {
     flags.push(...info.notes);
     const yrRows = a => yrs.map(y => { const mo = months(a, y); return `<tr><td>${y}</td><td class="num">${mo === 0 ? '<span class="muted">none</span>' : mo}</td><td class="num">${mo ? count(a, y) : '—'}</td></tr>`; }).join('');
     const rows = shown.map(a => (multi ? `<tr><td colspan="3"><b>${a.n}</b></td></tr>` : '') + yrRows(a)).join('');
-    P.innerHTML = `<h3>${info.name} Reservation</h3><p class="kind">${t.tribe} · ${MEASURE_LABEL[m]}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox('res', id, w)}
+    P.innerHTML = `${BACK}<h3>${info.name} Reservation</h3><p class="kind">${t.tribe} · ${MEASURE_LABEL[m]}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox('res', id, w)}
       <ul><li>${multi ? 'Agencies' : 'Agency'} in FBI data: <b>${shown.map(a => a.n).join('</b> and <b>')}</b></li>
       <li>Complete years: <b>${w.n} of 3</b></li>
       <li>Population: ${fmt(t.pop)} residents${t.popMoe >= 0 ? ` (± ${fmt(t.popMoe)})` : ''}; ${fmt(t.aianPop)} Native (${pct(t.aianPop / t.pop)}), Census ACS 2020–2024</li></ul>

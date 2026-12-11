@@ -241,6 +241,19 @@
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
+  .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .side aside.panel { position: static; max-height: none; overflow: visible; }
+  @media (max-width: 900px) { .side { position: static; max-height: none; overflow: visible; } }
+  .defbox h4 { margin-top: 0; }
+  .defbox p { font-size: 15px; margin: 6px 0; }
+  .defbox .defname { font-weight: 700; font-size: 16px; margin-top: 2px; }
+  .defbox .tnote { font-size: 14px; color: var(--text-secondary); }
+  .defbox .defsrc { margin-top: 8px; }
+  .backbtn { font: inherit; font-size: 14.5px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 2px 0; margin: 0 0 8px; cursor: pointer; }
+  .backbtn:hover { text-decoration: underline; }
+  .backbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .panel h3:focus { outline: none; }
+  footer .postdates { margin: 6px 0 0; }
   footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
 
   .viz-root { --nodata-bg: #6e6e6e; }   /* a little darker than the SD map, so state labels on it stay readable */
@@ -335,7 +348,10 @@
       <div class="legend" id="legend"></div>
       <p class="caveat" id="caveat"></p>
     </figure>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
+    <div class="side">
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+      <aside class="panel defbox" id="defbox" aria-live="polite" aria-label="Crime type definition"></aside>
+    </div>
   </div>
 
   <section id="trendSection" hidden>
@@ -405,6 +421,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons. Data from the FBI Crime Data Explorer (state offense counts, rates and reporting coverage, retrieved December 10, 2026; estimated crime totals 1979–2025, downloaded December 10, 2026). State shapes: U.S. Census Bureau via us-atlas. AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
   </footer>
 </main>
 
@@ -630,8 +647,8 @@ GEO.states.forEach(g => {
   wire(p, ab);
   p.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(ab); } });
   const rec = { ab, p, h, d: g.d, box: null, label: null };
-  // Hand nudges where the center of the shape is not the best spot (Florida's center sits near the panhandle)
-  const nudge = { FL: [22, 16] }[ab] || [0, 0];
+  // Hand nudges where the center of the shape is not the best spot (Florida's center sits near the panhandle; Louisiana's sits on the Mississippi border)
+  const nudge = { FL: [22, 16], LA: [-13, 0] }[ab] || [0, 0];
   if (!SMALL.includes(ab)) { const t = el('text', { x: g.c[0] + nudge[0], y: g.c[1] + 4 + nudge[1], class: 'st-label' }, gLabels); t.textContent = ab; rec.label = t; }
   shapes.push(rec);
 });
@@ -670,7 +687,7 @@ function paint() {
     if (!SMALL.includes(p.id)) draw({ d: sh.d }, 'path');
     if (sh.box) draw({ x: sh.box.getAttribute('x'), y: sh.box.getAttribute('y'), width: BOX.w, height: BOX.h, rx: 3 }, 'rect');
   });
-  renderLegend(); renderPanel(); renderTable(); renderChart();
+  renderLegend(); renderPanel(); renderDef(); renderTable(); renderChart();
 }
 
 // ----- tooltip -----
@@ -757,11 +774,39 @@ function renderTrendPanel(P) {
   }
   if (isDC(ab)) notes.push('Washington, D.C. is a city, so its rates are not comparable with whole states.');
   const ee = (() => { const a = ST[ab][m].e[S.start - Y0], b = ST[ab][m].e[S.end - Y0]; return a && b ? { start: a, end: b, ratio: b / a } : null; })();
-  P.innerHTML = `<h3>${stateName(ab)}</h3><p class="kind">${MEASURE_LABEL[S.measure]} · <span class="pill">${TIER_LABEL[ti.tier]}</span></p>${head}
+  P.innerHTML = `${BACK}<h3>${stateName(ab)}</h3><p class="kind">${MEASURE_LABEL[S.measure]} · <span class="pill">${TIER_LABEL[ti.tier]}</span></p>${head}
     <h4>Rate per 100,000</h4>${cmpTable([{ label: stateName(ab) + '<span class="lab2">reported</span>', e: ok ? e : null, here: true }, { label: stateName(ab) + '<span class="lab2">FBI estimate</span>', e: ee }, { label: US_LABEL, e: usChange(m) }])}
     ${notes.map(n => `<div class="flag">${n}</div>`).join('')}
     <button type="button" class="btn" id="pickBtn">${on ? 'Remove from chart' : 'Add to chart'}</button>`;
   document.getElementById('pickBtn').addEventListener('click', () => { togglePick(ab); paint(); });
+}
+// back to the all-states summary from any state view
+const BACK = '<button type="button" class="backbtn" data-back>&larr; All states</button>';
+document.getElementById('panel').addEventListener('click', ev => {
+  if (!ev.target.closest('[data-back]')) return;
+  S.sel = null; paint();
+  const h = document.querySelector('#panel h3'); if (h) { h.tabIndex = -1; h.focus(); }
+});
+// what each crime type counts (FBI definitions, with the caveats that matter for this map)
+const FBI_DEF = 'https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/';
+const DEFS = {
+  violent: { name: 'Violent crime', body: 'Four offenses that involve force or the threat of force: murder and nonnegligent manslaughter, rape, robbery and aggravated assault.',
+    note: 'Not counted: simple assault (an attack without a weapon or serious injury). In 2013 the FBI broadened its definition of rape, which raised counts from then on.',
+    links: [['FBI definition', FBI_DEF + 'violent-crime']] },
+  violentNoRape: { name: 'Violent crime, excluding rape', body: 'This map’s own measure: the FBI’s violent crime minus rape, leaving murder and nonnegligent manslaughter, robbery and aggravated assault.',
+    note: 'Leaving rape out keeps the trend from jumping in 2013, when the FBI broadened its definition of rape.',
+    links: [['FBI violent crime', FBI_DEF + 'violent-crime'], ['FBI rape definitions', FBI_DEF + 'rape']] },
+  property: { name: 'Property crime', body: 'Burglary, larceny-theft, motor vehicle theft and arson: crimes that take or destroy property. In the theft offenses, there is no force or threat of force against the victim.',
+    note: 'The reported numbers here include arson; the FBI’s estimates leave it out because few agencies report it. Arson is a small share of the total.',
+    links: [['FBI definition', FBI_DEF + 'property-crime']] },
+  homicide: { name: 'Homicide', body: 'Murder and nonnegligent manslaughter: the willful (nonnegligent) killing of one person by another, as classified by police rather than a court or coroner.',
+    note: 'Not counted: deaths from negligence, accidents or suicide; justifiable homicides; and attempted murders, which count as aggravated assault.',
+    links: [['FBI definition', FBI_DEF + 'murder']] },
+};
+function renderDef() {
+  const d = DEFS[S.measure]; if (!d) return;
+  document.getElementById('defbox').innerHTML = `<h4>What it counts</h4><p class="defname">${d.name}</p><p>${d.body}</p><p class="tnote">${d.note}</p>
+    <p class="tnote defsrc">Source: ${d.links.map(([t, u]) => `<a href="${u}">${t}</a>`).join(' · ')} (FBI, Crime in the United States)</p>`;
 }
 function renderPanel() {
   const P = document.getElementById('panel');
@@ -786,7 +831,7 @@ function renderPanel() {
   // the five years up to the chosen one, so a one-year jump is easy to see
   const yrs = []; for (let y = Math.max(Y0, S.win - 4); y <= S.win; y++) yrs.push(y);
   const rows = yrs.map(y => { const x = stWin(ab, mk, y); return `<tr${y === S.win ? ' class="here"' : ''}><td>${y}</td><td class="num">${x.tier === 'none' ? '<span class="muted">—</span>' : fmtR(x.rate)}</td><td class="num">${fmtR(x.est)}</td><td class="num">${x.months === 12 ? covPct(x.cov) : '<span class="muted">' + x.months + ' mo</span>'}</td></tr>`; }).join('');
-  P.innerHTML = `<h3>${stateName(ab)}</h3><p class="kind">${MEASURE_LABEL[m]}, ${S.win} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox(ab, w)}
+  P.innerHTML = `${BACK}<h3>${stateName(ab)}</h3><p class="kind">${MEASURE_LABEL[m]}, ${S.win} · <span class="pill">${TIER_LABEL[tier]}</span></p>${rateHtml}${whyBox(ab, w)}
     <ul><li>Coverage: <b>${w.months === 12 ? covPct(w.cov) : w.months + ' of 12 months'}</b> of residents served by agencies that reported</li>
     <li>FBI estimate: <b>${fmtR(w.est)}</b> per 100,000 <span class="muted">(fills in agencies that did not report)</span></li>
     <li>U.S. rate: <b>${fmtR(usRate())}</b> per 100,000</li></ul>
