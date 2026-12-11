@@ -95,6 +95,9 @@
     cursor: pointer; border-right: 1px solid var(--border);
   }
   .seg button:last-child { border-right: 0; }
+  .seg button:disabled { cursor: not-allowed; }
+  .ctl.is-off { opacity: .42; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
   .seg button:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .slider-ctl input[type=range] { width: 230px; accent-color: var(--text-primary); cursor: pointer; }
@@ -154,6 +157,9 @@
     box-shadow: 0 4px 14px rgba(0,0,0,.14); max-width: 250px; display: none; z-index: 5;
   }
   .tip b { display: block; font-size: 15px; }
+  #ctip { max-width: calc(100% - 8px); width: max-content; }
+  #ctip .trow { white-space: normal; }
+  #ctip .trow b { white-space: nowrap; }
   .tip .muted { color: var(--text-secondary); }
 
   .legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: flex-start; }
@@ -393,7 +399,11 @@
           <button type="button" data-race="wht" aria-pressed="false">White</button>
           <button type="button" data-race="blk" aria-pressed="false">Black</button>
         </div></div>
-      <label class="check" id="usCtl" hidden><input type="checkbox" id="showUS" checked> U.S. lines (dashed)</label>
+      <div class="ctl is-off" id="usCtl" title="U.S. lines are for the Race and Men and women views. Switch “Lines show” to use them."><span class="ctl-label" id="lbl-us">U.S. lines</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-us" aria-describedby="usOffNote">
+          <button type="button" data-us="1" aria-pressed="true" disabled>On</button>
+          <button type="button" data-us="0" aria-pressed="false" disabled>Off</button>
+        </div><span class="sr-only" id="usOffNote">Available in the Race and Men and women views.</span></div>
       <div class="ctl"><span class="ctl-label" id="lbl-smooth">Values</span>
         <div class="seg seg-sm" role="group" aria-labelledby="lbl-smooth">
           <button type="button" data-smooth="1" aria-pressed="true">3-year average</button>
@@ -1029,11 +1039,11 @@ function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x 
 const GSLOT = { nat: 0, wht: 1, blk: 2, m: 0, f: 1 };
 const gColor = g => (isDark() ? PICK_DARK : PICK_LIGHT)[GSLOT[g]];
 function groupSeries(narrow) {
-  const pl = S.gplace, where = pl === 'SD' ? 'South Dakota' : countyName(pl), out = [];
+  const pl = S.gplace, where = pl === 'SD' ? 'South Dakota' : countyName(pl), tag = pl === 'SD' ? 'SD' : `${C[pl].n} Co.`, out = [];
   const groups = S.lines === 'race' ? ['nat', 'wht', 'blk'].map(g => ({ g, k: `${S.sex}.${g}`, name: RACE_NAME[g], short: narrow ? { nat: 'Native', wht: 'White', blk: 'Black' }[g] : RACE_NAME[g] }))
     : ['m', 'f'].map(g => ({ g, k: `${g}.${S.race}`, name: g === 'm' ? 'Men' : 'Women', short: g === 'm' ? 'Men' : 'Women' }));
-  groups.forEach(x => out.push({ label: x.short, full: `${where}: ${x.name}`, vals: series(pl, x.k, S.smooth), color: gColor(x.g), w: 3, g: x.g }));
-  if (S.showUS) groups.forEach(x => out.push({ label: `U.S. ${narrow ? x.short : x.name}`, full: `United States: ${x.name}`, vals: series('US', x.k, S.smooth), color: gColor(x.g), w: 2, dash: '7 5', g: x.g, us: true }));
+  groups.forEach(x => out.push({ label: `${tag} ${x.short}`, short: x.short, full: `${where}: ${x.name}`, vals: series(pl, x.k, S.smooth), color: gColor(x.g), w: 3, g: x.g }));
+  if (S.showUS && S.lines !== 'places') groups.forEach(x => out.push({ label: `U.S. ${narrow ? x.short : x.name}`, full: `United States: ${x.name}`, vals: series('US', x.k, S.smooth), color: gColor(x.g), w: 2, dash: '7 5', g: x.g, us: true }));
   return out;
 }
 function renderChips() {
@@ -1063,7 +1073,7 @@ function renderChart() {
   const W = Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
   const narrow = W < 640;
   const ser = S.lines !== 'places' ? groupSeries(narrow) : [
-    { label: narrow ? 'S.D.' : 'South Dakota', full: 'South Dakota', vals: series('SD', k, S.smooth), color: 'var(--text-primary)', w: 3 },
+    { label: narrow ? 'SD' : 'South Dakota', full: 'South Dakota', vals: series('SD', k, S.smooth), color: 'var(--text-primary)', w: 3 },
     ...S.picks.map(p => ({ label: C[p.id].n, full: countyName(p.id), vals: series(p.id, k, S.smooth), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
   ];
   const where = S.gplace === 'SD' ? 'South Dakota' : countyName(S.gplace);
@@ -1071,7 +1081,15 @@ function renderChart() {
     : S.lines === 'sex' ? `${where}: prison admissions of men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents ages 15–64 in each group, ${Y0}–${YN}`
     : `${groupLabel()}: prison admissions per 100,000 ${popLabel()}, ${Y0}–${YN}`;
   const svgc = document.getElementById('chart'); svgc.innerHTML = '';
-  const Hh = narrow ? 360 : 420, mr = narrow ? 112 : 200, mt = 30, mb = 34;
+  const Hh = narrow ? 360 : 420, mt = 30, mb = 34;
+  // Right margin fits the longest end label (14px key + gaps), within limits
+  const meas = el('text', { class: 'endlab', x: 0, y: -50 }, svgc), mrMax = narrow ? W * 0.38 : 290;
+  const labW = () => Math.max(0, ...ser.map(s => { const last = s.vals.map((v, i) => v != null ? i : -1).reduce((a, b) => Math.max(a, b), -1); meas.textContent = s.label + (last >= 0 && YRS[last] < YN ? ` (’${String(YRS[last]).slice(2)})` : ''); return meas.getComputedTextLength(); }));
+  let lw = labW();
+  // A long county name won't fit beside the chart on a phone: label its lines "Co. White" etc. (the county is named above the chart)
+  if (S.lines !== 'places' && S.gplace !== 'SD' && 34 + lw > mrMax) { ser.forEach(s => { if (!s.us) s.label = `Co. ${s.short}`; }); lw = labW(); }
+  meas.remove();
+  const mr = Math.round(Math.min(mrMax, Math.max(narrow ? 96 : 150, 34 + lw)));
   let ml = narrow ? 44 : 58;
   svgc.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
   const x = y => ml + (y - Y0) / (YN - Y0) * (W - ml - mr);
@@ -1138,9 +1156,9 @@ function renderChart() {
       .sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1));
     ctip.innerHTML = `<b>${yr}${S.smooth ? ' <span class="muted">(3-year average)</span>' : ''}</b>` + (DATA.excluded.includes(yr) ? '<div class="muted">Left out: incomplete records</div>' : '') + rows.map(([s, v]) => `<div class="trow">${s.dash ? `<span class="key dash" style="border-color:${s.color}"></span>` : `<span class="key" style="background:${s.color}"></span>`}${s.full}: <b>${v == null ? 'no data' : fmt(v)}</b></div>`).join('');
     ctip.style.display = 'block';
-    const wrap = svgc.parentElement.getBoundingClientRect();
-    let lx = ev.clientX - wrap.left + 16; if (lx + 280 > wrap.width) lx = ev.clientX - wrap.left - 290;
-    ctip.style.left = Math.max(0, lx) + 'px'; ctip.style.top = Math.max(0, ev.clientY - wrap.top - 30) + 'px';
+    const wrap = svgc.parentElement.getBoundingClientRect(), tw = ctip.offsetWidth;
+    let lx = ev.clientX - wrap.left + 16; if (lx + tw > wrap.width) lx = ev.clientX - wrap.left - 16 - tw;
+    ctip.style.left = Math.max(0, Math.min(lx, wrap.width - tw)) + 'px'; ctip.style.top = Math.max(0, ev.clientY - wrap.top - 30) + 'px';
   });
   ov.addEventListener('pointerleave', hide);
   const k2 = k.slice(2), s2 = k[0];
@@ -1196,11 +1214,18 @@ function setLines(v) {
   S.lines = v; setPressed('lines', v);
   document.getElementById('chartSexCtl').hidden = v === 'sex';
   document.getElementById('chartRaceCtl').hidden = v === 'race';
-  document.getElementById('usCtl').hidden = v === 'places';
+  setUSCtl();
   paint();
 }
 document.querySelectorAll('[data-lines]').forEach(b => b.addEventListener('click', () => setLines(b.dataset.lines)));
-document.getElementById('showUS').addEventListener('change', e => { S.showUS = e.target.checked; renderChart(); });
+function setUSCtl() {
+  const off = S.lines === 'places', c = document.getElementById('usCtl');
+  c.classList.toggle('is-off', off);
+  c.title = off ? 'U.S. lines are for the Race and Men and women views. Switch “Lines show” to use them.' : '';
+  c.querySelectorAll('[data-us]').forEach(b => { b.disabled = off; });
+  document.getElementById('usOffNote').textContent = off ? 'Available in the Race and Men and women views.' : '';
+}
+document.querySelectorAll('[data-us]').forEach(b => b.addEventListener('click', () => { S.showUS = b.dataset.us === '1'; setPressed('us', b.dataset.us); renderChart(); }));
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => { S.log = b.dataset.scale === 'log'; setPressed('scale', b.dataset.scale); renderChart(); }));
 document.querySelectorAll('[data-smooth]').forEach(b => b.addEventListener('click', () => { S.smooth = b.dataset.smooth === '1'; setPressed('smooth', b.dataset.smooth); renderChart(); }));
 darkMQ.addEventListener('change', paint);
