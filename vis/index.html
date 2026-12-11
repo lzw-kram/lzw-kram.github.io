@@ -79,6 +79,17 @@
           </div>
         </a>
       </li>
+      <li data-place="sd" data-topic="incarceration" data-format="map">
+        <a class="card has-icon" href="/vis/sd-prison/">
+          <img class="card-icon" src="/vis/icons/sd-prison-map.png" alt="" width="96" height="96">
+          <div>
+            <span class="tag">Interactive map &middot; South Dakota &middot; 1985&ndash;2019</span>
+            <h2>Prison Admissions in South Dakota</h2>
+            <p>How often people are sent to state prison from each county, by sex and race, averaged over three-year periods, and how that has changed since 1985. Compared with the U.S., with data problems highlighted, not hidden.</p>
+            <span class="card-cta">Open the map &rarr;</span>
+          </div>
+        </a>
+      </li>
     </ul>
   </div>
 </main>
@@ -92,7 +103,7 @@
   // Labels for tag values. Add a line when you create a new tag; unlabeled values are shown as-is.
   var GROUPS = [
     { key: 'place',  label: 'Place',  values: { us: 'United States', sd: 'South Dakota' } },
-    { key: 'topic',  label: 'Topic',  values: { 'crime-rates': 'Crime rates', 'data-reporting': 'Data reporting', tribal: 'Tribal nations' } },
+    { key: 'topic',  label: 'Topic',  values: { 'crime-rates': 'Crime rates', incarceration: 'Incarceration', 'data-reporting': 'Data reporting', tribal: 'Tribal nations' } },
     { key: 'format', label: 'Format', values: { map: 'Maps', chart: 'Charts' } }
   ];
   var form = document.getElementById('filters'), status = document.getElementById('filterStatus');
