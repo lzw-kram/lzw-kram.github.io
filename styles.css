@@ -129,3 +129,31 @@ p { margin: 0 0 18px; }
   .card-icon { width: 64px; height: 64px; border-radius: 10px; }
   .group-title { font-size: 23px; }
 }
+
+/* Filters (Visualizations page) */
+.filters { display: grid; gap: 10px; margin: 0 0 6px; }
+.filter-group { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter-label {
+  width: 72px; font-size: 13px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted);
+}
+.chip-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.chip {
+  display: inline-block; padding: 3px 14px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 15px; line-height: 1.6; color: var(--ink); background: #fff; cursor: pointer;
+  user-select: none; transition: border-color .15s, background-color .15s;
+}
+.chip:hover { border-color: var(--accent); }
+.chip-input:checked + .chip { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-input:focus-visible + .chip { outline: 3px solid var(--accent); outline-offset: 2px; }
+.filter-status { font-size: 15px; color: var(--muted); margin: 14px 0 0; }
+.filter-clear {
+  font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.filter-clear:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pill { font-size: 13px; line-height: 1.5; padding: 1px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+@media (max-width: 640px) {
+  .filter-label { width: 100%; }
+}

@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Visualizations: interactive maps and charts by Lucas Wiscons">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css?v=3">
+<link rel="stylesheet" href="/styles.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,8 +38,15 @@
     <h1>Visualizations</h1>
     <p class="lede">Interactive maps and charts built from public data.</p>
 
-    <ul class="card-list">
-      <li>
+    <!-- To add a visualization: copy one <li> below and set its tags.
+         data-place: one place (us, sd, ...)   data-topic: one or more topics, space-separated
+         data-format: map or chart. Filters and topic pills build themselves from these tags.
+         Labels for tag values live in the GROUPS list in the script at the bottom of this page. -->
+    <form class="filters" id="filters" aria-label="Filter visualizations" hidden></form>
+    <p class="filter-status" id="filterStatus" aria-live="polite" hidden></p>
+
+    <ul class="card-list" id="visList">
+      <li data-place="sd" data-topic="crime-rates tribal" data-format="map">
         <a class="card has-icon" href="/vis/sd/">
           <img class="card-icon" src="/vis/icons/sd-crime-map.png" alt="" width="96" height="96">
           <div>
@@ -50,7 +57,7 @@
           </div>
         </a>
       </li>
-      <li>
+      <li data-place="us" data-topic="crime-rates" data-format="map">
         <a class="card has-icon" href="/vis/usa/">
           <img class="card-icon" src="/vis/icons/us-crime-map.png" alt="" width="96" height="96">
           <div>
@@ -61,7 +68,7 @@
           </div>
         </a>
       </li>
-      <li>
+      <li data-place="sd" data-topic="data-reporting tribal" data-format="chart">
         <a class="card has-icon" href="/vis/sd-reporting/">
           <img class="card-icon" src="/vis/icons/sd-reporting.png" alt="" width="96" height="96">
           <div>
@@ -79,6 +86,89 @@
 <footer class="site-footer">
   <div class="wrap">&copy; 2026 Lucas Wiscons · Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</div>
 </footer>
+<script>
+// Visualizations filters: one choice per group; the choice is kept in the URL (e.g. /vis/?place=sd)
+(function () {
+  // Labels for tag values. Add a line when you create a new tag; unlabeled values are shown as-is.
+  var GROUPS = [
+    { key: 'place',  label: 'Place',  values: { us: 'United States', sd: 'South Dakota' } },
+    { key: 'topic',  label: 'Topic',  values: { 'crime-rates': 'Crime rates', 'data-reporting': 'Data reporting', tribal: 'Tribal nations' } },
+    { key: 'format', label: 'Format', values: { map: 'Maps', chart: 'Charts' } }
+  ];
+  var form = document.getElementById('filters'), status = document.getElementById('filterStatus');
+  var items = Array.prototype.slice.call(document.querySelectorAll('#visList > li'));
+  if (!form || !items.length) return;
+
+  function tags(li, key) { return (li.getAttribute('data-' + key) || '').split(/\s+/).filter(Boolean); }
+  function label(g, v) { return g.values[v] || v.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+
+  // Topic pills on each card
+  var topicGroup = GROUPS.filter(function (g) { return g.key === 'topic'; })[0];
+  items.forEach(function (li) {
+    var cta = li.querySelector('.card-cta'), t = tags(li, 'topic');
+    if (!cta || !t.length) return;
+    var box = document.createElement('span'); box.className = 'card-topics';
+    t.forEach(function (v) { var s = document.createElement('span'); s.className = 'pill'; s.textContent = label(topicGroup, v); box.appendChild(s); });
+    cta.parentNode.insertBefore(box, cta);
+  });
+
+  // Build one row of choices per group, using only values that some card actually has
+  var params = new URLSearchParams(location.search), active = [];
+  GROUPS.forEach(function (g) {
+    var present = {};
+    items.forEach(function (li) { tags(li, g.key).forEach(function (v) { present[v] = true; }); });
+    var vals = Object.keys(g.values).filter(function (v) { return present[v]; })
+      .concat(Object.keys(present).filter(function (v) { return !(v in g.values); }).sort());
+    if (vals.length < 2) return;                     // nothing to choose between yet
+    var row = document.createElement('div'); row.className = 'filter-group';
+    row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-labelledby', 'fl-' + g.key);
+    var lab = document.createElement('span'); lab.className = 'filter-label'; lab.id = 'fl-' + g.key; lab.textContent = g.label;
+    row.appendChild(lab);
+    var want = params.get(g.key); if (vals.indexOf(want) < 0) want = '';
+    [''].concat(vals).forEach(function (v) {
+      var id = 'f-' + g.key + '-' + (v || 'all');
+      var inp = document.createElement('input');
+      inp.type = 'radio'; inp.className = 'chip-input'; inp.name = g.key; inp.id = id; inp.value = v; inp.checked = (v === want);
+      var l = document.createElement('label'); l.className = 'chip'; l.htmlFor = id; l.textContent = v ? label(g, v) : 'All';
+      row.appendChild(inp); row.appendChild(l);
+    });
+    form.appendChild(row); active.push(g.key);
+  });
+  if (!active.length) return;
+
+  var clear = document.createElement('button');
+  clear.type = 'button'; clear.className = 'filter-clear'; clear.textContent = 'Clear filters';
+  clear.addEventListener('click', function () {
+    active.forEach(function (k) { document.getElementById('f-' + k + '-all').checked = true; });
+    apply();
+  });
+
+  function apply() {
+    var chosen = {}, any = false, qs = new URLSearchParams();
+    active.forEach(function (k) {
+      var v = form.querySelector('input[name="' + k + '"]:checked').value;
+      if (v) { chosen[k] = v; any = true; qs.set(k, v); }
+    });
+    var shown = 0;
+    items.forEach(function (li) {
+      var ok = Object.keys(chosen).every(function (k) { return tags(li, k).indexOf(chosen[k]) >= 0; });
+      li.hidden = !ok; if (ok) shown++;
+    });
+    var n = items.length, word = n === 1 ? 'visualization' : 'visualizations';
+    status.textContent = !any ? 'Showing all ' + n + ' ' + word + '.'
+      : shown ? 'Showing ' + shown + ' of ' + n + ' ' + word + '. '
+      : 'No visualizations match these filters yet. ';
+    if (any) status.appendChild(clear);
+    var q = qs.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+
+  form.addEventListener('change', apply);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  form.hidden = false; status.hidden = false;
+  apply();
+})();
+</script>
 <script data-goatcounter="https://wiscons.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
