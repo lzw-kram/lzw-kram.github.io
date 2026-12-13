@@ -258,6 +258,21 @@
   .endlab { font-size: 13.5px; fill: var(--text-primary); font-weight: 600; }
   .halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .tools .btn { margin-top: 0; font-size: 14px; padding: 5px 12px; }
+  .tool-msg { font-size: 14px; color: var(--text-secondary); }
+  .sharebox { margin-top: 8px; font-size: 14px; }
+  .sharebox input { display: block; width: 100%; max-width: 640px; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; margin-top: 4px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  #tableview .tools { margin: 4px 0 10px; }
+  footer .feedback { margin: 6px 0 0; }
+  .savebox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .savebox[hidden] { display: none; }
+  .savebox .inner { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; padding: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
+  .savebox img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; -webkit-touch-callout: default; }
+  .savebox p { margin: 0; font-size: 15px; }
+  .savebox .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  #app.mode-trend .nums-ctl { display: none; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
   .side { display: flex; flex-direction: column; gap: 12px; }   /* grows with its content: no inner scroll bar */
@@ -336,19 +351,19 @@
       </div></div>
   </div>
   <h1>Incarceration in the United States</h1>
-  <p class="sub">How often people are sent to state prison, and how many are held in prison or jail, in each state by sex and race, year by year from 1978 to 2023, and how that has changed. Data problems are highlighted, not hidden. For one state up close, see the <a href="/vis/sd-prison/">South Dakota prison map</a>.</p>
-  <p class="responsible"><b>Use responsibly.</b> Incarceration rates reflect policing, charging, sentencing law, bail, parole rules and history, not only crime. They are not a measure of how safe a state is, and they are not a judgment of any group.</p>
+  <p class="sub">How often people are sent to state prison, and how many are held in prison or jail, in each state by sex and race, year by year from 1978 to 2023, and how that has changed. Data problems are marked on the map and explained in the details.</p>
+  <p class="responsible"><b>Use responsibly.</b> Policing, charging, sentencing law, bail, parole rules, and history, not just crime, constitute incarceration rates. They are not a measure of how safe a state is, and they are not a judgment of any group.</p>
 
   <details class="disclose" id="disclose">
     <summary>Before you use this map</summary>
     <ul>
       <li><b>Two kinds of count.</b> <i>People incarcerated</i> counts the people under each state prison system's authority on December 31 (<i>Prison only</i>), or adds people in local jails on an average day, most of whom have not been convicted (<i>Prison and jail</i>). <i>Prison admissions</i> counts each time someone is sent to state prison during a year, including returns for parole violations, so one person can be counted twice.</li>
-      <li><b>Federal prisons are shown on their own.</b> Federal prisoners (about 157,000 at the end of 2023) are not assigned to states, so they are not in any state's rate. The <b>Federal</b> box above Michigan shows them per 100,000 U.S. residents; it is not colored, because it is not comparable with a state. Tribal jails, immigration detention centers and youth facilities are not counted anywhere.</li>
+      <li><b>Federal prisons are shown on their own.</b> Federal prisoners (about 157,000 at the end of 2023) are not assigned to states, so they are not in any state's rate. The <b>Federal</b> box above Michigan shows them per 100,000 U.S. residents. It is not colored, because it is not comparable with a state. Tribal jails, immigration detention centers, and youth facilities are not counted anywhere.</li>
       <li><b>Rates are per 100,000 residents of all ages</b> in each group, the Bureau of Justice Statistics' convention. Children count in the population, so groups with more children, such as Hispanic and Native American residents, have lower rates on this basis than per adult.</li>
       <li><b>Race is recorded by each state's prison system,</b> and population by the Census Bureau, so a group's rate is off if the two count it differently. Some states don't record Hispanic origin at all, and before about 2000 many counted Hispanic prisoners as White or Black too. Those groups are left out (gray) where it shows in the numbers. Elsewhere Hispanic origin is often under-recorded, so Hispanic rates probably run low and White rates high in many states.</li>
       <li><b>Admissions by race exist only for some states:</b> those that sent person-by-person records to the federal admissions program in a given year (25–42 states a year, 1990–2019). The rest are gray.</li>
-      <li><b>Six states run one system for prison and jail:</b> Alaska, Connecticut, Delaware, Hawaii, Rhode Island and Vermont. Their prison counts include people held before trial or serving short sentences, who would be in a local jail elsewhere. They are striped under <i>Prison only</i> and on <i>Prison admissions</i>; <i>Prison and jail</i> compares them fairly.</li>
-      <li><b>Prison and jail covers only years with full jail counts.</b> Full counts of every jail come from a federal census taken every 5–6 years (most recently 2019 in this source). In between, the source pieces state totals together from a federal sample survey of jails, a federal program that collected every jail's population from 2000 to 2019, and 12 states' own jail reports. Outside those years the totals fall short of the federal national count: by 14–18% in the 1980s and 1990s, and by 9–14% in 2021–2023, so <i>Prison and jail</i> shows only 1978, 1983, 1988, 1993 and 1999–2019. Jail counts by race are rougher than totals.</li>
+      <li><b>Six states run one system for prison and jail:</b> Alaska, Connecticut, Delaware, Hawaii, Rhode Island, and Vermont. Their prison counts include people held before trial or serving short sentences, who would be in a local jail elsewhere. They are striped under <i>Prison only</i> and on <i>Prison admissions</i>; <i>Prison and jail</i> compares them fairly.</li>
+      <li><b>Prison and jail covers only years with full jail counts.</b> Full counts of every jail come from a federal census taken every 5–6 years (most recently 2019 in this source). In between, the source pieces state totals together from a federal sample survey of jails, a federal program that collected every jail's population from 2000 to 2019, and 12 states' own jail reports. Outside those years the totals fall short of the federal national count: by 14–18% in the 1980s and 1990s, and by 9–14% in 2021–2023, so <i>Prison and jail</i> shows only 1978, 1983, 1988, 1993, and 1999–2019. Jail counts by race are rougher than totals.</li>
     </ul>
   </details>
 
@@ -359,7 +374,7 @@
   <div id="tabpanel" role="tabpanel" aria-labelledby="tab-held">
   <p class="tab-about adm-only">Times people were sent to state prison during the year, including returns for parole violations, per 100,000 residents. 1978–2022.</p>
   <p class="tab-about pri-only">People under each state prison system's authority on December 31, per 100,000 residents. 1978–2023. Switch <b>Count</b> to <b>Prison and jail</b> to add local jails (through 2019).</p>
-  <p class="tab-about inc-only">People in state prison or local jail, per 100,000 residents. People held in jail for the state prison system are counted once. 1978, 1983, 1988, 1993 and 1999–2019, the years with full state jail counts.</p>
+  <p class="tab-about inc-only">People in state prison or local jail, per 100,000 residents. People held in jail for the state prison system are counted once. 1978, 1983, 1988, 1993, and 1999–2019, the years with full state jail counts.</p>
   <div class="controls" role="group" aria-label="Map options">
     <div class="ctl held-only"><span class="ctl-label" id="lbl-jail">Count</span>
       <div class="seg" role="group" aria-labelledby="lbl-jail">
@@ -399,6 +414,7 @@
       </div></div>
     <div class="ctl"><label class="ctl-label" for="statePick">Find a state</label>
       <select id="statePick" class="pick"><option value="">Choose a state…</option></select></div>
+    <label class="check switch nums-ctl"><input type="checkbox" role="switch" id="showNums"> Show rates on map</label>
     <p class="trend-hint trend-only" id="trendHint">Click a state, or choose one from the list, to add it to the chart below. Click it again to take it off.</p>
     <p class="trend-hint" id="groupNote" hidden></p>
   </div>
@@ -411,6 +427,17 @@
       </div>
       <div class="legend" id="legend"></div>
       <p class="caveat" id="caveat"></p>
+      <div class="tools">
+        <button type="button" class="btn" id="dlMap">Download map image</button>
+        <button type="button" class="btn" id="shareBtn">Share this view</button>
+        <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
+      <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
+        <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
+        <img id="saveBoxImg" alt="The map or chart as an image">
+        <div class="row"><button type="button" class="btn" id="saveBoxShare" hidden>Share or save…</button><button type="button" class="btn" id="saveBoxClose">Close</button></div>
+      </div></div>
     </figure>
     <div class="side">
       <aside class="panel" id="panel" aria-live="polite"></aside>
@@ -447,6 +474,11 @@
           <button type="button" data-us="1" aria-pressed="true" disabled>On</button>
           <button type="button" data-us="0" aria-pressed="false" disabled>Off</button>
         </div><span class="sr-only" id="usOffNote">Available in the Race and Men and women views.</span></div>
+      <div class="ctl"><span class="ctl-label" id="lbl-range">Years shown</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-range">
+          <button type="button" data-range="all" aria-pressed="true" id="rangeAll">All</button>
+          <button type="button" data-range="cmp" aria-pressed="false">Compared years</button>
+        </div></div>
       <div class="ctl"><span class="ctl-label" id="lbl-scale">Scale</span>
         <div class="seg seg-sm" role="group" aria-labelledby="lbl-scale">
           <button type="button" data-scale="lin" aria-pressed="true">Even steps</button>
@@ -458,56 +490,73 @@
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
+    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
   </section>
   </div>
   <details class="read" id="howto">
     <summary>How to read this map</summary>
     <ul>
       <li>The <b>tabs</b> choose what is counted: people incarcerated, or admissions to prison during the year. On <b>People incarcerated</b>, the <b>Count</b> switch adds local jails to state prison. Each state's details show both numbers side by side.</li>
-      <li><b>Colors</b> compare each state with the U.S. rate for the same group and year: from <b>yellow</b> (much lower) to <b>dark purple</b> (much higher). The middle color, a dusty pink, is within 10% of the U.S. rate.</li>
+      <li><b>Colors</b> compare each state with the U.S. rate for the same group and year: from <b>yellow</b> (much lower) to <b>dark purple</b> (much higher). The middle color, a dusty pink, is near the U.S. rate (90% to 110% of it).</li>
       <li>Use <b>People</b> and <b>Race</b> to map one group, for example Black women. Rates are per 100,000 residents of all ages in that group. Race starts in 1990, when population figures by race begin.</li>
       <li><b>Striped</b> states have limited data: fewer than 20 people counted in the group, race records with gaps, or (under Prison only and on Prison admissions) one combined prison-and-jail system.</li>
       <li><b>Dotted gray</b> states have no rate for the group and year chosen. Click one to see why.</li>
       <li>The <b>Federal</b> box above Michigan is federal prisons. It is not colored, because federal prisoners aren't assigned to states. Click it for its numbers, and to add it to the chart.</li>
       <li>Click a state, or use <b>Find a state</b>, for its details: the rate, the U.S. rate, each race group's share and rate, and men and women.</li>
       <li><b>Change over time</b> compares two years. Drag the two handles of the <b>Compare</b> slider to pick them. <b>Purple</b> = rose, <b>green</b> = fell, <b>light gray</b> = about the same. Click states to add them to the chart (up to 10).</li>
-      <li>The chart's <b>Lines show</b> switch compares places (one group, several states), race groups, or men and women (one place, one line per group). In the group views, click a state to chart its groups; dashed lines are the U.S.</li>
+      <li>The chart's <b>Lines show</b> switch compares places (one group, several states), race groups, or men and women (one place, one line per group). In the group views, click a state to chart its groups. Dashed lines are the U.S.</li>
     </ul>
   </details>
   <details class="read" id="tableview">
     <summary>Table view</summary>
+    <div class="tools"><button type="button" class="btn" id="dlCsv">Download CSV</button> <span class="tool-msg">The table as shown.</span></div>
     <div class="tablewrap"><table class="data" id="datatable"></table></div>
   </details>
   <details id="about">
     <summary>About the data</summary>
     <ul>
-      <li><b>Sources:</b> Vera Institute of Justice, <i>Incarceration Trends</i>, state file, version 3.1 (March 2026), for 1978–2022. Its prison counts come from the Bureau of Justice Statistics' National Prisoner Statistics (NPS), which every state reports each year; its admissions by race come from the National Corrections Reporting Program (NCRP); its jail counts are Vera's estimates from the Census of Jails and Annual Survey of Jails. For 2023, prison counts come straight from the Bureau of Justice Statistics, <i>Prisoners in 2023</i> (tables 2 and appendix table 1). Vera's 2022 prison counts match that report's 2022 counts exactly, state by state.</li>
-      <li><b>Population:</b> residents of all ages by state, sex, race and Hispanic origin, from the National Cancer Institute's SEER population estimates (built on Census Bureau estimates), 1969–2024 release. Race and Hispanic origin start in 1990.</li>
+      <li><b>Sources:</b> Vera Institute of Justice, <i>Incarceration Trends</i>, state file, version 3.1 (March 2026), for 1978–2022. Its prison counts come from the Bureau of Justice Statistics' National Prisoner Statistics (NPS), which every state reports each year. Its admissions by race come from the National Corrections Reporting Program (NCRP), and its jail counts are Vera's estimates from the Census of Jails and Annual Survey of Jails. For 2023, prison counts come straight from the Bureau of Justice Statistics, <i>Prisoners in 2023</i> (tables 2 and appendix table 1). Vera's 2022 prison counts match that report's 2022 counts exactly, state by state.</li>
+      <li><b>Population:</b> residents of all ages by state, sex, race, and Hispanic origin, from the National Cancer Institute's SEER population estimates (built on Census Bureau estimates), 1969–2024 release. Race and Hispanic origin start in 1990.</li>
       <li><b>Federal prisons:</b> people under the Federal Bureau of Prisons' authority on December 31, from the National Prisoner Statistics (via the Bureau of Justice Statistics' CSAT-Prisoners tool) for 1978–2021 and the Bureau of Justice Statistics' <i>Prisoners in 2022</i> and <i>Prisoners in 2023</i> for 2022–2023, per 100,000 U.S. residents. Federal race counts are gray where they can't be separated: White and Black before 2001 (Hispanic prisoners were counted in them too), Hispanic, White and Black in 2001–2011 (Hispanic not counted separately), and 2013 (it repeats 2012's counts). Race for men and women separately ends in 2021. Federal admissions have no race and are missing for 1990–1992; 2022 admissions are the sentenced admissions in <i>Prisoners in 2022</i>, which in 2021 were within 1% of total admissions. "United States, all" adds the federal rate to the states' combined rate.</li>
-      <li><b>Race groups:</b> Black, Native American (American Indian or Alaska Native) and White are people who are not Hispanic; Hispanic people can be of any race. Asian, Pacific Islander, other and unknown race are not mapped, but are included in "everyone."</li>
+      <li><b>Race groups:</b> Black, Native American (American Indian or Alaska Native), and White are people who are not Hispanic. Hispanic people can be of any race. Asian, Pacific Islander, other, and unknown race are not mapped but are included in "everyone."</li>
       <li><b>Race as recorded:</b> this map uses each state's race counts as reported. The Bureau of Justice Statistics adjusts its national race figures for states that under-record Hispanic origin, and includes federal prisons, so its national rates differ: for 2022 it reports 426 per 100,000 for Hispanic and 188 for White residents (sentenced prisoners, state and federal), against 273 and 222 here (states combined).</li>
       <li><b>Prison only:</b> everyone under a state prison system's authority on December 31 ("jurisdiction" count), wherever they are held, including in private prisons and local jails. This is slightly more than the "sentenced to more than a year" count behind the Bureau of Justice Statistics' published imprisonment rates.</li>
-      <li><b>Prison admissions:</b> all admissions each state reported, as Vera records them. Men and women come from the National Prisoner Statistics directly (via CSAT-Prisoners), because Vera's counts of women's admissions come from a different source and do not add up with its totals; for 2022, women are the total minus men. For 2022 these run 0–7% above the Bureau of Justice Statistics' count of sentenced admissions, so 2023 admissions from that report are not added. Admissions by race use each group's share of the state's NCRP records for that year, applied to the state's total.</li>
-      <li><b>Prison and jail:</b> prison plus jail, minus the people held in local jails for the state prison system, who are in both counts. Their split by sex and race follows the state's prisoners. Jail race uses each group's share of the jail estimates, applied to the jail total; when under 60% of a state's jail count has a recorded race, race is gray. Jail race is not available for men and women separately. In the six unified states the prison count already holds everyone, so it is used alone. Jail counts include people held for federal agencies, including immigration detention.</li>
-      <li><b>Which years Prison and jail shows:</b> state jail counts come from the Census of Jails, a full count of every jail (1978, 1983, 1988, 1993, 1999, 2005, 2013 and 2019 in this source). For other years the source combines the Annual Survey of Jails (a sample built for national totals), the jail population counts that the Mortality in Correctional Institutions program collected from every jail in 2000–2019, and jail reports from 12 states. Added up, its state totals match the Bureau of Justice Statistics' national jail count within about 2% in the census years and in 1999–2019, but fall 14–18% short in the sample-only years of 1985–1998 (for example 485,000 against 592,462 in 1998), so those years are gray, along with 1979–1982 and 1984, which have no state jail counts at all. For 2021–2023 they fall 9–14% short: about 574,000 in 2022 against 663,100, and about 570,000 in 2023 against 664,200 (states with local jails only), with some states far lower (South Dakota 1,050 in 2022, against 2,388 in 2019). The Bureau of Justice Statistics took a new full census in 2024 and now takes one every year; its 2024 state counts were published in September 2026. They can be added once its count of state prisoners for 2024 is published.</li>
+      <li><b>Prison admissions:</b> all admissions each state reported, as Vera records them. Men and women come from the National Prisoner Statistics directly (via CSAT-Prisoners), because Vera's counts of women's admissions come from a different source and do not add up with its totals. For 2022, women are the total minus men. For 2022 these run 0–7% above the Bureau of Justice Statistics' count of sentenced admissions, so 2023 admissions from that report are not added. Admissions by race use each group's share of the state's NCRP records for that year, applied to the state's total.</li>
+      <li><b>Prison and jail:</b> prison plus jail, minus the people held in local jails for the state prison system, who are in both counts. Their split by sex and race follows the state's prisoners. Jail race uses each group's share of the jail estimates, applied to the jail total. When under 60% of a state's jail count has a recorded race, race is gray. Jail race is not available for men and women separately. In the six unified states the prison count already holds everyone, so it is used alone. Jail counts include people held for federal agencies, including immigration detention.</li>
+      <li><b>Which years Prison and jail shows:</b> state jail counts come from the Census of Jails, a full count of every jail (1978, 1983, 1988, 1993, 1999, 2005, 2013, and 2019 in this source). For other years the source combines the Annual Survey of Jails (a sample built for national totals), the jail population counts that the Mortality in Correctional Institutions program collected from every jail in 2000–2019, and jail reports from 12 states. Added up, its state totals match the Bureau of Justice Statistics' national jail count within about 2% in the census years and in 1999–2019, but fall 14–18% short in the sample-only years of 1985–1998 (for example 485,000 against 592,462 in 1998), so those years are gray, along with 1979–1982 and 1984, which have no state jail counts at all. For 2021–2023 they fall 9–14% short: about 574,000 in 2022 against 663,100, and about 570,000 in 2023 against 664,200 (states with local jails only), with some states far lower (South Dakota 1,050 in 2022, against 2,388 in 2019). The Bureau of Justice Statistics took a new full census in 2024 and now takes one every year. Its 2024 state counts were published in September 2026. They can be added once its count of state prisoners for 2024 is published.</li>
       <li><b>Jail counts checked against the 2019 census:</b> for the 45 states with local jails, the source's 2019 jail totals are within 5% of the Bureau of Justice Statistics' Census of Jails for 35 states (median ratio 0.99). The largest differences: New York 24% higher, South Dakota 19% higher, Georgia 10% lower. The source's totals are yearly averages where available, while the census counts one day in June, so small differences are expected. Its counts of people held in jail for state prisons, which this map subtracts, are rougher: about twice the census figure in Virginia and Tennessee, and about half in California and Texas.</li>
-      <li><b>Other published rates count more:</b> some sources, such as the Prison Policy Initiative's state comparisons, also count people from the state in federal prison, people held for the U.S. Marshals, tribal jails, youth facilities and people involuntarily committed. Their rates run well above this map's, especially where federal and tribal courts handle many cases, as in South Dakota. This map counts state prison and local jail only, the parts that state and local governments run.</li>
-      <li><b>Gray (no rate):</b> not reported; Hispanic origin evidently not recorded (Hispanic people under 15% of their share of residents among the people counted); White and Black where a state's race groups add up to more than 103% of its total (Hispanic people also counted as White or Black); a group with fewer than 1,000 residents; Washington, D.C., after 2001; and a count over 3 times, or under a third of, both the year before and the year after (with at least 30 people in one of the three), which points to a reporting error, such as South Dakota's 369 Black prisoners in 1992, between 32 and 47.</li>
-      <li><b>Striped (limited data):</b> fewer than 20 people counted in the group; race unknown or another group for more than 10% of people in prison; White where Hispanic origin was not recorded; and the six unified states under Prison only and on Prison admissions.</li>
+      <li><b>Other published rates count more:</b> some sources, such as the Prison Policy Initiative's state comparisons, also count people from the state in federal prison, people held for the U.S. Marshals, tribal jails, youth facilities, and people involuntarily committed. Their rates run well above this map's, especially where federal and tribal courts handle many cases, as in South Dakota. This map counts state prison and local jail only, the parts that state and local governments run.</li>
+      <li><b>Gray (no rate):</b>
+        <ul>
+          <li>Not reported.</li>
+          <li>Hispanic origin evidently not recorded: Hispanic people are under 15% of their share of residents among the people counted.</li>
+          <li>White and Black where a state's race groups add up to more than 103% of its total (Hispanic people also counted as White or Black).</li>
+          <li>A group with fewer than 1,000 residents.</li>
+          <li>Washington, D.C., after 2001.</li>
+          <li>A count over 3 times, or under a third of, both the year before and the year after (with at least 30 people in one of the three). That points to a reporting error, such as South Dakota's 369 Black prisoners in 1992, between 32 and 47.</li>
+        </ul></li>
+      <li><b>Striped (limited data):</b>
+        <ul>
+          <li>Fewer than 20 people counted in the group.</li>
+          <li>Race unknown or another group for more than 10% of people in prison.</li>
+          <li>White where Hispanic origin was not recorded.</li>
+          <li>The six unified states, under Prison only and on Prison admissions.</li>
+        </ul></li>
       <li><b>United States:</b> all states with a rate for the group and year, counts and populations summed. Gray states are left out of both, so the U.S. rate for a group covers only the states that have it.</li>
-      <li><b>Colors:</b> the same yellow-to-purple and green-to-purple scales as the South Dakota prison map, chosen to be distinct from the crime maps. Purple always means more people incarcerated. Each scale steps evenly in lightness, and neighboring colors were checked for the three main kinds of color blindness. "No data" is dotted, not just gray.</li>
-      <li><b>Color bins:</b> multiples of the U.S. rate for the same group and year (½, ⅔, 0.9, 1.1, 1.5 and 2), rounded. In Change over time, "about the same" means the later rate is 0.9 to 1.11 times the earlier one.</li>
+      <li><b>Colors:</b> yellow to purple for rates, green to purple for change. Purple always means more people incarcerated. Each scale steps evenly in lightness, and neighboring colors were checked for the three main kinds of color blindness. "No data" is dotted, not just gray.</li>
+      <li><b>Color bins:</b> set percentages of the U.S. rate for the same group and year (50%, 67%, 90%, 110%, 150%, and 200%), rounded. In Change over time, "about the same" means the later rate is 90% to 110% of the earlier one.</li>
       <li><b>Boundaries:</b> U.S. Census Bureau state shapes via us-atlas.</li>
     </ul>
   </details>
   <section class="cite" aria-labelledby="citeHead">
     <h2 id="citeHead">Suggested citation</h2>
-    <p id="citeText">Wiscons, L. (2026). <i>Incarceration in the United States: Prison admissions, imprisonment and incarceration rates by state, sex and race, 1978–2023</i> [Interactive map]. Retrieved <span id="citeDate"></span>, from <span id="citeUrl"></span></p>
+    <p id="citeText">Wiscons, L. (2026). <i>Incarceration in the United States: Prison admissions, imprisonment, and incarceration rates by state, sex, and race, 1978–2023</i> [Interactive map]. Retrieved <span id="citeDate"></span>, from <span id="citeUrl"></span></p>
     <button type="button" class="btn" id="citeCopy">Copy citation</button>
   </section>
   <footer>
-    Built by Dr. Lucas Wiscons. Data from the Vera Institute of Justice, <i>Incarceration Trends</i> (version 3.1, March 2026), which draws on the Bureau of Justice Statistics' National Prisoner Statistics and National Corrections Reporting Program and on federal and state jail data; the Bureau of Justice Statistics' <i>Prisoners in 2022</i>, <i>Prisoners in 2023</i> and CSAT-Prisoners data tool; and National Cancer Institute SEER population estimates. State shapes from the U.S. Census Bureau via us-atlas. AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
+    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the Vera Institute of Justice, <i>Incarceration Trends</i> (version 3.1, March 2026), which draws on the Bureau of Justice Statistics' National Prisoner Statistics, its National Corrections Reporting Program, and federal and state jail data. Also from the Bureau of Justice Statistics' <i>Prisoners in 2022</i>, <i>Prisoners in 2023</i>, and CSAT-Prisoners data tool, and from National Cancer Institute SEER population estimates. State shapes from the U.S. Census Bureau via us-atlas. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
 
@@ -547,9 +596,9 @@ const PICK_LIGHT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008
 const PICK_DARK  = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263', '#338ced', '#e76624'];
 const MAX_PICKS = 10;
 const pickDash = p => p.slot >= 8 ? '6 4' : null;
-const CH = [0.5, 0.667, 0.9, 1.111, 1.5, 2];
-const CH_WORDS = ['Fell by half or more', 'Fell 33–50%', 'Fell 10–33%', 'About the same (within 10%)', 'Rose 11–50%', 'Rose 50–100%', 'More than doubled'];
-// Rates: yellow (lower) to dark purple (higher), the same scale as the South Dakota prison map. Each step is darker
+const CH = [0.5, 0.667, 0.9, 1.1, 1.5, 2];
+const CH_WORDS = ['Fell by half or more', 'Fell 33–50%', 'Fell 10–33%', 'About the same (within 10%)', 'Rose 10–50%', 'Rose 50–100%', 'More than doubled'];
+// Rates: yellow (lower) to dark purple (higher). Each step is darker
 // than the last, so the order reads by lightness alone, including for color-blind readers.
 const SEQ_LIGHT = ['#fffaa9', '#ffc292', '#f2889a', '#c1689d', '#8e4c93', '#603478', '#391d54'];
 const SEQ_DARK  = ['#fffbb2', '#ffcbae', '#f29faf', '#cf81a6', '#9d66c0', '#7d45b5', '#563e7c'];
@@ -562,7 +611,7 @@ const MULTS = [0.5, 0.667, 0.9, 1.1, 1.5, 2];   // color bands: multiples of the
 const TIER_LABEL = { good: 'Good data', limited: 'Limited data', none: 'No data' };
 
 const DEFAULT_PICKS = ['SD', 'ND', 'MN', 'IA', 'NE', 'WY', 'MT'];
-const S = { ui: 'held', jail: false, tab: 'pri', view: 'rate', sex: 'a', race: 'all', sel: null, win: 2023, start: 2000, end: 2023, log: false, note: '', groupNote: '',
+const S = { range: 'all', showNums: false, ui: 'held', jail: false, tab: 'pri', view: 'rate', sex: 'a', race: 'all', sel: null, win: 2023, start: 2000, end: 2023, log: false, note: '', groupNote: '',
   lines: 'places', gplace: 'US', showUS: true, picks: DEFAULT_PICKS.map((id, i) => ({ id, slot: i })) };
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && darkMQ.matches);
@@ -571,7 +620,7 @@ const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
 const pct = n => n == null ? '—' : (n > 0 && n < 0.005 ? '<1%' : Math.round(n * 100) + '%');
 const EPS = 1e-9;
 function nice(x) { if (x < 100) return Math.round(x + EPS); const p = Math.pow(10, Math.floor(Math.log10(x)) - 2); return Math.round(x / p + EPS) * p; }
-const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1];   // serial comma
 const key = (s = S.sex, r = S.race) => `${s}.${r}`;
 function groupLabel(s = S.sex, r = S.race) {
   if (r === 'all') return SEX_NAME[s];
@@ -611,7 +660,8 @@ function cell(ab, k = key(), y = S.win, t = S.tab) {
 const usRate = (k = key(), y = S.win, t = S.tab) => cell('US', k, y, t).rate;
 function thresholds() { const u = usRate(); return u == null ? null : MULTS.map(m => nice(u * m)); }
 function binOf(rate) { const t = thresholds(); let i = 0; while (i < t.length && rate >= t[i] - EPS) i++; return i; }
-function timesWords(r) { return r >= 1.1 ? `about ${r < 10 ? r.toFixed(1) : Math.round(r)}× the U.S. rate` : r >= 0.9 ? 'about the U.S. rate' : `${Math.round(r * 100)}% of the U.S. rate`; }
+// whole percents up to 200%, so the color cutoffs read clearly; nearest 10% above that
+function timesWords(r) { return r >= 2 ? `about ${fmt(Math.round(r * 10) * 10)}% of the U.S. rate` : r > 1.1 ? `${Math.round(r * 100)}% of the U.S. rate` : r >= 0.9 ? 'about the U.S. rate' : `${Math.round(r * 100)}% of the U.S. rate`; }
 function relToUS(rate, k = key(), y = S.win) { const u = usRate(k, y); if (!u) return ''; return rate === 0 ? 'none counted' : timesWords(rate / u); }
 // First and last years with a U.S. rate for a group on this tab (race starts in 1990; admissions by race end in 2019)
 function firstYear(k = key(), t = S.tab) { for (const y of YRS) if (cell('US', k, y, t).rate != null) return y; return null; }
@@ -627,13 +677,13 @@ function grayText(ab, k, y, g, t = S.tab) {
     case 'odd': return `${stName(ab)}'s count for this group in ${y} is far out of line with the years before and after (over 3 times higher, or under a third), which points to a reporting error.`;
     case 'racepop': return 'Population figures by race and Hispanic origin start in 1990.';
     case 'pop': return `Fewer than ${fmt(MIN_POP)} ${popLabel(s, r)} live here, too few for a rate.`;
-    case 'nojail': return (y > 1978 && y < 1983) || y === 1984 ? 'Jail counts by state are not available for 1979–1982 and 1984, so Prison and jail shows only 1978, 1983, 1988, 1993 and 1999–2019.' : `No jail count for ${stName(ab)} in ${y}.`;
+    case 'nojail': return (y > 1978 && y < 1983) || y === 1984 ? 'Jail counts by state are not available for 1979–1982 and 1984, so Prison and jail shows only 1978, 1983, 1988, 1993, and 1999–2019.' : `No jail count for ${stName(ab)} in ${y}.`;
     case 'jailrace': return `Jail counts by race are too incomplete for ${stName(ab)} in ${y} (under 60% of people in jail have a recorded race).`;
     case 'jailsex': return 'Jail counts by race are not available for men and women separately, so this group can only be shown for prison.';
     case 'feddup': return 'Before 2001, federal prison records counted Hispanic prisoners as White or Black as well, so White and Black can\'t be separated from Hispanic.';
-    case 'fednohsp': return 'From 2001 to 2011, federal prison records did not count Hispanic prisoners separately; they were counted as White or Black.';
+    case 'fednohsp': return 'From 2001 to 2011, federal prison records did not count Hispanic prisoners separately. They were counted as White or Black.';
     case 'fedrep89': return 'The federal count of Native American women for 1990 repeats 1989\'s, so it is left out.';
-    case 'jailest': return `State jail counts for ${y} are estimates from a sample survey that add up to 14–18% less than the national count, so Prison and jail shows only 1978, 1983, 1988, 1993 and 1999–2019.`;
+    case 'jailest': return `State jail counts for ${y} are estimates from a sample survey that add up to 14–18% less than the national count, so Prison and jail shows only 1978, 1983, 1988, 1993, and 1999–2019.`;
     case 'fedrep': return 'The federal race counts for 2013 repeat 2012\'s exactly, so they are left out.';
     case 'fedsex': return 'The federal tables for 2022 and 2023 give race for everyone, not for men and women separately.';
     case 'fedadmrace': return 'Federal admissions are not reported by race.';
@@ -672,12 +722,12 @@ function change(ab, k = key(), s = S.start, e = S.end) {
 function changeBin(r) { let i = 0; while (i < CH.length && r >= CH[i]) i++; return i; }
 function changeWords(r) {
   const pc = Math.round((r - 1) * 100);
-  if (r >= 0.9 && r < 1.111) return `About the same (${pc >= 0 ? '+' : '−'}${Math.abs(pc)}%)`;
+  if (r >= 0.9 && r < 1.1) return `About the same (${pc >= 0 ? '+' : '−'}${Math.abs(pc)}%)`;
   return pc > 0 ? `Rose ${pc}%` : `Fell ${-pc}%`;
 }
 function arrow(r) {
   const pc = Math.round((r - 1) * 100); if (pc === 0) return '';
-  const cls = r >= 1.111 ? 'up' : r < 0.9 ? 'down' : 'flat';
+  const cls = r >= 1.1 ? 'up' : r < 0.9 ? 'down' : 'flat';
   return `<span class="arw ${cls}" aria-hidden="true">${pc > 0 ? '▲' : '▼'}</span>`;
 }
 function changeCell(a, b) {
@@ -825,7 +875,30 @@ function paint() {
   if (S.view === 'trend' && S.lines !== 'places' && S.gplace !== 'US') { const sh = shapes.find(x => x.ab === S.gplace); if (sh) outline(sh, 'var(--text-primary)'); }
   if (S.view === 'trend' && S.lines === 'places') S.picks.forEach(p => { const sh = shapes.find(x => x.ab === p.id); if (sh) outline(sh, pickColor(p), pickDash(p)); });
   const gn = document.getElementById('groupNote'); gn.hidden = !S.groupNote; gn.textContent = S.groupNote;
+  renderNums();
   renderLegend(); renderPanel(); renderTable(); renderChart();
+}
+// Rate numbers on the map: under each state's letters, and beside the letters in the small states' boxes
+function renderNums() {
+  const on = S.showNums && S.view === 'rate';
+  shapes.forEach(s => {
+    const t = s.label; if (!t || s.fed) return;
+    const w = on ? cell(s.ab) : null, num = w && w.rate != null ? fmt(w.rate) : on ? '—' : null;
+    t.style.fontSize = '';
+    if (!s.box) {
+      if (t.dataset.y == null) t.dataset.y = t.getAttribute('y');
+      t.setAttribute('y', t.dataset.y); t.textContent = s.ab;
+      if (num) {
+        if (matchMedia('(max-width: 600px)').matches) t.style.fontSize = '17px';   // phones: a little smaller, so neighbors don't touch
+        t.setAttribute('dy', '-0.45em'); const ts = el('tspan', { x: t.getAttribute('x'), dy: '1.1em', 'font-weight': 600 }, t); ts.textContent = num;
+        const bb = t.getBBox(); if (bb.height && bb.y + bb.height > MAP_H - 2) t.setAttribute('y', +t.dataset.y - (bb.y + bb.height - (MAP_H - 2)));   // keep Hawaii's number on the map
+      } else t.removeAttribute('dy');
+    } else {
+      t.textContent = num ? `${s.ab} ${num}` : s.ab;
+      const avail = BOX.w - 4, len = t.getComputedTextLength();
+      if (len > avail) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * avail / len).toFixed(1) + 'px';
+    }
+  });
 }
 
 // ----- tooltip -----
@@ -874,11 +947,11 @@ function renderLegend() {
   }
   const t = thresholds();
   if (!t) { L.innerHTML = `<h2>${TAB[S.tab].title}, ${groupLower()}, ${S.win}</h2><ul><li>${swatch('url(#nodata)')}No data for this group in ${S.win}</li></ul>`; cav.textContent = ''; return; }
-  const ranges = ['Under ' + fmt(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmt(v)}–${fmt(t[i + 1])}`)).concat([fmt(t[t.length - 1]) + ' or more']);
-  const words = ['Much lower', 'Lower', 'Somewhat lower', 'About the same', 'Somewhat higher', 'Higher', 'Much higher'];
-  const notes = ['under ½ of U.S.', '½ to ⅔', '⅔ to 0.9×', '0.9× to 1.1×', '1.1× to 1.5×', '1.5× to 2×', 'over 2× U.S.'];
+  const ranges = ['under ' + fmt(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmt(v)}–${fmt(t[i + 1])}`)).concat([fmt(t[t.length - 1]) + ' or more']);
+  const words = ['Much lower', 'Lower', 'Somewhat lower', 'Near U.S. rate', 'Somewhat higher', 'Higher', 'Much higher'];
+  const notes = ['under 50% of U.S.', '50% to 67%', '67% to 90%', '90% to 110%', '110% to 150%', '150% to 200%', 'over 200% of U.S.'];
   L.innerHTML = `<h2>${TAB[S.tab].title}, ${groupLower()}: per 100,000 ${popLabel()}${S.tab === 'adm' ? ' per year' : ''}, ${S.win}, compared with the U.S. rate (${fmt(usRate())})</h2>
-    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}</b> ${ranges[i]} <span class="note">— ${notes[i]}</span></span></li>`).join('')}</ul>
+    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}:</b> ${ranges[i]} <span class="note">(${notes[i]})</span></span></li>`).join('')}</ul>
     <ul>${lim}<li>${swatch('url(#nodata)')}No data</li>${fedLegend}</ul>`;
   cav.textContent = 'Yellow = lower than the U.S. rate for the same group. Darker purple = higher. State rates leave out federal prisons, which are in the Federal box above Michigan.';
 }
@@ -917,7 +990,7 @@ function demoTable(ab, y) {
   const anyLim = d.rows.some(x => x.w.tier === 'limited'), anyGray = d.rows.some(x => x.w.rate == null);
   return `${head}<table class="cmp demo"><caption class="sr">Race groups: share of those counted${us ? '' : ', share of residents'}, and rate per 100,000</caption>
     <thead><tr><th><span class="sr">Group</span></th><th class="num">${TAB[S.tab].share}</th>${us ? '' : '<th class="num">Share of residents</th>'}<th class="num">Rate</th></tr></thead><tbody>${rows}${oth}</tbody></table>
-    <p class="tnote">Rate = per 100,000 residents in each group (all ages). Hispanic people can be of any race; the other groups are not Hispanic.${anyLim ? ' * = limited data.' : ''}${anyGray ? ' “—” = no rate (see the map for why).' : ''}${us ? ` U.S. = states with data for each group.` : ''}</p>${note ? `<p class="tnote">${note}</p>` : ''}`;
+    <p class="tnote">Rate = per 100,000 residents in each group (all ages). Hispanic people can be of any race. The other groups are not Hispanic.${anyLim ? ' * = limited data.' : ''}${anyGray ? ' “—” = no rate (see the map for why).' : ''}${us ? ` U.S. = states with data for each group.` : ''}</p>${note ? `<p class="tnote">${note}</p>` : ''}`;
 }
 function sexTable(ab, y) {
   let r = S.race, m = cell(ab, `m.${r}`, y), f = cell(ab, `f.${r}`, y), note = '';
@@ -1031,7 +1104,7 @@ function renderTrendPanel(P) {
   const k = key();
   if (!S.sel) {
     const u = change('US'), c = { up: 0, down: 0, flat: 0, none: 0 };
-    ABS.forEach(ab => { const ch = change(ab); if (ch.tier === 'none') c.none++; else if (ch.ratio >= 1.111) c.up++; else if (ch.ratio < 0.9) c.down++; else c.flat++; });
+    ABS.forEach(ab => { const ch = change(ab); if (ch.tier === 'none') c.none++; else if (ch.ratio >= 1.1) c.up++; else if (ch.ratio < 0.9) c.down++; else c.flat++; });
     P.innerHTML = `<h3>Change over time</h3><p class="kind">${TAB[S.tab].name}, ${groupLower()}, ${S.start} vs. ${S.end}. Click states to add them to the chart.</p>
       ${u.tier === 'none' ? '<div class="big">No comparison</div>' : `<div class="big">${arrow(u.ratio)}${changeWords(u.ratio)}</div>`}
       <h4>Rate per 100,000</h4>${cmpHead('Rate per 100,000')}${cmpRow('United States', u.A.rate, u.B.rate, true)}</tbody></table>
@@ -1060,7 +1133,7 @@ function renderTrendPanel(P) {
 }
 
 // ----- table view -----
-let sortKey = 'name', sortDir = 1;
+let sortKey = 'name', sortDir = 1, TABLE = null;   // TABLE: what the table shows, for the CSV download
 function renderTable() {
   const T = document.getElementById('datatable');
   const th = (k, label, num) => `<th class="${num ? 'num' : ''}" aria-sort="${sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${label}${sortKey === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
@@ -1080,6 +1153,12 @@ function renderTable() {
   if (!cols.some(c => c[0] === sortKey)) { sortKey = 'name'; sortDir = 1; }
   const us = rows.filter(x => x.us), rest = rows.filter(x => !x.us);
   rest.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });
+  const slug = x => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const r0 = v => v == null ? null : Math.round(v);
+  const unit = S.view === 'trend' ? 'per 100,000' : `per 100,000, ${S.win}`;
+  TABLE = { file: `united-states-${slug(TAB[S.tab].title)}-` + (S.view === 'trend' ? `change-${slug(groupLower())}-${S.start}-vs-${S.end}` : String(S.win)),
+    head: cols.map(c => c[0] === 'c' ? 'Change (%)' : c[2] ? `${c[1]} ${S.view === 'trend' ? 'per 100,000' : unit}` : c[1]),
+    rows: us.concat(rest).map(r => cols.map(c => c[0] === 'c' ? (r.c == null ? null : Math.round((r.c - 1) * 1000) / 10) : c[2] ? r0(r[c[0]]) : r[c[0]])) };
   const cellTxt = (c, v) => c === 'name' || c === 'q' ? v : c === 'c' ? (v == null ? '—' : (v >= 1 ? '+' : '−') + Math.abs(Math.round((v - 1) * 100)) + '%') : fmt(v);
   T.innerHTML = `<caption class="muted" style="text-align:left;padding-bottom:6px">${cap}</caption><thead><tr>${cols.map(c => th(c[0], c[1], c[2])).join('')}</tr></thead>
     <tbody>${us.concat(rest).map(r => `<tr${r.us ? ' class="here"' : ''}>${cols.map(c => `<td class="${c[2] ? 'num' : ''}">${cellTxt(c[0], r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`;
@@ -1131,14 +1210,16 @@ function renderChips() {
   if (clr) clr.addEventListener('click', () => { S.picks = []; S.note = ''; paint(); c.focus(); });
   c.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.picks.splice(+b.dataset.rm, 1); S.note = ''; paint(); }));
 }
-function renderChart() {
+function renderChart(forceW) {
   const sec = document.getElementById('trendSection');
   sec.hidden = S.view !== 'trend'; if (sec.hidden) return;
   renderChips();
   const k = key();
-  const W = Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
+  const W = forceW || Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
   const narrow = W < 640;
-  const [ty0, ty1] = tabRange();
+  const [tr0, tr1] = tabRange();
+  // Years shown: the tab's whole range, or just the two compared years and those between
+  const ty0 = S.range === 'cmp' ? Math.max(tr0, S.start) : tr0, ty1 = S.range === 'cmp' ? Math.min(tr1, Math.max(S.end, ty0 + 1)) : tr1;
   const ser = S.lines !== 'places' ? groupSeries(narrow) : [
     { label: narrow ? 'U.S.' : 'United States', full: 'United States', vals: series('US', k), color: 'var(--text-primary)', w: 3 },
     ...S.picks.map(p => ({ label: shortName(p.id), full: stName(p.id), vals: series(p.id, k), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
@@ -1162,7 +1243,7 @@ function renderChart() {
   const inRange = i => YRS[i] >= ty0 && YRS[i] <= ty1;
   const pos = ser.flatMap(s => s.vals.filter((v, i) => v != null && v > 0 && inRange(i)));
   const useLog = S.log && pos.length > 0;
-  let yy, ticks;
+  let yy, ticks, ymin = 0;
   if (useLog) {
     const LT = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
     const mn = Math.min(...pos), mx = Math.max(...pos);
@@ -1170,25 +1251,36 @@ function renderChart() {
     ticks = LT.filter(v => v >= y0 && v <= y1);
     yy = v => mt + (1 - (Math.log(v) - Math.log(y0)) / (Math.log(y1) - Math.log(y0) || 1)) * (Hh - mt - mb);
   } else {
-    let ymax = Math.max(1, ...ser.flatMap(s => s.vals.filter((v, i) => v != null && inRange(i))));
-    const step = niceStep(ymax / 4); ymax = Math.ceil(ymax / step) * step;
-    ticks = []; for (let v = 0; v <= ymax + 1e-9; v += step) ticks.push(v);
-    yy = v => mt + (1 - v / ymax) * (Hh - mt - mb);
+    // Fit the axis to the lines. Keep zero when the lowest line is under 40% of the highest; otherwise start near the
+    // lowest value so the lines aren't squeezed. A floor on the span (20% of the top value) keeps small wiggles from being magnified.
+    const vals = ser.flatMap(s => s.vals.filter((v, i) => v != null && inRange(i)));
+    const hi = Math.max(1, ...vals), lo = vals.length ? Math.min(...vals) : 0;
+    let ymax, step;
+    if (lo < 0.4 * hi) { step = niceStep(hi / 4); ymin = 0; ymax = Math.ceil(hi / step) * step; }
+    else {
+      const sp = Math.max(hi - lo, 0.2 * hi), pad = 0.15 * sp;
+      step = niceStep((sp + 2 * pad) / 4);
+      ymin = Math.max(0, Math.floor((lo - pad) / step) * step); ymax = Math.ceil((hi + pad) / step) * step;
+    }
+    ticks = []; for (let v = ymin; v <= ymax + 1e-9; v += step) ticks.push(v);
+    yy = v => mt + (1 - (v - ymin) / (ymax - ymin)) * (Hh - mt - mb);
   }
   ml = Math.max(ml, 14 + 7.4 * Math.max(...ticks.map(v => fmt(v).length)));
   const ok = (v, i) => v != null && (!useLog || v > 0) && inRange(i);
-  const peaks = ser.map(s => Math.max(0, ...s.vals.filter(v => v != null))).filter(v => v > 0);
+  const peaks = ser.map(s => Math.max(0, ...s.vals.filter((v, i) => v != null && inRange(i)))).filter(v => v > 0);
   const spread = peaks.length > 1 ? Math.max(...peaks) / Math.min(...peaks) : 1;
   [S.start, S.end].forEach(y => {
     if (y < ty0 || y > ty1) return;
-    el('rect', { x: x(y - 0.5), y: mt, width: x(y + 0.5) - x(y - 0.5), height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
+    const b0 = Math.max(ml, x(y - 0.5)), b1 = Math.min(W - mr, x(y + 0.5));   // keep the shaded years inside the plot
+    el('rect', { x: b0, y: mt, width: b1 - b0, height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
     const tx = el('text', { x: x(y), y: mt - 9, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = y;
   });
   ticks.forEach((v, j) => {
     el('line', { x1: ml, x2: W - mr, y1: yy(v), y2: yy(v), stroke: j === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }, svgc);
     const tx = el('text', { x: ml - 8, y: yy(v) + 4, class: 'ax', 'text-anchor': 'end' }, svgc); tx.textContent = fmt(v);
   });
-  for (let y = Math.ceil(ty0 / 5) * 5; y <= ty1; y += narrow ? 10 : 5) {
+  const span = ty1 - ty0, tstep = span > 20 ? (narrow ? 10 : 5) : span > 10 ? (narrow ? 5 : 2) : (narrow ? 2 : 1);
+  for (let y = Math.ceil(ty0 / tstep) * tstep; y <= ty1; y += tstep) {
     el('line', { x1: x(y), x2: x(y), y1: Hh - mb, y2: Hh - mb + 5, stroke: 'var(--axis)' }, svgc);
     const tx = el('text', { x: x(y), y: Hh - mb + 21, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = y;
   }
@@ -1242,7 +1334,7 @@ function renderChart() {
     (S.lines === 'places' || S.gplace === 'US' ? ' United States = all states with data that year, combined.' : '') + startNote +
     (S.tab === 'adm' && (S.lines === 'race' || r2 !== 'all') ? ' Admissions by race cover only the 25–42 states that sent records each year, 1990–2019.' : '') +
     (S.tab === 'inc' && s2 !== 'a' && S.lines === 'race' ? ' Prison and jail by race is not available for men and women separately.' : '') +
-    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change.' : spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : '');
+    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change.' : (ymin > 0 ? ` The axis starts at ${fmt(ymin)}, not zero, which makes changes look larger.` : '') + (spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : ''));
 }
 
 // ----- controls -----
@@ -1338,6 +1430,216 @@ function setUSCtl() {
 }
 document.querySelectorAll('[data-us]').forEach(b => b.addEventListener('click', () => { S.showUS = b.dataset.us === '1'; setPressed('us', b.dataset.us); renderChart(); }));
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => { S.log = b.dataset.scale === 'log'; setPressed('scale', b.dataset.scale); renderChart(); }));
+document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => { S.range = b.dataset.range; setPressed('range', S.range); renderChart(); }));
+document.getElementById('showNums').addEventListener('change', e => { S.showNums = e.target.checked; paint(); });
+
+// ----- save and share -----
+const TOUCH = () => matchMedia('(pointer: coarse)').matches;
+let SAVE_FILE = null, SAVE_RETURN = null;
+function showSaveBox(dataUrl, file, returnTo) {
+  const sh = document.getElementById('saveBoxShare');
+  document.getElementById('saveBoxImg').src = dataUrl; SAVE_FILE = file; SAVE_RETURN = returnTo;
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  document.getElementById('saveBox').hidden = false; document.getElementById('saveBoxClose').focus();
+}
+function hideSaveBox() { document.getElementById('saveBox').hidden = true; if (SAVE_RETURN) document.getElementById(SAVE_RETURN).focus(); }
+document.getElementById('saveBoxClose').addEventListener('click', hideSaveBox);
+document.getElementById('saveBox').addEventListener('click', e => { if (e.target.id === 'saveBox') hideSaveBox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('saveBox').hidden) hideSaveBox(); });
+document.getElementById('saveBoxShare').addEventListener('click', async () => { try { await navigator.share({ files: [SAVE_FILE], title: SAVE_FILE.name }); } catch (e) { /* share sheet closed */ } });
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function toolMsg(id, t) { const m = document.getElementById(id); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 6000); }
+document.getElementById('dlCsv').addEventListener('click', () => {
+  if (!TABLE) renderTable();
+  const q = v => v == null ? '' : typeof v === 'number' ? String(v) : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const csv = [TABLE.head, ...TABLE.rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });   // byte-order mark so Excel reads the dashes correctly
+  saveBlob(blob, TABLE.file + '.csv');
+  const f = new File([blob], TABLE.file + '.csv', { type: 'text/csv' });
+  if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
+});
+
+// "Share this view": a link that reopens the map as it is now
+const SEX_KEY = { m: 'men', f: 'women' }, RACE_KEY = { blk: 'black', hsp: 'hispanic', nat: 'native-american', wht: 'white' };
+function shareUrl() {
+  const q = new URLSearchParams();
+  if (S.ui === 'adm') q.set('tab', 'admissions'); else if (S.jail) q.set('count', 'prison-and-jail');
+  if (S.view === 'trend') q.set('view', 'trend');
+  if (SEX_KEY[S.sex]) q.set('people', SEX_KEY[S.sex]);
+  if (RACE_KEY[S.race]) q.set('race', RACE_KEY[S.race]);
+  if (S.view === 'trend') {
+    q.set('compare', `${S.start},${S.end}`);
+    if (S.lines !== 'places') { q.set('lines', S.lines === 'race' ? 'race' : 'men-and-women'); if (S.gplace !== 'US') q.set('place', S.gplace); if (!S.showUS) q.set('us', 'off'); }
+    else q.set('chart', S.picks.slice().sort((a, b) => a.slot - b.slot).map(p => p.id).join(',') || 'none');
+    if (S.log) q.set('scale', 'log');
+    if (S.range === 'cmp') q.set('range', 'compared');
+  } else q.set('year', S.win);
+  if (S.sel) q.set('select', S.sel);
+  if (S.showNums && S.view === 'rate') q.set('rates', 'on');
+  return location.href.split(/[?#]/)[0] + '?' + q.toString().replace(/%2C/g, ',');
+}
+function applyShared() {
+  const q = new URLSearchParams(location.search);
+  if (![...q.keys()].length) return;
+  if (q.get('tab') === 'admissions') S.ui = 'adm'; else if (q.get('count') === 'prison-and-jail') S.jail = true;
+  const [t0, t1] = DATA.tabs[S.ui === 'adm' ? 'adm' : S.jail ? 'inc' : 'pri'];
+  const yr = v => { const n = parseInt(v, 10); return n >= t0 && n <= t1 ? n : null; };
+  const sx = Object.keys(SEX_KEY).find(k => SEX_KEY[k] === q.get('people')); if (sx) S.sex = sx;
+  const rc = Object.keys(RACE_KEY).find(k => RACE_KEY[k] === q.get('race')); if (rc) S.race = rc;
+  setPressed('sex', S.sex); setPressed('race', S.race);
+  const w = yr(q.get('year')); if (w != null) S.win = w;
+  const c = (q.get('compare') || '').split(',').map(yr);
+  if (c.length === 2 && c[0] != null && c[1] != null && c[1] > c[0]) { S.start = c[0]; S.end = c[1]; }
+  const ok = id => id === 'FED' || id === 'US' || !!ST[id];
+  const ln = { race: 'race', 'men-and-women': 'sex' }[q.get('lines')]; if (ln) { S.lines = ln; setPressed('lines', ln); setGroupCtls(); setUSCtl(); }
+  if (q.get('place') && ok(q.get('place'))) S.gplace = q.get('place');
+  if (q.get('us') === 'off') { S.showUS = false; setPressed('us', '0'); }
+  if (q.has('chart')) S.picks = q.get('chart').split(',').filter(id => id !== 'US' && ok(id)).filter((f, i, a) => a.indexOf(f) === i).slice(0, MAX_PICKS).map((id, slot) => ({ id, slot }));
+  if (q.get('scale') === 'log') { S.log = true; setPressed('scale', 'log'); }
+  if (q.get('range') === 'compared') { S.range = 'cmp'; setPressed('range', 'cmp'); }
+  if (q.get('rates') === 'on') { S.showNums = true; document.getElementById('showNums').checked = true; }
+  S.view = q.get('view') === 'trend' ? 'trend' : 'rate'; setPressed('view', S.view);
+  const sel = q.get('select'); if (sel && sel !== 'US' && ok(sel)) { S.sel = sel; pickSel.value = sel; }
+}
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const url = shareUrl(), box = document.getElementById('shareBox'), inp = document.getElementById('shareUrl');
+  inp.value = url;
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the map as you see it now.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+});
+
+// Image downloads: the map (with title, legend and notes) or the chart, as a PNG
+const CSSV = n => getComputedStyle(document.getElementById('app')).getPropertyValue(n).trim();
+const SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'fill-opacity', 'opacity', 'stroke-linejoin', 'stroke-linecap', 'paint-order', 'font-size', 'font-weight', 'text-anchor', 'visibility'];
+function inlineSvg(src) {   // a copy of an on-page SVG with its styles written in, so it draws the same on its own
+  const c = src.cloneNode(true), A = [src, ...src.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+  A.forEach((o, i) => {
+    const st = getComputedStyle(o), n = B[i];
+    ['class', 'tabindex', 'role', 'aria-label', 'aria-labelledby', 'aria-hidden', 'style'].forEach(a => n.removeAttribute(a));
+    if (st.display === 'none') { n.setAttribute('display', 'none'); return; }
+    if (o.tagName === 'title') return;
+    SVG_PROPS.forEach(p => { const v = st.getPropertyValue(p); if (v) n.setAttribute(p, v); });
+  });
+  return c;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+let FONT = '', MUTEDC = '#666666';
+function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+  const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
+  const lines = []; let line = [], w = 0;
+  words.forEach(([t, b, m]) => {
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
+    if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
+    line.push([t, b, m]); w += tw;
+  });
+  if (line.length) lines.push(line);
+  return lines;
+}
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
+  const lines = wrapRuns(runs, size, maxW);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+  return [out, lines.length * size * lh];
+}
+function runsOf(node) {   // text of an HTML element as [text, bold, muted] runs
+  const runs = [];
+  const walk = n => n.childNodes.forEach(ch => {
+    if (ch.nodeType === 3) runs.push([ch.textContent, !!(ch.parentElement.closest('b, strong, h2, h3')), !!ch.parentElement.closest('.note, .muted')]);
+    else if (ch.nodeType === 1 && !ch.matches('svg, .sr')) walk(ch);
+  });
+  walk(node); return runs;
+}
+async function downloadImage(which) {
+  const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
+  try {
+    FONT = getComputedStyle(document.getElementById('app')).fontFamily;
+    const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
+    const pad = 32, parts = [];
+    let y = pad, E, sub, fig, figW, figH;
+    const title = document.querySelector('h1').textContent.trim();
+    if (which === 'chart') {
+      const narrow = document.getElementById('chart').viewBox.baseVal.width < 700;   // on a phone, draw the image at desktop width
+      if (narrow) renderChart(920);
+      const src = document.getElementById('chart'), vb = src.viewBox.baseVal;
+      figW = vb.width; figH = vb.height; E = Math.max(760, figW + 2 * pad);
+      sub = document.getElementById('chartTitle').textContent + (S.log ? ', log scale' : '');
+      fig = inlineSvg(src);
+      if (narrow) renderChart();
+    } else {
+      const src = document.getElementById('map');
+      scalePatterns();
+      E = 1200; figW = E - 2 * pad; figH = Math.round(figW * MAP_H / MAP_W);
+      const lg = document.querySelector('#legend h2'); sub = lg ? lg.textContent : '';
+      fig = inlineSvg(src);
+      // hatching and dots at the image's scale, and state letters at their desktop size
+      const k = (MAP_W / figW).toFixed(3);
+      fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${k}) rotate(45)`); else if (id === 'nodata') p.setAttribute('patternTransform', `scale(${k})`); });
+      const labs = [...src.querySelectorAll('text')], phone = matchMedia('(max-width: 600px)').matches;
+      [...fig.querySelectorAll('text')].forEach((t, i) => { const o = labs[i]; if (!o) return;
+        if (o.classList.contains('st-label')) { const base = phone ? 21 : 11; t.setAttribute('font-size', o.style.fontSize ? (parseFloat(o.style.fontSize) * 11 / base).toFixed(2) : 11); }
+        else if (o.classList.contains('fed-label')) { t.setAttribute('font-size', 16); t.removeAttribute('transform'); }
+        else if (o.classList.contains('fed-sub')) { t.setAttribute('font-size', 12.5); t.removeAttribute('display'); } });
+    }
+    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(tsvg); y += th + 6;
+    if (sub) { const [s2, h2] = textBlock([[sub, false]], pad, y, 16, E - 2 * pad, INK); parts.push(s2); y += h2 + 14; }
+    const figY = y;
+    fig.setAttribute('x', pad); fig.setAttribute('y', figY); fig.setAttribute('width', figW); fig.setAttribute('height', figH); fig.setAttribute('font-family', FONT);
+    let yb = figY + figH + 16;
+    if (which === 'map') {
+      const uls = [...document.querySelectorAll('#legend ul')];
+      const colW = (E - 2 * pad - 24 * (uls.length - 1)) / uls.length;
+      let lx = pad, maxY = yb;
+      uls.forEach(ul => {
+        let cy = yb;
+        ul.querySelectorAll('li').forEach(li => {
+          const sw = li.querySelector('svg');
+          if (sw) {
+            const swc = inlineSvg(sw); swc.setAttribute('x', lx); swc.setAttribute('y', cy + 3); swc.setAttribute('width', 22); swc.setAttribute('height', 15);
+            parts.push(new XMLSerializer().serializeToString(swc));
+            parts.push(`<rect x="${lx + 0.5}" y="${cy + 3.5}" width="21" height="14" rx="3" fill="none" stroke="${LINE}"/>`);
+          }
+          const [ts, h] = textBlock(runsOf(li), lx + 30, cy, 14, colW - 30, INK, 1.35); parts.push(ts);
+          cy += Math.max(22, h + 5);
+        });
+        lx += colW + 24; maxY = Math.max(maxY, cy);
+      });
+      yb = maxY + 10;
+      const cav = document.getElementById('caveat').textContent.trim();
+      if (cav) { const [cs, ch] = textBlock([[cav, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(cs); yb += ch + 10; }
+    } else {
+      const note = document.getElementById('chartNote').textContent.trim();
+      const [ns, nh] = textBlock([[note, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(ns); yb += nh + 10;
+    }
+    const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const srcLine = `${which === 'chart' ? 'Chart' : 'Map'}: Lucas Wiscons, wiscons.me/vis/usa-prison · Data: Vera Institute of Justice, Incarceration Trends; Bureau of Justice Statistics; NCI SEER population · Downloaded ${day}`;
+    parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
+    const [ss, sh] = textBlock([[srcLine, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
+    const H = Math.ceil(yb + 12 + sh + pad * 0.75);
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+      + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
+    // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
+    const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = u; });
+    let img;
+    try { img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText)); }
+    catch (e1) { const u = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })); try { img = await loadImg(u); } finally { URL.revokeObjectURL(u); } }
+    const scale = 2, cv = document.createElement('canvas'); cv.width = E * scale; cv.height = H * scale;
+    const ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, E, H);
+    const slug = x => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), T = slug(TAB[S.tab].title), grp = slug(groupLower());
+    const name = 'united-states-' + (which === 'chart' ? `${T}-chart-${grp}` : S.view === 'trend' ? `${T}-change-${grp}-${S.start}-vs-${S.end}` : `${T}-${grp}-${S.win}`);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    saveBlob(blob, name + '.png');
+    // phones and tablets: some in-app browsers ignore downloads, so also show the image (press and hold to save) and the share sheet
+    if (TOUCH()) { showSaveBox(cv.toDataURL('image/png'), new File([blob], name + '.png', { type: 'image/png' }), which === 'chart' ? 'dlChart' : 'dlMap'); toolMsg(msgId, ''); }
+    else toolMsg(msgId, 'Image downloaded.');
+    window.__lastExport = { svg: svgText, name, W: E, H };
+  } catch (e) { toolMsg(msgId, 'Sorry, the image could not be made in this browser.'); console.error(e); }
+}
+document.getElementById('dlMap').addEventListener('click', () => downloadImage('map'));
+document.getElementById('dlChart').addEventListener('click', () => downloadImage('chart'));
 darkMQ.addEventListener('change', paint);
 function applyTheme(th) {
   const r = document.documentElement;
@@ -1349,6 +1651,7 @@ function applyTheme(th) {
 document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
 let savedTheme = 'auto';
 try { savedTheme = localStorage.getItem('sdmap-theme') || 'auto'; } catch (e) {}
+applyShared();
 applyTab();
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
 
