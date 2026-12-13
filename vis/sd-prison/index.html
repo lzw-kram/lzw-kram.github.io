@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prison Admissions in South Dakota | Lucas Wiscons</title>
-<meta name="description" content="Interactive map of state prison admission rates in South Dakota counties by sex and race, 1985–2019, and how they have changed, with data problems highlighted.">
+<meta name="description" content="Interactive map of state prison admission rates in South Dakota counties by sex and race, 1985–2019, and how they have changed, with data problems marked and explained.">
 <link rel="canonical" href="https://wiscons.me/vis/sd-prison/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucas Wiscons">
 <meta property="og:title" content="Prison Admissions in South Dakota">
-<meta property="og:description" content="Interactive map of state prison admission rates in South Dakota counties by sex and race, 1985–2019, and how they have changed, with data problems highlighted.">
+<meta property="og:description" content="Interactive map of state prison admission rates in South Dakota counties by sex and race, 1985–2019, and how they have changed, with data problems marked and explained.">
 <meta property="og:url" content="https://wiscons.me/vis/sd-prison/">
 <meta property="og:image" content="https://wiscons.me/og/sd-prison.png">
 <meta property="og:image:width" content="1200">
@@ -258,6 +258,33 @@
   .endlab { font-size: 13.5px; fill: var(--text-primary); font-weight: 600; }
   .halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .tools .btn { margin-top: 0; font-size: 14px; padding: 5px 12px; }
+  .tool-msg { font-size: 14px; color: var(--text-secondary); }
+  .sharebox { margin-top: 8px; font-size: 14px; }
+  .sharebox input { display: block; width: 100%; max-width: 640px; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; margin-top: 4px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  #tableview .tools { margin: 4px 0 10px; }
+  footer .feedback { margin: 6px 0 0; }
+  .savebox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .savebox[hidden] { display: none; }
+  .savebox .inner { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; padding: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
+  .savebox img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; -webkit-touch-callout: default; }
+  .savebox p { margin: 0; font-size: 15px; }
+  .savebox .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .single-bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px;
+    padding: 10px 14px; border: 2px solid var(--focus); border-radius: 8px; background: var(--surface-1); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  .single-bar[hidden] { display: none; }
+  .single-bar p { margin: 0; flex: 1 1 320px; }
+  .single-bar .btn { margin-top: 0; }
+  li.single-li { list-style: none; margin-left: -1.1em; }
+  .single-ctl { margin: 10px 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; }
+  .single-ctl p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .single-ctl .btn { margin-top: 0; }
+  .rate-num { font-size: 10.5px; font-weight: 650; fill: var(--text-primary); stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round;
+    paint-order: stroke; text-anchor: middle; pointer-events: none; }
+  @media (max-width: 600px) { .rate-num { font-size: 17px; stroke-width: 4px; } }
+  #app.mode-trend .nums-ctl { display: none; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
   .side { display: flex; flex-direction: column; gap: 12px; }   /* grows with its content: no inner scroll bar */
@@ -294,6 +321,10 @@
 </head>
 <body>
 <main class="viz-root" id="app">
+  <div class="single-bar" id="singleBar" role="region" aria-label="Single-year mode" hidden>
+    <p><b>Single years.</b> Rates for small places swing a lot from year to year. Read them with caution.</p>
+    <button type="button" class="btn" id="exitSingle">Return to three-year averages</button>
+  </div>
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
     <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
@@ -304,8 +335,8 @@
       </div></div>
   </div>
   <h1>Prison admissions in South Dakota</h1>
-  <p class="sub">How often people are sent to state prison from each county, by sex and race, averaged over three-year periods from 1985 to 2019, and how that has changed. Data problems are highlighted, not hidden. For reported crime, see the <a href="/vis/sd/">crime map</a>; for every state, see <a href="/vis/usa-prison/">incarceration in the United States</a>.</p>
-  <p class="responsible"><b>Use responsibly.</b> Prison admission rates reflect policing, charging, sentencing law and which courts have jurisdiction, not only crime. They are not a measure of how safe a community is, and they are not a judgment of any group.</p>
+  <p class="sub">How often people are sent to state prison from each county, by sex and race, averaged over three-year periods from 1985 to 2019, and how that has changed. Data problems are marked on the map and explained in the details.</p>
+  <p class="responsible"><b>Use responsibly.</b> Policing, charging, sentencing law, and which courts have jurisdiction, not just crime, constitute prison admission rates. They are not a measure of how safe a community is, and they are not a judgment of any group.</p>
 
   <div class="resnote" role="note">
     <b class="h">Why reservations are not on this map</b>
@@ -318,12 +349,12 @@
     <ul>
       <li><b>Admissions, not people.</b> A person sent back to prison, for example for a parole violation, is counted again. Native Americans make up a larger share of these returns: in the Department of Corrections' fiscal 2024 report, they were 36% of men's new court commitments but 46% of men's returns for technical parole violations (<a href="https://mylrc.sdlegislature.gov/api/Documents/275443.pdf">SD DOC</a>). So a rate of 3,000 per 100,000 does not mean 3% of people went to prison that year.</li>
       <li><b>County of conviction, not home county.</b> Each admission is counted in the county where the person was convicted, which is not always where they live. Rates divide by the county's own residents only. Where a group is small, a few people from elsewhere can push its rate up a lot.</li>
-      <li><b>Race is recorded two ways.</b> Prison records note race at admission. Population figures come from Census estimates, which rest on self-reports and place people of more than one race in a single race. If the two count a group differently, its rate is off; it runs too high if prison records count more people in the group than the Census does. This matters most for Native Americans off the reservations: in Minnehaha, Pennington and Brown counties, the population figures used here count about 65–80% as many Native residents as the Census Bureau's broadest count (American Indian alone or in combination with another race, 2020–24).</li>
+      <li><b>Race is recorded two ways.</b> Prison records note race at admission. Population figures come from Census estimates, which rest on self-reports and place people of more than one race in a single race. If the two count a group differently, its rate is off. It runs too high if prison records count more people in the group than the Census does. This matters most for Native Americans off the reservations: in Minnehaha, Pennington, and Brown counties, the population figures used here count about 65–80% as many Native residents as the Census Bureau's broadest count (American Indian alone or in combination with another race, 2020–24).</li>
       <li><b>Why it stops in 2019.</b> The source's county prison numbers end with 2019. Its newer releases add jail data, not county prison data. For later years, the Department of Corrections publishes only new court commitments by county, without sex or race, so 2020–2025 can't be added on the same basis.</li>
-      <li><b>State prison only.</b> County jails, federal prison and tribal jails are not included.</li>
+      <li><b>State prison only.</b> County jails, federal prison, and tribal jails are not included.</li>
       <li><b>Recent years are undercounted.</b> Through 2006 these county records match the admissions South Dakota reported to the Bureau of Justice Statistics within about 12%. From 2007 they count fewer: 75–82% in most years, and about 61% in 2017–19. The source doesn't explain the gap, so the recent rise in admissions is understated here.</li>
       <li><b>Rates are per residents ages 15–64</b> (the source's standard, since few younger or older people go to prison). They run higher than rates per all residents.</li>
-      <li><b>Gaps:</b> 2012 is left out (county records fell 41% statewide that year, in every large county, then rebounded in 2013). Race and sex were not recorded in 1986–1990. Race for men and women separately starts in 2013.</li>
+      <li><b>Gaps:</b> 2012 is left out. County records fell 41% statewide that year, in every large county, then rebounded in 2013. Race and sex were not recorded in 1986–1990. Race for men and women separately starts in 2013.</li>
       <li><b>Hispanic origin was not recorded reliably</b>, so Hispanic people are grouped with "other or unknown," and some may be counted as White.</li>
     </ul>
   </details>
@@ -360,6 +391,7 @@
         </div>
         <output id="toOut" for="toSlider">2017–19</output>
       </div></div>
+    <label class="check switch nums-ctl"><input type="checkbox" role="switch" id="showNums"> Show rates on map</label>
     <p class="trend-hint trend-only" id="trendHint">Click a county to add it to the chart below. Click it again to take it off.</p>
     <p class="trend-hint" id="groupNote" hidden></p>
   </div>
@@ -372,6 +404,17 @@
       </div>
       <div class="legend" id="legend"></div>
       <p class="caveat" id="caveat"></p>
+      <div class="tools">
+        <button type="button" class="btn" id="dlMap">Download map image</button>
+        <button type="button" class="btn" id="shareBtn">Share this view</button>
+        <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
+      <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
+        <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
+        <img id="saveBoxImg" alt="The map or chart as an image">
+        <div class="row"><button type="button" class="btn" id="saveBoxShare" hidden>Share or save…</button><button type="button" class="btn" id="saveBoxClose">Close</button></div>
+      </div></div>
     </figure>
     <div class="side">
       <aside class="panel" id="panel" aria-live="polite"></aside>
@@ -407,10 +450,10 @@
           <button type="button" data-us="1" aria-pressed="true" disabled>On</button>
           <button type="button" data-us="0" aria-pressed="false" disabled>Off</button>
         </div><span class="sr-only" id="usOffNote">Available in the Race and Men and women views.</span></div>
-      <div class="ctl"><span class="ctl-label" id="lbl-smooth">Values</span>
-        <div class="seg seg-sm" role="group" aria-labelledby="lbl-smooth">
-          <button type="button" data-smooth="1" aria-pressed="true">3-year average</button>
-          <button type="button" data-smooth="0" aria-pressed="false">Each year</button>
+      <div class="ctl"><span class="ctl-label" id="lbl-range">Years shown</span>
+        <div class="seg seg-sm" role="group" aria-labelledby="lbl-range">
+          <button type="button" data-range="all" aria-pressed="true">All (1985–2019)</button>
+          <button type="button" data-range="cmp" aria-pressed="false">Compared periods</button>
         </div></div>
       <div class="ctl"><span class="ctl-label" id="lbl-scale">Scale</span>
         <div class="seg seg-sm" role="group" aria-labelledby="lbl-scale">
@@ -423,24 +466,26 @@
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
+    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
   </section>
 
   <details class="read" id="howto">
     <summary>How to read this map</summary>
     <ul>
-      <li><b>Colors</b> compare each county with the statewide rate for the same group and years: from <b>yellow</b> (much lower) to <b>dark purple</b> (much higher). The middle color, a dusty pink, is about the same as the statewide rate.</li>
+      <li><b>Colors</b> compare each county with the statewide rate for the same group and years: from <b>yellow</b> (much lower) to <b>dark purple</b> (much higher). The middle color, a dusty pink, is near the statewide rate (80% to 120% of it).</li>
       <li>Use <b>People</b> and <b>Race</b> to map one group, for example Native American women. Rates are per 100,000 residents ages 15–64 in that group.</li>
       <li>Use the <b>Years</b> slider to pick any three-year period, from 1985–87 to 2017–19. Rates are yearly averages over those years.</li>
       <li><b>Striped</b> counties have limited data: fewer than 10 admissions in the group and years chosen, or a mostly Native county that overlaps a reservation (see the note above the map).</li>
       <li><b>Dotted gray</b> counties don't have enough data for a rate, or have fewer than 100 residents ages 15–64 in the group chosen. Race starts in 1991 and race for men and women separately in 2013, so earlier years are dark gray for those groups.</li>
       <li>Click a county for <b>who was admitted</b>: each race group's share of admissions and of residents, its rate, and men and women.</li>
-      <li>The chart's <b>Lines show</b> switch compares places (one group, several counties), race groups or men and women (one place, one line per group). In the group views, click a county to chart its groups; dashed lines are the U.S.</li>
-      <li><b>Change over time</b> compares two 3-year averages. Drag the two handles of the <b>Compare</b> slider to pick them. <b>Purple</b> = rose, <b>green</b> = fell, <b>light gray</b> = about the same. Click counties to add them to the chart (up to 10).</li>
+      <li>The chart's <b>Lines show</b> switch compares places (one group, several counties), race groups or men and women (one place, one line per group). In the group views, click a county to chart its groups. Dashed lines are the U.S.</li>
+      <li><b>Change over time</b> compares two three-year averages. Drag the two handles of the <b>Compare</b> slider to pick them. <b>Purple</b> = rose, <b>green</b> = fell, <b>light gray</b> = about the same. Click counties to add them to the chart (up to 10).</li>
     </ul>
   </details>
 
   <details class="read" id="tableview">
     <summary>Table view</summary>
+    <div class="tools"><button type="button" class="btn" id="dlCsv">Download CSV</button> <span class="tool-msg">The table as shown.</span></div>
     <div class="tablewrap"><table class="data" id="datatable"></table></div>
   </details>
 
@@ -449,6 +494,11 @@
     <ul>
       <li><b>Source:</b> Vera Institute of Justice, <i>Incarceration Trends</i>, county file, version 3.1 (March 2026). Vera built its county prison numbers from the Bureau of Justice Statistics' National Corrections Reporting Program (NCRP), which collects a record for each person admitted to state prison, including the county that sent them.</li>
       <li><b>What counts as an admission:</b> each time a person is sent to a South Dakota state prison, including returns from parole. Returns from court and transfers from other jurisdictions are left out (Vera's rules).</li>
+      <li><b>Why three-year averages:</b> many counties are small, so a few admissions move a single year's rate a lot. Averaging also means a period with one missing year, such as 2012, can still be shown. The trade-off: a one-year spike or drop is spread over three years. To see single years, use the switch just below.</li>
+      <li class="single-li"><div class="single-ctl">
+        <button type="button" class="btn" id="enterSingle">Show single years instead of three-year averages</button>
+        <p>Applies to the whole page: maps, tables, details, and the chart. In single years, striping marks fewer than 10 admissions in the year, 2012 has no data, and Change over time compares one year with another. A warning stays at the top of the page until you switch back.</p>
+      </div></li>
       <li><b>Check against state totals:</b> county records summed for the state, as a share of the admissions South Dakota reported to the Bureau of Justice Statistics: 88–107% in 1985–2006; 75–82% in 2007–2011 and 2014–2016; 106% in 2013; 61–62% in 2017–2019.</li>
       <li><b>1985–1999 counts are estimates.</b> NCRP records before 2000 can't be linked person by person, so Vera estimated admissions from them. From 2000 the counts come from linked records.</li>
       <li><b>Population:</b> residents ages 15–64 in each county, by sex and race, from the same file (Census Bureau and National Cancer Institute SEER estimates). Race populations start in 1990.</li>
@@ -456,20 +506,20 @@
         <ul>
           <li>A blank county total is counted as 2.</li>
           <li>If men and women are both blank, women were almost always the hidden 1–3 (in counties with 4–7 admissions where both are shown, women are always 0). Women are counted as 2 and men as the rest. If the total itself is hidden, it is split by that year's statewide share of women.</li>
-          <li>Blank race counts share what is left of the total, in proportion to what each group's population in the county and its statewide rate that year would predict. For example, Bennett County's 41 admissions in 2017 have no race shown; about 39 are counted as Native American.</li>
+          <li>Blank race counts share what is left of the total, in proportion to what each group's population in the county and its statewide rate that year would predict. For example, Bennett County's 41 admissions in 2017 have no race shown, and about 39 of them are counted as Native American.</li>
           <li>Where the counts that are shown don't add up to the total, they are scaled to match.</li>
         </ul></li>
       <li><b>Black rates are the least certain.</b> Many county counts for Black residents are hidden, and two reasonable ways of filling them in give statewide Black rates up to about 20% apart, depending on the years and group (for everyone in 2017–19, about 1,220 or 1,320 per 100,000; for Black women, about 180 or 230). Native American and White statewide rates move less than 1%.</li>
-      <li><b>Race groups:</b> Native American (American Indian or Alaska Native), White, Black, and other or unknown (Hispanic, Asian or Pacific Islander, other and unknown race). No rate is given for "other or unknown," because unknown race has no population to divide by.</li>
-      <li><b>Years left out:</b> 2012, because county records fell 41% statewide that year, including 18–60% in every county with 40 or more admissions the year before, and rebounded in 2013. Lines on the chart break there. A 3-year period needs at least 2 usable years for a rate.</li>
-      <li><b>Reservation counties</b> (always striped): Oglala Lakota, Todd, Buffalo, Dewey, Ziebach, Corson, Mellette, Jackson and Bennett. Most of their residents are American Indian (Census 2020–24), and they overlap a reservation as the Census Bureau maps it. These are the same nine counties marked on the crime map. Courts have held Bennett and Mellette counties diminished, apart from trust land and allotments, so state courts handle most cases there; their details say so.</li>
+      <li><b>Race groups:</b> Native American (American Indian or Alaska Native), White, Black, and other or unknown (Hispanic, Asian or Pacific Islander, other, and unknown race). No rate is given for "other or unknown," because unknown race has no population to divide by.</li>
+      <li><b>Years left out:</b> 2012, because county records fell 41% statewide that year, including 18–60% in every county with 40 or more admissions the year before, and rebounded in 2013. Lines on the chart break there. A three-year period needs at least 2 usable years for a rate.</li>
+      <li><b>Reservation counties</b> (always striped): Oglala Lakota, Todd, Buffalo, Dewey, Ziebach, Corson, Mellette, Jackson, and Bennett. Most of their residents are American Indian (Census 2020–24), and they overlap a reservation as the Census Bureau maps it. These are the same nine counties marked on the crime map. Courts have held Bennett and Mellette counties diminished, apart from trust land and allotments, so state courts handle most cases there. Their details say so.</li>
       <li><b>Oglala Lakota County</b> has no rate. The source has no records for it before 2013 and no population figures at all. It was Shannon County until 2015, and the source has nothing under that name. Its state admissions were 0–3 a year in 2013–19.</li>
       <li><b>Counties without a county seat:</b> Oglala Lakota and Todd counties have none. Hot Springs (Fall River County) and Winner (Tripp County) serve as their administrative centers, so some of their state cases may be counted in Fall River and Tripp counties. Tripp County's 2017–19 Native American rate, for example, rests on about 71 admissions and about 500 Native residents ages 15–64.</li>
-      <li><b>Too few residents:</b> no rate is shown for a group that averages fewer than 100 residents ages 15–64 in a county. With so few residents, a handful of admissions, some of them of people who live elsewhere, gives rates that mean little (one county's Native American rate came to 8,743 per 100,000 from 61 residents). This hides most county rates for Black residents and many for Native American residents; the statewide rates still count everyone.</li>
+      <li><b>Too few residents:</b> no rate is shown for a group that averages fewer than 100 residents ages 15–64 in a county. With so few residents, a handful of admissions, some of them of people who live elsewhere, gives rates that mean little (one county's Native American rate came to 8,743 per 100,000 from 61 residents). This hides most county rates for Black residents and many for Native American residents. The statewide rates still count everyone.</li>
       <li><b>Small numbers:</b> fewer than 10 admissions for the group in the years chosen is striped. A few people move such rates a lot.</li>
       <li><b>Colors:</b> yellow to purple for rates, green to purple for change, chosen to be distinct from the crime maps. Purple always means more admissions. Each scale steps evenly in lightness, so its order reads without color, and neighboring colors were checked for the three main kinds of color blindness. "Too little data" is dotted, not just gray.</li>
-      <li><b>Color bins:</b> multiples of the statewide rate for the same group and years (¼, ½, 0.8, 1.25, 2 and 4), rounded. In Change over time, "about the same" means the later rate is 0.9 to 1.11 times the earlier one.</li>
-      <li><b>U.S. comparison:</b> the same Vera county records, summed over the states that have them in each year (32–40 states; in 2017–19 the missing include Virginia, Louisiana, Wisconsin, Arkansas and several smaller states, plus Arizona, Michigan and New Jersey in 2019), per resident ages 15–64 of those states. Unknown or hidden sex and race are spread in proportion within each state. Prison systems record race differently from state to state, so U.S. rates by race are rougher than the overall rate. For everyone, the statewide panel also compares the states' own totals reported to the Bureau of Justice Statistics (all states). Those totals are more complete for South Dakota after 2006, so on them South Dakota's lead over the U.S. is larger: about 3.0× in 2017–19, against about 2.0× on the county records.</li>
+      <li><b>Color bins:</b> set percentages of the statewide rate for the same group and years (25%, 50%, 80%, 120%, 200%, and 400%), rounded. In Change over time, "about the same" means the later rate is 90% to 110% of the earlier one.</li>
+      <li><b>U.S. comparison:</b> the same Vera county records, summed over the states that have them in each year (32–40 states), per resident ages 15–64 of those states. The states missing in 2017–19 include Virginia, Louisiana, Wisconsin, Arkansas, and several smaller states, plus Arizona, Michigan, and New Jersey in 2019. Unknown or hidden sex and race are spread in proportion within each state. Prison systems record race differently from state to state, so U.S. rates by race are rougher than the overall rate. For everyone, the statewide panel also compares the states' own totals reported to the Bureau of Justice Statistics (all states). Those totals are more complete for South Dakota after 2006, so on them South Dakota's lead over the U.S. is larger: about 300% of the U.S. rate in 2017–19, against about 200% on the county records.</li>
       <li><b>Statewide rate:</b> all counties' admissions divided by all counties' residents, for the same group and years, counting only county-years with data.</li>
       <li><b>Why the map stops in 2019:</b> Vera's county prison series runs from 1983 to 2019 (its state-level prison series runs to 2022). Its March 2026 update added jail data through 2026, not county prison data. The Department of Corrections' annual reports (from fiscal 2022) map new court commitments by county, but they leave out parole returns, give no sex or race by county, and hide counts of 10 or fewer, so they would not match this series. Extending the map to 2020–2025 would take a records request to the Department of Corrections for admissions by county, sex and race.</li>
       <li><b>Boundaries:</b> U.S. Census Bureau county shapes via us-atlas.</li>
@@ -478,13 +528,14 @@
 
   <section class="cite" aria-labelledby="citeHead">
     <h2 id="citeHead">Suggested citation</h2>
-    <p id="citeText">Wiscons, L. (2026). <i>Prison admissions in South Dakota: Admission rates by county, sex and race, 1985–2019</i> [Interactive map]. Retrieved <span id="citeDate"></span>, from <span id="citeUrl"></span></p>
+    <p id="citeText">Wiscons, L. (2026). <i>Prison admissions in South Dakota: Admission rates by county, sex, and race, 1985–2019</i> [Interactive map]. Retrieved <span id="citeDate"></span>, from <span id="citeUrl"></span></p>
     <button type="button" class="btn" id="citeCopy">Copy citation</button>
   </section>
 
   <footer>
-    Built by Dr. Lucas Wiscons. Data from the Vera Institute of Justice, <i>Incarceration Trends</i> (version 3.1, March 2026), which draws on the Bureau of Justice Statistics' National Corrections Reporting Program and Census Bureau population estimates; county shapes from the U.S. Census Bureau via us-atlas. AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
+    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the Vera Institute of Justice, <i>Incarceration Trends</i> (version 3.1, March 2026), which draws on the Bureau of Justice Statistics' National Corrections Reporting Program and Census Bureau population estimates. County shapes from the U.S. Census Bureau via us-atlas. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
 
@@ -507,7 +558,11 @@ const GEO = {"W":960,"H":560,"state":"M57.1,157.8L59.1,157.4L60.6,124.3L64.5,40.
 const USD = {"A":{"a.all":[205672.0,241279.0,267605.0,299316.0,343911.0,396597.0,407167.0,411743.0,408052.0,417008.0,458263.0,471990.0,490510.0,502483.0,493305.0,509362.0,532991.0,559451.0,572358.0,584919.0,600966.0,623407.0,629943.0,629012.0,613610.0,593533.0,569748.0,null,531330.0,516677.0,449096.0,446460.0,468027.0,454753.0,402725.0],"a.nat":[null,null,null,null,null,792.0,1846.6,1446.3,1292.8,1567.6,1686.2,1849.0,2061.9,2032.3,2211.7,3000.6,3980.1,4206.5,4428.8,5053.4,5224.4,5746.1,6098.3,6076.2,6080.4,5898.8,5912.9,null,5793.0,6535.7,6647.4,6439.4,7209.5,7165.7,5845.3],"a.wht":[null,null,null,null,null,83531.3,123080.7,110353.6,111009.4,118574.7,142788.9,131859.1,129885.7,138377.8,138866.5,140043.9,149081.2,166992.9,173955.4,183868.6,225472.1,233950.6,236539.7,228444.3,247328.8,245621.1,243122.0,null,243539.8,243441.4,214966.1,216285.9,226348.8,222375.3,200302.4],"a.blk":[null,null,null,null,null,111505.5,176579.4,166874.8,170754.8,179264.1,206960.6,185388.5,187263.4,196524.7,197309.0,178820.9,180792.4,193852.5,192976.6,199005.7,227733.3,236522.5,239375.7,228205.0,241675.5,228578.4,218788.3,null,199680.4,183993.7,150698.3,150623.8,158212.4,151100.0,133366.2],"m.all":[181231.4,178913.3,167636.6,258969.1,182497.8,194187.5,325224.0,311841.1,318095.1,332327.0,389782.1,350168.3,350514.6,364553.4,364768.4,348795.5,363396.4,396241.7,402179.8,415320.6,500636.3,522473.4,531289.0,515769.5,542615.8,524341.5,505328.1,null,466054.5,451146.8,390398.8,386931.9,405295.7,392680.8,347757.4],"m.nat":[null,null,null,null,null,112.7,123.1,502.0,656.0,794.3,956.4,971.6,1210.5,1234.0,1611.7,2194.5,3116.6,3292.9,3393.0,3790.2,3800.4,4202.1,4495.3,4435.3,4363.1,4281.8,4273.6,null,4668.4,5253.4,5357.4,5010.6,5581.9,5567.5,4499.8],"m.wht":[null,null,null,null,null,21844.1,22007.6,45730.2,47724.7,55840.2,60497.0,71409.5,77054.4,84189.5,94440.7,113978.7,123016.2,134776.3,142809.1,149220.0,179259.6,188902.9,194556.1,192300.9,202949.8,200709.4,198262.7,null,193263.5,191445.7,175396.0,175426.6,183159.2,179634.5,161739.7],"m.blk":[null,null,null,null,null,39501.3,39508.4,69100.6,69798.9,90551.5,91462.9,102905.9,107218.0,112318.5,133734.4,147009.5,150658.8,153757.1,162170.1,166835.6,191578.2,200734.4,208530.0,207570.9,211530.9,200175.5,192555.0,null,168849.2,160957.3,139507.5,139778.6,147049.4,140414.2,124124.0],"f.all":[13258.6,14488.7,14347.4,21898.9,15726.2,17701.5,30439.0,27561.9,28716.9,31659.0,40474.9,35492.7,35762.4,39227.6,39233.6,37937.4,38748.6,43649.3,45329.2,48387.4,62972.7,66312.6,68127.0,66047.5,68767.2,66918.5,64419.9,null,65275.5,65530.2,58697.2,59528.1,62731.4,62072.2,54967.5],"f.nat":[null,null,null,null,null,15.3,20.5,70.0,68.1,139.5,129.4,153.8,167.7,199.7,234.8,367.6,495.4,503.3,557.7,643.0,648.6,783.8,830.4,856.1,897.4,853.6,851.7,null,1103.6,1207.5,1286.8,1429.2,1624.9,1594.9,1345.0],"f.wht":[null,null,null,null,null,1905.0,1889.9,4534.9,4827.4,5621.1,6389.9,7904.2,9029.4,10320.7,11843.8,14757.4,16229.8,18791.9,20738.6,23193.7,30562.0,32914.8,35040.5,34772.8,37090.5,37333.8,37639.0,null,41123.2,41683.6,39553.2,40833.3,43230.0,42736.9,38568.4],"f.blk":[null,null,null,null,null,3164.0,3239.8,6262.9,6316.0,8140.6,9071.7,10506.3,10890.0,12196.9,13808.2,15193.0,14976.8,15443.4,15889.1,15934.4,19451.2,20075.8,20776.7,20527.7,19538.9,17728.1,16030.7,null,14095.5,13083.5,11198.7,10868.2,11129.2,10684.9,9232.4]},"P":{"a.all":[128702727,130774695,131884692,132956269,138819493,140020380,141460814,145904097,147530009,149235985,151103582,153052415,155315485,157623942,158722915,161998838,167500938,174652307,176542606,178650557,180685791,182944045,184813381,186359384,187867363,190697456,194073508,null,195679883,192603383,182905134,182514071,189124282,189636160,172860291],"a.nat":[null,null,null,null,null,506862,721567,708098,610378,641174,692373,658864,645203,644642,725708,945351,1115985,1160154,1172094,1196767,1288803,1309525,1344089,1335677,1396100,1525696,1568413,null,1587088,1583888,1491977,1368083,1419689,1421846,1170450],"a.wht":[null,null,null,null,null,69856487,87101753,88048156,92903204,93940863,102198958,91948285,88228406,89715194,92960096,85900816,88018924,96336762,95809053,97370428,107441041,109027294,110247856,108329884,119919725,120457728,123719372,null,122634957,120096001,111542867,110590821,113346654,112671247,101388233],"a.blk":[null,null,null,null,null,10212797,13900027,14645924,15340463,15680332,17435867,16089407,16012605,16631053,18025651,16339184,16617593,18007165,18261453,19271679,21388649,21864264,22363953,21749435,24274941,24624525,25095347,null,25653261,24662059,23540336,23744034,25283222,25460848,23560481],"m.all":[59418167,51167771,44817226,62497166,48519177,43097320,58262313,59843693,62997890,64199905,70512062,63046084,61504531,62890934,65850495,61930766,63968337,70080509,70334777,71194457,80811961,83407572,85168625,84435403,92601849,94006361,96645346,null,97621349,96212444,91445623,91338534,94694952,95035413,86699920],"m.nat":[null,null,null,null,null,59866,61661,129718,147220,168640,172684,192330,197778,213122,286492,424646,514595,530767,541785,548887,590473,607367,632888,637995,656993,719069,740406,null,762714,749126,733318,673618,699656,701080,578381],"m.wht":[null,null,null,null,null,12727456,12801651,18671575,20011302,23974982,23955028,27066073,27200754,28877264,35241299,39873151,41397353,43726365,45634231,45853691,50035012,52299729,53979420,53948182,58778140,59057006,60731946,null,59503959,58345092,56063400,55643167,57071315,56787094,51150694],"m.blk":[null,null,null,null,null,1859601,1892149,2652521,2726292,3598616,3654527,4347773,4446669,4728416,6322203,6869742,7051461,7341120,7811133,7963982,8978097,9573499,10188060,10347630,11097713,11271125,11517536,null,11252553,11359092,11345771,11460365,12204730,12308407,11402082],"f.all":[61025571,52312183,45470054,63807818,49988926,44139831,58971672,60651060,63817316,64952252,71384118,63839777,62226855,63670668,66597320,62319623,64342195,70562104,70942671,71766518,81337265,83996837,85776765,85043727,93462282,94890386,97428162,null,98058534,96390939,91459511,91175537,94429330,94600747,86160371],"f.nat":[null,null,null,null,null,60705,62474,133360,151942,174527,178410,197477,202759,218458,293450,436373,532346,548381,560946,568011,611054,629042,656278,661996,682126,748690,769797,null,790631,775530,758659,694465,720033,720766,592069],"f.wht":[null,null,null,null,null,12922771,12976608,18651531,19975917,24007164,23972693,27100938,27217649,28904747,35250552,39910034,41403977,43748082,45750517,45917957,50080274,52317998,53978060,53929660,58838952,59085057,60668843,null,59139679,57850844,55479467,54947654,56275339,55884153,50237539],"f.blk":[null,null,null,null,null,2145730,2180826,2949361,3023329,4062710,4120730,4881770,4981894,5294564,7098633,7678117,7850445,8161726,8702155,8845494,9922926,10566391,11239980,11395355,12200313,12360994,12576497,null,12155054,12237472,12194565,12283669,13078492,13152441,12158399]},"states":[32,33,33,33,35,35,35,36,36,36,36,36,36,36,35,36,37,38,38,38,38,38,38,38,38,39,40,0,40,39,35,34,35,35,32],"nps":{"us":[252002,285088,319899,360510,437307,474128,480046,495756,493160,514109,535355,525711,549733,576038,581889,618271,600663,618812,644434,657563,686254,699950,702634,698546,682487,656492,617760,559375,582097,581320,567074,566965,567532,556536,534202],"usP":[157972964,159589791,160803187,161924607,162916189,164229455,165924186,167953322,169920143,171577128,174237364,176547324,179157964,181754513,184286959,186813002,188820502,191131808,193209442,195950177,198213631,200220142,202723881,204408961,206060773,207698739,209319542,210095274,211030634,212048944,213166471,214179649,214916710,215392396,215205715],"sd":[631,735,677,653,813,852,764,854,820,869,978,1143,1161,1337,1403,1405,1566,1821,1921,2313,2669,2436,3235,3121,3181,2855,2831,1993,1857,2316,2698,2999,4037,4284,4465],"sdP":[432559,429764,429177,428586,425495,425243,429540,434559,442738,451541,460085,467046,469410,472108,476793,482732,486666,490391,494653,500821,505552,510522,515932,519955,524721,529715,534792,539813,542636,543704,543183,545760,549020,548810,550526]}};
 
 // ----- basics -----
-const YRS = DATA.years, Y0 = YRS[0], YN = YRS[YRS.length - 1], LAST = YN - 2, SPAN = LAST - Y0;
+const YRS = DATA.years, Y0 = YRS[0], YN = YRS[YRS.length - 1], LAST3 = YN - 2;
+// Three-year averages by default; single years when switched on in About the data
+const LASTY = () => S.span === 1 ? YN : LAST3;   // latest first year a period can have
+const SPANY = () => LASTY() - Y0;
+const MINY = () => S.span === 1 ? 1 : 2;        // usable years a period needs for a rate
 const C = DATA.counties;
 const FIPS = GEO.counties.map(c => c.fips);
 const SEXES = ['a', 'm', 'f'], RACES = ['all', 'nat', 'wht', 'blk', 'oth'], RG = ['nat', 'wht', 'blk', 'oth'];
@@ -517,8 +572,8 @@ const PICK_LIGHT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008
 const PICK_DARK  = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263', '#338ced', '#e76624'];
 const MAX_PICKS = 10;
 const pickDash = p => p.slot >= 8 ? '6 4' : null;
-const CH = [0.5, 0.667, 0.9, 1.111, 1.5, 2];
-const CH_WORDS = ['Fell by half or more', 'Fell 33–50%', 'Fell 10–33%', 'About the same (within 10%)', 'Rose 11–50%', 'Rose 50–100%', 'More than doubled'];
+const CH = [0.5, 0.667, 0.9, 1.1, 1.5, 2];
+const CH_WORDS = ['Fell by half or more', 'Fell 33–50%', 'Fell 10–33%', 'About the same (within 10%)', 'Rose 10–50%', 'Rose 50–100%', 'More than doubled'];
 // Admission rate: yellow (lower) to dark purple (higher). Each step is darker than the last, so the order reads by
 // lightness alone, including for color-blind readers (adjacent steps checked under protanopia, deuteranopia and
 // tritanopia). Dark mode stops at a lighter purple so the darkest step still shows against the dark page.
@@ -529,10 +584,10 @@ const DIV_LIGHT = ['#0b5d2a', '#2a904b', '#87c293', '#efefef', '#bda5da', '#8c64
 const DIV_DARK  = ['#1d6835', '#399d57', '#91cb9c', '#e6e6e6', '#c6aee4', '#9970c4', '#6c3c9a'];
 const seqRamp = () => isDark() ? SEQ_DARK : SEQ_LIGHT;
 const divRamp = () => isDark() ? DIV_DARK : DIV_LIGHT;
-const MULTS = [0.25, 0.5, 0.8, 1.25, 2, 4];
+const MULTS = [0.25, 0.5, 0.8, 1.2, 2, 4];
 const TIER_LABEL = { good: 'Good data', limited: 'Limited data', none: 'Too little data' };
 
-const S = { view: 'rate', sex: 'a', race: 'all', sel: null, win: LAST, start: 1991, end: LAST, smooth: true, log: false, note: '', groupNote: '',
+const S = { view: 'rate', sex: 'a', race: 'all', sel: null, win: LAST3, start: 1991, end: LAST3, smooth: true, log: false, note: '', groupNote: '', span: 3, range: 'all', showNums: false,
   lines: 'places', gplace: 'SD', showUS: true,
   picks: [{ id: '46099', slot: 0 }, { id: '46103', slot: 1 }, { id: '46013', slot: 2 }] };
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
@@ -541,8 +596,8 @@ const isDark = () => document.documentElement.dataset.theme === 'dark' || (docum
 const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
 const pct = n => n == null ? '—' : (n > 0 && n < 0.005 ? '<1%' : Math.round(n * 100) + '%');
 function nice(x) { if (x < 100) return Math.round(x); const p = Math.pow(10, Math.floor(Math.log10(x)) - 2); return Math.round(x / p) * p; }
-const winLabel = s => `${s}–${String(s + 2).slice(2)}`;
-const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const winLabel = s => S.span === 1 ? String(s) : `${s}–${String(s + 2).slice(2)}`;
+const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1];   // serial comma
 const key = (s = S.sex, r = S.race) => `${s}.${r}`;
 // "Everyone", "Women", "Native American people", "Native American women"
 function groupLabel(s = S.sex, r = S.race) {
@@ -585,12 +640,12 @@ function popOf(f, k, i) {
   C.US = { n: 'United States', A: USD.A, P: USD.P, tb: YRS.map(() => 0), ov: [], ns: null, tr: false };
 })();
 // How many states the U.S. figure covers in a 3-year period, e.g. "32–35"
-function usStates(a) { const ns = [a, a + 1, a + 2].map(y => USD.states[y - Y0]).filter(n => n > 0); const lo = Math.min(...ns), hi = Math.max(...ns); return lo === hi ? String(lo) : `${lo}–${hi}`; }
+function usStates(a) { const ns = []; for (let y = a; y < a + S.span; y++) ns.push(USD.states[y - Y0]); ns.splice(0, ns.length, ...ns.filter(n => n > 0)); const lo = Math.min(...ns), hi = Math.max(...ns); return lo === hi ? String(lo) : `${lo}–${hi}`; }
 // States' own totals to BJS (National Prisoner Statistics), everyone: South Dakota and the U.S.
 function npsWin(a) {
   let s = 0, sp = 0, u = 0, up = 0, n = 0;
-  for (let y = a; y <= a + 2; y++) { const i = y - Y0, N = USD.nps; if (N.sd[i] != null && N.sdP[i] && N.us[i] != null && N.usP[i]) { s += N.sd[i]; sp += N.sdP[i]; u += N.us[i]; up += N.usP[i]; n++; } }
-  return n >= 2 ? { sd: s / sp * 1e5, us: u / up * 1e5 } : null;
+  for (let y = a; y <= a + S.span - 1; y++) { const i = y - Y0, N = USD.nps; if (N.sd[i] != null && N.sdP[i] && N.us[i] != null && N.usP[i]) { s += N.sd[i]; sp += N.sdP[i]; u += N.us[i]; up += N.usP[i]; n++; } }
+  return n >= MINY() ? { sd: s / sp * 1e5, us: u / up * 1e5 } : null;
 }
 // The U.S. change covers the states with county records in each period, which differ, so say how many
 function usTrendNote(k) {
@@ -599,7 +654,7 @@ function usTrendNote(k) {
   const sa = usStates(S.start), sb = usStates(S.end);
   return `<p class="tnote">U.S. = the same county records, summed over the states that have them: ${sa} states in ${winLabel(S.start)}${sa === sb ? ' and the same number' : `, ${sb}`} in ${winLabel(S.end)}. The set of states changes, so part of the U.S. change can come from which states are included.</p>`;
 }
-function timesWords(r) { return r >= 1.1 ? `about ${r < 10 ? r.toFixed(1) : Math.round(r)}× the U.S. rate` : r >= 0.9 ? 'about the same as the U.S. rate' : `${Math.round(r * 100)}% of the U.S. rate`; }
+function timesWords(r) { return r >= 2 ? `about ${fmt(Math.round(r * 10) * 10)}% of the U.S. rate` : r > 1.1 ? `${Math.round(r * 100)}% of the U.S. rate` : r >= 0.9 ? 'about the same as the U.S. rate' : `${Math.round(r * 100)}% of the U.S. rate`; }
 // The comparison shown in the statewide panel
 function usBlock(k, a) {
   const u = win('US', k, a), sd = win('SD', k, a);
@@ -617,20 +672,20 @@ function usBlock(k, a) {
 // some of them of people who live elsewhere, would produce rates that mean nothing.
 const MIN_POP = 100;
 const WC = new Map();
-function win(f, k, a, b = a + 2) {
+function win(f, k, a, b = a + S.span - 1) {
   const ck = `${f}|${k}|${a}|${b}`; if (WC.has(ck)) return WC.get(ck);
   const c = C[f], A = c.A[k]; let off = 0, pop = 0, n = 0; const blank = [];
   for (let y = a; y <= b; y++) {
     const i = y - Y0, v = A[i], p = popOf(f, k, i);
     if (v != null && p != null && p > 0) { off += v; pop += p; n++; if (c.tb[i]) blank.push(y); }
   }
-  const avgPop = n ? pop / n : 0, tiny = n >= 2 && avgPop < MIN_POP;   // too few residents in the group for a rate
-  const tier = (n < 2 || tiny) ? 'none' : (c.tr || off < 10) ? 'limited' : 'good';
+  const avgPop = n ? pop / n : 0, tiny = n >= MINY() && avgPop < MIN_POP;   // too few residents in the group for a rate
+  const tier = (n < MINY() || tiny) ? 'none' : (c.tr || off < 10) ? 'limited' : 'good';
   const r = { off, pop, n, blank, avgPop, tiny, tier, tribal: c.tr, small: tier !== 'none' && off < 10, rate: tier !== 'none' ? off / pop * 1e5 : null };
   WC.set(ck, r); return r;
 }
 // Race groups for one sex, pooled over the years that have a race split
-function demo(f, s, a, b = a + 2) {
+function demo(f, s, a, b = a + S.span - 1) {
   const c = C[f], cnt = {}, pop = {}; RG.forEach(r => { cnt[r] = 0; pop[r] = 0; }); let n = 0;
   for (let y = a; y <= b; y++) {
     const i = y - Y0;
@@ -638,27 +693,27 @@ function demo(f, s, a, b = a + 2) {
     const ps = RG.map(r => popOf(f, `${s}.${r}`, i)); if (ps.some(p => p == null)) continue;
     n++; RG.forEach((r, j) => { cnt[r] += c.A[`${s}.${r}`][i]; pop[r] += ps[j]; });
   }
-  if (n < 2) return null;
+  if (n < MINY()) return null;
   const tc = RG.reduce((t, r) => t + cnt[r], 0), tp = RG.reduce((t, r) => t + pop[r], 0);
   return { n, tc, rows: RG.map(r => ({ r, cnt: cnt[r], share: tc ? cnt[r] / tc : null, popShare: tp ? pop[r] / tp : null, rate: r === 'oth' || pop[r] / n < MIN_POP ? null : cnt[r] / pop[r] * 1e5, tiny: r !== 'oth' && pop[r] / n < MIN_POP })) };
 }
 // Men and women for one race group
-function sexSplit(f, r, a, b = a + 2) {
+function sexSplit(f, r, a, b = a + S.span - 1) {
   const c = C[f]; let m = 0, w = 0, pm = 0, pw = 0, n = 0;
   for (let y = a; y <= b; y++) {
     const i = y - Y0, vm = c.A[`m.${r}`][i], vf = c.A[`f.${r}`][i], qm = popOf(f, `m.${r}`, i), qf = popOf(f, `f.${r}`, i);
     if (vm == null || vf == null || qm == null || qf == null) continue;
     m += vm; w += vf; pm += qm; pw += qf; n++;
   }
-  if (n < 2) return null;
+  if (n < MINY()) return null;
   return { n, m, w, rm: pm / n >= MIN_POP ? m / pm * 1e5 : null, rw: pw / n >= MIN_POP ? w / pw * 1e5 : null, shareW: (m + w) ? w / (m + w) : null };
 }
 const stateRate = (k = key(), a = S.win) => win('SD', k, a).rate;
 // Statewide rate without the nine reservation counties
-function winExcl(k, a, b = a + 2) {
+function winExcl(k, a, b = a + S.span - 1) {
   let o = 0, p = 0, n = new Set();
   FIPS.forEach(f => { if (C[f].tr) return; for (let y = a; y <= b; y++) { const i = y - Y0, v = C[f].A[k][i], q = popOf(f, k, i); if (v != null && q) { o += v; p += q; n.add(y); } } });
-  return n.size >= 2 && p > 0 ? o / p * 1e5 : null;
+  return n.size >= MINY() && p > 0 ? o / p * 1e5 : null;
 }
 function thresholds() { const s = stateRate(); return s == null ? null : MULTS.map(k => nice(s * k)); }
 function binOf(rate) { const t = thresholds(); let i = 0; while (i < t.length && rate >= t[i]) i++; return i; }
@@ -668,10 +723,11 @@ function relToState(rate, k = key(), a = S.win) {
   if (r === 0) return 'no admissions counted';
   if (r < 0.9) return `${Math.round(r * 100)}% of the statewide rate`;
   if (r <= 1.1) return 'about the statewide rate';
-  return `about ${r < 3 ? Math.round(r * 10) / 10 : Math.round(r)}× the statewide rate`;
+  if (r < 2) return `${Math.round(r * 100)}% of the statewide rate`;   // whole percents up to 200%, so the color cutoffs read clearly
+  return `about ${fmt(Math.round(r * 10) * 10)}% of the statewide rate`;
 }
 // The first 3-year period with a statewide rate for this group
-function firstWin(k = key()) { for (let a = Y0; a <= LAST; a++) if (win('SD', k, a).rate != null) return a; return LAST; }
+function firstWin(k = key()) { for (let a = Y0; a <= LASTY(); a++) if (win('SD', k, a).rate != null) return a; return LASTY(); }
 
 // Why a year can't be used for this group and place
 function yearGap(f, k, y) {
@@ -685,7 +741,7 @@ function yearGap(f, k, y) {
   if (C[f].A[k][i] == null) return s !== 'a' ? `sex was not recorded for this county in ${y}` : `race was not recorded for this county in ${y}`;
   return null;
 }
-function gapReasons(f, k, a, b = a + 2) {
+function gapReasons(f, k, a, b = a + S.span - 1) {
   const m = new Map();
   for (let y = a; y <= b; y++) { const g = yearGap(f, k, y); if (g) { if (!m.has(g)) m.set(g, []); m.get(g).push(y); } }
   return [...m.keys()];
@@ -693,9 +749,9 @@ function gapReasons(f, k, a, b = a + 2) {
 const tinyText = (k, avg) => `Too few residents: only about ${fmt(avg)} ${popLabel(k[0], k.slice(2))} live here, under the ${MIN_POP} needed for a rate. A handful of admissions, some of people who live elsewhere, would give a rate that means little.`;
 function whyLimited(f, k, a, w) {
   const R = [];
-  if (w.tier === 'none') { R.push(w.tiny ? tinyText(k, w.avgPop) : `Fewer than 2 usable years in ${winLabel(a)}: ${listAnd(gapReasons(f, k, a))}.`); return R; }
+  if (w.tier === 'none') { R.push(w.tiny ? tinyText(k, w.avgPop) : S.span === 1 ? `No usable data for ${a}: ${listAnd(gapReasons(f, k, a))}.` : `Fewer than 2 usable years in ${winLabel(a)}: ${listAnd(gapReasons(f, k, a))}.`); return R; }
   if (w.tribal) R.push(`Reservation county: most residents are Native American (${pct(C[f].ns)}), and the county overlaps the ${C[f].ov.map(o => o[0]).join(' and ')} Reservation as the Census maps it. Cases in tribal or federal court are not counted, so this rate leaves out ${DIMINISHED[f] ? 'some' : 'much'} of the incarceration of residents.`);
-  if (w.small) R.push(`Small numbers: ${w.off < 0.5 ? 'no admissions' : 'about ' + fmt(w.off) + ' admissions'} of ${groupLower(k[0], k.slice(2))} in these years. A few people move the rate a lot.`);
+  if (w.small) R.push(`Small numbers: ${w.off < 0.5 ? 'no admissions' : 'about ' + fmt(w.off) + ' admissions'} of ${groupLower(k[0], k.slice(2))} in ${S.span === 1 ? a : 'these years'}. A few people move the rate a lot.`);
   return R;
 }
 const whyBox = (f, k, a, w) => w.tier === 'good' ? '' : `<div class="why"><b>${w.tier === 'none' ? 'Too little data' : 'Limited data'}${w.tier === 'none' ? ':' : ' because:'}</b><ul>${whyLimited(f, k, a, w).map(r => `<li>${r}</li>`).join('')}</ul></div>`;
@@ -710,12 +766,12 @@ function change(f, k = key(), s = S.start, e = S.end) {
 function changeBin(r) { let i = 0; while (i < CH.length && r >= CH[i]) i++; return i; }
 function changeWords(r) {
   const pc = Math.round((r - 1) * 100);
-  if (r >= 0.9 && r < 1.111) return `About the same (${pc >= 0 ? '+' : '−'}${Math.abs(pc)}%)`;
+  if (r >= 0.9 && r < 1.1) return `About the same (${pc >= 0 ? '+' : '−'}${Math.abs(pc)}%)`;
   return pc > 0 ? `Rose ${pc}%` : `Fell ${-pc}%`;
 }
 function arrow(r) {
   const pc = Math.round((r - 1) * 100); if (pc === 0) return '';
-  const cls = r >= 1.111 ? 'up' : r < 0.9 ? 'down' : 'flat';
+  const cls = r >= 1.1 ? 'up' : r < 0.9 ? 'down' : 'flat';
   return `<span class="arw ${cls}" aria-hidden="true">${pc > 0 ? '▲' : '▼'}</span>`;
 }
 function changeCell(a, b) {
@@ -765,6 +821,7 @@ const gCounties = el('g', {}, svg);
 const gHatch = el('g', { 'pointer-events': 'none' }, svg);
 el('path', { d: GEO.state, class: 'state-line' }, svg);
 const gPicks = el('g', { 'pointer-events': 'none' }, svg);
+const gNums = el('g', { 'pointer-events': 'none' }, svg);
 const shapes = [];
 GEO.counties.forEach(c => {
   const p = el('path', { d: c.d, class: 'county', tabindex: 0, role: 'button' }, gCounties);
@@ -791,7 +848,7 @@ function paint() {
     s.p.setAttribute('fill', fc);
     let tier, label;
     if (S.view === 'trend') { const ch = change(s.id); tier = ch.tier; label = `${countyName(s.id)}: ${tier === 'none' ? 'not enough data to compare' : changeWords(ch.ratio)}`; }
-    else { const w = win(s.id, key(), S.win); tier = w.tier; label = `${countyName(s.id)}: ${w.rate == null ? 'not enough data' : fmt(w.rate) + ' per 100,000'}; ${TIER_LABEL[tier]}`; }
+    else { const w = win(s.id, key(), S.win); tier = w.tier; label = `${countyName(s.id)}: ${w.rate == null ? 'not enough data' : fmt(w.rate) + ' per 100,000'}. ${TIER_LABEL[tier]}`; }
     s.p.setAttribute('aria-label', label);
     s.h.style.display = tier === 'limited' ? '' : 'none';
     s.h.setAttribute('fill', isLightFill(fc) ? 'url(#hatchOnLight)' : 'url(#hatchOnDark)');
@@ -814,7 +871,29 @@ function paint() {
     el('path', { d, fill: 'none', stroke: pickColor(p), 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-dasharray': pickDash(p) || 'none' }, gPicks);
   });
   const gn = document.getElementById('groupNote'); gn.hidden = !S.groupNote; gn.textContent = S.groupNote;
+  renderNums();
   renderLegend(); renderPanel(); renderTable(); renderChart();
+}
+// Rate numbers on the map: each county's rate at its middle, larger counties first; a number that would overlap
+// another moves just below, above, right or left, and is left off if there is no room (it stays in the tooltip and panel)
+function renderNums() {
+  gNums.textContent = '';
+  if (!S.showNums || S.view !== 'rate') return;
+  const boxes = [], box = t => { try { const b = t.getBBox(); return { x: b.x - 1, y: b.y - 1, w: b.width + 2, h: b.height + 2 }; } catch (e) { return null; } };
+  const hits = a => boxes.some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+  const last = YRS.length - 1, size = f => popOf(f, 'a.all', last) || 0;
+  GEO.counties.slice().sort((a, b) => size(b.fips) - size(a.fips)).forEach(c => {
+    const w = win(c.fips, key(), S.win); if (w.rate == null) return;
+    const [x, y] = c.c;
+    const t = el('text', { x, y: y + 4, class: 'rate-num' }, gNums); t.textContent = fmt(w.rate);
+    let b = box(t);
+    if (b && hits(b)) {
+      const dx = b.w / 2 + 6, tries = [[0, 12], [0, -12], [dx, 0], [-dx, 0], [0, 22], [0, -22]];
+      for (const [ox, oy] of tries) { t.setAttribute('x', x + ox); t.setAttribute('y', y + 4 + oy); const nb = box(t); if (nb && !hits(nb)) { b = nb; break; } }
+      if (hits(b = box(t) || b)) { t.remove(); return; }
+    }
+    if (b) boxes.push(b);
+  });
 }
 
 // ----- tooltip -----
@@ -850,19 +929,19 @@ function renderLegend() {
   const lim = `<li>${swatch(limFill, isLightFill(limFill) ? 'hatchOnLight' : 'hatchOnDark')}Striped = limited data (small numbers, or a mostly Native county that overlaps a reservation)</li>`;
   if (S.view === 'trend') {
     const st = change('SD');
-    L.innerHTML = `<h2>Change in prison admission rate, ${groupLower()}: ${winLabel(S.start)} average vs. ${winLabel(S.end)} average</h2>
+    L.innerHTML = `<h2>Change in prison admission rate, ${groupLower()}: ${S.span === 1 ? `${S.start} vs. ${S.end}` : `${winLabel(S.start)} average vs. ${winLabel(S.end)} average`}</h2>
       <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span>${CH_WORDS[i]}</span></li>`).join('')}</ul>
       <ul>${lim}<li>${swatch('url(#nodata)')}No comparison: too little data, or no admissions in the earlier period</li></ul>`;
     cav.textContent = st.tier === 'none' ? 'Purple = rose, green = fell. No statewide comparison for these periods and this group.' : `Purple = rose, green = fell. South Dakota: ${changeWords(st.ratio).toLowerCase()} (${fmt(st.A.rate)} → ${fmt(st.B.rate)} per 100,000 ${popLabel()}).`;
     return;
   }
   const t = thresholds();
-  if (!t) { L.innerHTML = `<h2>${groupLabel()}, ${winLabel(S.win)}</h2><ul><li>${swatch('url(#nodata)')}No data for this group in these years</li></ul>`; cav.textContent = ''; return; }
-  const ranges = ['Under ' + fmt(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmt(v)}–${fmt(t[i + 1])}`)).concat([fmt(t[t.length - 1]) + ' or more']);
-  const words = ['Much lower', 'Lower', 'Somewhat lower', 'About the same', 'Somewhat higher', 'Higher', 'Much higher'];
-  const notes = ['under ¼ of statewide', '¼ to ½ of statewide', '½ to 0.8×', '0.8× to 1.25×', '1.25× to 2×', '2× to 4×', 'over 4× statewide'];
+  if (!t) { L.innerHTML = `<h2>${groupLabel()}, ${winLabel(S.win)}</h2><ul><li>${swatch('url(#nodata)')}No data for this group in ${S.span === 1 ? 'this year' : 'these years'}</li></ul>`; cav.textContent = ''; return; }
+  const ranges = ['under ' + fmt(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmt(v)}–${fmt(t[i + 1])}`)).concat([fmt(t[t.length - 1]) + ' or more']);
+  const words = ['Much lower', 'Lower', 'Somewhat lower', 'Near statewide', 'Somewhat higher', 'Higher', 'Much higher'];
+  const notes = ['under 25% of statewide', '25% to 50% of statewide', '50% to 80%', '80% to 120%', '120% to 200%', '200% to 400%', 'over 400% of statewide'];
   L.innerHTML = `<h2>${groupLabel()}: prison admissions per 100,000 ${popLabel()} per year, ${winLabel(S.win)}, compared with the statewide rate (${fmt(stateRate())})</h2>
-    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}</b> ${ranges[i]} <span class="note">— ${notes[i]}</span></span></li>`).join('')}</ul>
+    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}:</b> ${ranges[i]} <span class="note">(${notes[i]})</span></span></li>`).join('')}</ul>
     <ul>${lim}<li>${swatch('url(#nodata)')}Too little data</li></ul>`;
   cav.textContent = 'Yellow = lower than the statewide rate for the same group. Darker purple = higher. Counties are where people were convicted, not where they live.';
 }
@@ -895,12 +974,12 @@ function demoTable(f, a) {
   const { s, d, note } = demoFor(f, a);
   if (!d) return `<h4>Who was admitted</h4><p class="tnote">Race is not available for ${winLabel(a)}${a < 1991 ? ' (not recorded until 1991)' : ''}.</p>`;
   const nat = d.rows.find(x => x.r === 'nat'), wht = d.rows.find(x => x.r === 'wht');
-  const disp = nat.rate != null && wht.rate > 0 && nat.cnt >= 10 && wht.cnt >= 10 ? `<p class="tnote">The Native American rate is <b>${(nat.rate / wht.rate).toFixed(1)}×</b> the White rate.</p>` : '';
+  const disp = nat.rate != null && wht.rate > 0 && nat.cnt >= 10 && wht.cnt >= 10 ? `<p class="tnote">The Native American rate is <b>${(nat.rate / wht.rate).toFixed(1)} times</b> the White rate.</p>` : '';
   return `<h4>Who was admitted${s !== 'a' ? `: ${s === 'm' ? 'men' : 'women'}` : ''}</h4>
     <table class="cmp demo"><caption class="sr">Race groups: share of admissions, share of residents ages 15–64, and admissions per 100,000</caption>
     <thead><tr><th><span class="sr">Group</span></th><th class="num">Share of admissions</th><th class="num">Share of residents</th><th class="num">Rate</th></tr></thead>
     <tbody>${d.rows.map(x => `<tr${x.r === 'oth' ? ' class="dim"' : ''}><th scope="row">${RACE_NAME[x.r]}</th><td class="num">${pct(x.share)}</td><td class="num">${pct(x.popShare)}</td><td class="num">${x.r === 'oth' ? '—' : fmt(x.rate)}</td></tr>`).join('')}</tbody></table>
-    <p class="tnote">Residents ages 15–64. Rate = admissions per 100,000 per year. About ${fmt(d.tc)} admissions in ${d.n} years${d.n < 3 ? ' with data' : ''}.${d.rows.some(x => x.r !== 'oth' && x.cnt > 0 && x.cnt < 10 && !x.tiny) ? ' Groups with fewer than 10 admissions have unstable rates.' : ''}${d.rows.some(x => x.tiny) ? ` “—” = fewer than ${MIN_POP} residents in the group, too few for a rate.` : ''}</p>${disp}${note ? `<p class="tnote">${note}</p>` : ''}`;
+    <p class="tnote">Residents ages 15–64. Rate = admissions per 100,000 per year. About ${fmt(d.tc)} admissions in ${S.span === 1 ? a : `${d.n} years${d.n < 3 ? ' with data' : ''}`}.${d.rows.some(x => x.r !== 'oth' && x.cnt > 0 && x.cnt < 10 && !x.tiny) ? ' Groups with fewer than 10 admissions have unstable rates.' : ''}${d.rows.some(x => x.tiny) ? ` “—” = fewer than ${MIN_POP} residents in the group, too few for a rate.` : ''}</p>${disp}${note ? `<p class="tnote">${note}</p>` : ''}`;
 }
 function sexTable(f, a) {
   const { r, d, note } = sexFor(f, a);
@@ -941,7 +1020,7 @@ function renderPanel() {
   const head = f === 'SD' ? `<h3>South Dakota</h3><p class="kind">${groupLabel()}, ${winLabel(S.win)}. Click a county for its details.</p>`
     : `${BACK}<h3>${countyName(f)}</h3><p class="kind">${groupLabel()}, ${winLabel(S.win)} · <span class="pill">${TIER_LABEL[w.tier]}</span></p>`;
   const rate = w.rate == null ? `<div class="big">No rate</div>`
-    : `<div class="big">${fmt(w.rate)} <small>per 100,000 per year</small></div><p class="muted">${f === 'SD' ? '' : relToState(w.rate) + ' · '}about ${fmt(w.off)} admissions in ${w.n} years</p>`;
+    : `<div class="big">${fmt(w.rate)} <small>per 100,000 per year</small></div><p class="muted">${f === 'SD' ? '' : relToState(w.rate) + ' · '}about ${fmt(w.off)} admissions in ${S.span === 1 ? S.win : `${w.n} years`}</p>`;
   P.innerHTML = `${head}${rate}<p class="tnote">Prison admissions per 100,000 ${popLabel()}.</p>${f === 'SD' ? usBlock(k, S.win) : whyBox(f, k, S.win, w)}
     ${[smallPopNote(f, k, [w])].filter(Boolean).concat(placeFlags(f, w)).map(x => `<div class="flag">${x}</div>`).join('')}
     ${demoTable(f, S.win)}${sexTable(f, S.win)}
@@ -977,7 +1056,7 @@ function renderTrendPanel(P) {
   const k = key();
   if (!S.sel) {
     const st = change('SD'), c = { up: 0, down: 0, flat: 0, none: 0 };
-    FIPS.forEach(f => { const ch = change(f); if (ch.tier === 'none') c.none++; else if (ch.ratio >= 1.111) c.up++; else if (ch.ratio < 0.9) c.down++; else c.flat++; });
+    FIPS.forEach(f => { const ch = change(f); if (ch.tier === 'none') c.none++; else if (ch.ratio >= 1.1) c.up++; else if (ch.ratio < 0.9) c.down++; else c.flat++; });
     P.innerHTML = `<h3>Change over time</h3><p class="kind">${groupLabel()}, ${winLabel(S.start)} vs. ${winLabel(S.end)}. Click counties to add them to the chart.</p>
       ${st.tier === 'none' ? '<div class="big">No comparison</div>' : `<div class="big">${arrow(st.ratio)}${changeWords(st.ratio)}</div>`}
       <h4>Rate per 100,000 per year</h4>${cmpHead('Rate per 100,000 per year')}${cmpRow('South Dakota', st.A.rate, st.B.rate, true)}${cmpRow('United States<span class="lab2">same records</span>', win('US', k, S.start).rate, win('US', k, S.end).rate)}</tbody></table>
@@ -1011,7 +1090,7 @@ function renderTrendPanel(P) {
 const statTile = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
 
 // ----- table view -----
-let sortKey = 'name', sortDir = 1;
+let sortKey = 'name', sortDir = 1, TABLE = null;   // TABLE: what the table shows, for the CSV download
 function renderTable() {
   const T = document.getElementById('datatable');
   const sortRows = (rows, numeric) => rows.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });
@@ -1029,6 +1108,10 @@ function renderTable() {
   }
   if (!cols.some(c => c[0] === sortKey)) { sortKey = 'name'; sortDir = 1; }
   sortRows(rows);
+  const r0 = v => v == null ? null : Math.round(v);
+  TABLE = { file: S.view === 'trend' ? `south-dakota-prison-admissions-change-${groupLabel().toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${winLabel(S.start).replace('–', '-')}-vs-${winLabel(S.end).replace('–', '-')}` : `south-dakota-prison-admissions-${winLabel(S.win).replace('–', '-')}`,
+    head: cols.map(c => c[0] === 'c' ? 'Change (%)' : c[2] ? `${c[1]} per 100,000` : c[1]),
+    rows: rows.map(r => cols.map(c => c[0] === 'c' ? (r.c == null ? null : Math.round((r.c - 1) * 1000) / 10) : c[2] ? r0(r[c[0]]) : r[c[0]])) };
   const cell = (c, v) => c === 'name' || c === 'q' ? v : c === 'c' ? (v == null ? '—' : (v >= 1 ? '+' : '−') + Math.abs(Math.round((v - 1) * 100)) + '%') : fmt(v);
   T.innerHTML = `<caption class="muted" style="text-align:left;padding-bottom:6px">${cap}</caption><thead><tr>${cols.map(c => th(c[0], c[1], c[2])).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] ? 'num' : ''}">${cell(c[0], r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`;
@@ -1090,26 +1173,29 @@ function renderChips() {
   if (clr) clr.addEventListener('click', () => { S.picks = []; S.sel = null; S.note = ''; paint(); c.focus(); });
   c.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.picks.splice(+b.dataset.rm, 1); S.note = ''; paint(); }));
 }
-function renderChart() {
+function renderChart(forceW) {
   const sec = document.getElementById('trendSection');
   sec.hidden = S.view !== 'trend'; if (sec.hidden) return;
   renderChips();
   const k = key();
-  const W = Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
+  const W = forceW || Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
+  const xr = S.range === 'cmp' ? [S.start, Math.max(S.end + S.span - 1, S.start + 1)] : [Y0, YN], span = xr[1] - xr[0];
+  const inR = i => YRS[i] >= xr[0] && YRS[i] <= xr[1];
+  const yrs = `${xr[0]}–${xr[1]}`;
   const narrow = W < 640;
   const ser = S.lines !== 'places' ? groupSeries(narrow) : [
     { label: narrow ? 'SD' : 'South Dakota', full: 'South Dakota', vals: series('SD', k, S.smooth), color: 'var(--text-primary)', w: 3 },
     ...S.picks.map(p => ({ label: C[p.id].n, full: countyName(p.id), vals: series(p.id, k, S.smooth), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
   ];
   const where = S.gplace === 'SD' ? 'South Dakota' : countyName(S.gplace);
-  document.getElementById('chartTitle').textContent = S.lines === 'race' ? `${where}: prison admissions by race${S.sex !== 'a' ? `, ${S.sex === 'm' ? 'men' : 'women'}` : ''}, per 100,000 residents ages 15–64 in each group, ${Y0}–${YN}`
-    : S.lines === 'sex' ? `${where}: prison admissions of men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents ages 15–64 in each group, ${Y0}–${YN}`
-    : `${groupLabel()}: prison admissions per 100,000 ${popLabel()}, ${Y0}–${YN}`;
+  document.getElementById('chartTitle').textContent = S.lines === 'race' ? `${where}: prison admissions by race${S.sex !== 'a' ? `, ${S.sex === 'm' ? 'men' : 'women'}` : ''}, per 100,000 residents ages 15–64 in each group, ${yrs}`
+    : S.lines === 'sex' ? `${where}: prison admissions of men and women${S.race !== 'all' ? ` (${RACE_NAME[S.race]})` : ''}, per 100,000 residents ages 15–64 in each group, ${yrs}`
+    : `${groupLabel()}: prison admissions per 100,000 ${popLabel()}, ${yrs}`;
   const svgc = document.getElementById('chart'); svgc.innerHTML = '';
   const Hh = narrow ? 360 : 420, mt = 30, mb = 34;
   // Right margin fits the longest end label (14px key + gaps), within limits
   const meas = el('text', { class: 'endlab', x: 0, y: -50 }, svgc), mrMax = narrow ? W * 0.38 : 290;
-  const labW = () => Math.max(0, ...ser.map(s => { const last = s.vals.map((v, i) => v != null ? i : -1).reduce((a, b) => Math.max(a, b), -1); meas.textContent = s.label + (last >= 0 && YRS[last] < YN ? ` (’${String(YRS[last]).slice(2)})` : ''); return meas.getComputedTextLength(); }));
+  const labW = () => Math.max(0, ...ser.map(s => { const last = s.vals.map((v, i) => v != null && inR(i) ? i : -1).reduce((a, b) => Math.max(a, b), -1); meas.textContent = s.label + (last >= 0 && YRS[last] < xr[1] ? ` (’${String(YRS[last]).slice(2)})` : ''); return meas.getComputedTextLength(); }));
   let lw = labW();
   // A long county name won't fit beside the chart on a phone: label its lines "Co. White" etc. (the county is named above the chart)
   if (S.lines !== 'places' && S.gplace !== 'SD' && 34 + lw > mrMax) { ser.forEach(s => { if (!s.us) s.label = `Co. ${s.short}`; }); lw = labW(); }
@@ -1117,10 +1203,11 @@ function renderChart() {
   const mr = Math.round(Math.min(mrMax, Math.max(narrow ? 96 : 150, 34 + lw)));
   let ml = narrow ? 44 : 58;
   svgc.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-  const x = y => ml + (y - Y0) / (YN - Y0) * (W - ml - mr);
-  const pos = ser.flatMap(s => s.vals.filter(v => v != null && v > 0));
+  const x = y => ml + (y - xr[0]) / span * (W - ml - mr);
+  const xc = v => Math.max(ml, Math.min(W - mr, v));   // keep the shaded periods inside the plot
+  const pos = ser.flatMap(s => s.vals.filter((v, i) => inR(i) && v != null && v > 0));
   const useLog = S.log && pos.length > 0;
-  let yy, ticks;
+  let yy, ticks, ymin = 0;
   if (useLog) {
     const LT = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
     const mn = Math.min(...pos), mx = Math.max(...pos);
@@ -1128,34 +1215,46 @@ function renderChart() {
     ticks = LT.filter(v => v >= y0 && v <= y1);
     yy = v => mt + (1 - (Math.log(v) - Math.log(y0)) / (Math.log(y1) - Math.log(y0) || 1)) * (Hh - mt - mb);
   } else {
-    let ymax = Math.max(1, ...ser.flatMap(s => s.vals.filter(v => v != null)));
-    const step = niceStep(ymax / 4); ymax = Math.ceil(ymax / step) * step;
-    ticks = []; for (let v = 0; v <= ymax + 1e-9; v += step) ticks.push(v);
-    yy = v => mt + (1 - v / ymax) * (Hh - mt - mb);
+    // Fit the axis to the lines. Keep zero when the lowest line is under 40% of the highest; otherwise start near the
+    // lowest value so the lines aren't squeezed. A floor on the span (20% of the top value) keeps small wiggles from being magnified.
+    const vals = ser.flatMap(s => s.vals.filter((v, i) => inR(i) && v != null));
+    const hi = Math.max(1, ...vals), lo = vals.length ? Math.min(...vals) : 0;
+    let ymax, step;
+    if (lo < 0.4 * hi) { step = niceStep(hi / 4); ymin = 0; ymax = Math.ceil(hi / step) * step; }
+    else {
+      const sp = Math.max(hi - lo, 0.2 * hi), pad = 0.15 * sp;
+      step = niceStep((sp + 2 * pad) / 4);
+      ymin = Math.max(0, Math.floor((lo - pad) / step) * step); ymax = Math.ceil((hi + pad) / step) * step;
+    }
+    ticks = []; for (let v = ymin; v <= ymax + 1e-9; v += step) ticks.push(v);
+    yy = v => mt + (1 - (v - ymin) / (ymax - ymin)) * (Hh - mt - mb);
   }
   ml = Math.max(ml, 14 + 7.4 * Math.max(...ticks.map(v => fmt(v).length)));
   const ok = v => v != null && (!useLog || v > 0);
-  const peaks = ser.map(s => Math.max(0, ...s.vals.filter(v => v != null))).filter(v => v > 0);
+  const peaks = ser.map(s => Math.max(0, ...s.vals.filter((v, i) => inR(i) && v != null))).filter(v => v > 0);
   const spread = peaks.length > 1 ? Math.max(...peaks) / Math.min(...peaks) : 1;
-  [[S.start, S.start + 2, winLabel(S.start)], [S.end, S.end + 2, winLabel(S.end)]].forEach(([a, b, lab]) => {
-    el('rect', { x: x(a - 0.5), y: mt, width: x(b + 0.5) - x(a - 0.5), height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
-    const tx = el('text', { x: (x(a - 0.5) + x(b + 0.5)) / 2, y: mt - 9, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = lab;
+  [[S.start, S.start + S.span - 1, winLabel(S.start)], [S.end, S.end + S.span - 1, winLabel(S.end)]].forEach(([a, b, lab]) => {
+    const b0 = xc(x(a - 0.5)), b1 = xc(x(b + 0.5));
+    el('rect', { x: b0, y: mt, width: b1 - b0, height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
+    const tx = el('text', { x: (b0 + b1) / 2, y: mt - 9, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = lab;
   });
   ticks.forEach((v, j) => {
     el('line', { x1: ml, x2: W - mr, y1: yy(v), y2: yy(v), stroke: j === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }, svgc);
     const tx = el('text', { x: ml - 8, y: yy(v) + 4, class: 'ax', 'text-anchor': 'end' }, svgc); tx.textContent = fmt(v);
   });
-  for (let y = Y0; y <= YN; y += narrow ? 10 : 5) {
+  const tstep = span > 20 ? (narrow ? 10 : 5) : span > 10 ? (narrow ? 5 : 2) : (narrow ? 2 : 1);
+  for (let y = xr[0] === Y0 ? Y0 : Math.ceil(xr[0] / tstep) * tstep; y <= xr[1]; y += tstep) {
     el('line', { x1: x(y), x2: x(y), y1: Hh - mb, y2: Hh - mb + 5, stroke: 'var(--axis)' }, svgc);
     const tx = el('text', { x: x(y), y: Hh - mb + 21, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = y;
   }
   ser.forEach(s => {
     let d = '', pen = false;
-    s.vals.forEach((v, i) => { if (!ok(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(YRS[i]).toFixed(1) + ',' + yy(v).toFixed(1); pen = true; });
+    const okr = i => i >= 0 && i < s.vals.length && inR(i) && ok(s.vals[i]);
+    s.vals.forEach((v, i) => { if (!okr(i)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(YRS[i]).toFixed(1) + ',' + yy(v).toFixed(1); pen = true; });
     el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash || 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svgc);
-    s.vals.forEach((v, i) => { if (ok(v) && (i === 0 || !ok(s.vals[i - 1])) && (i === s.vals.length - 1 || !ok(s.vals[i + 1]))) el('circle', { cx: x(YRS[i]), cy: yy(v), r: 3.5, fill: s.color }, svgc); });
+    s.vals.forEach((v, i) => { if (okr(i) && !okr(i - 1) && !okr(i + 1)) el('circle', { cx: x(YRS[i]), cy: yy(v), r: 3.5, fill: s.color }, svgc); });
   });
-  const labs = ser.map(s => { let i = s.vals.length - 1; while (i >= 0 && !ok(s.vals[i])) i--; return i < 0 ? null : { s, y: yy(s.vals[i]), yr: YRS[i] }; }).filter(Boolean).sort((a, b) => a.y - b.y);
+  const labs = ser.map(s => { let i = s.vals.length - 1; while (i >= 0 && !(inR(i) && ok(s.vals[i]))) i--; return i < 0 ? null : { s, y: yy(s.vals[i]), yr: YRS[i] }; }).filter(Boolean).sort((a, b) => a.y - b.y);
   for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 17) labs[i].y = labs[i - 1].y + 17;
   for (let i = labs.length - 1; i >= 0; i--) { const lim = i === labs.length - 1 ? Hh - mb : labs[i + 1].y - 17; if (labs[i].y > lim) labs[i].y = lim; }
   labs.forEach(l => {
@@ -1163,10 +1262,11 @@ function renderChart() {
     el('line', { x1: lx, x2: lx + 14, y1: l.y, y2: l.y, stroke: l.s.color, 'stroke-width': 3, 'stroke-dasharray': l.s.dash ? '4 3' : 'none' }, svgc);
     const tx = el('text', { x: lx + 20, y: l.y + 4.5, class: 'endlab' }, svgc);
     const name = l.s.label, avail = W - (lx + 20) - 3;
-    tx.textContent = name + (l.yr < YN ? ` (to ${l.yr})` : '');
-    if (tx.getComputedTextLength() > avail && l.yr < YN) tx.textContent = `${name} (’${String(l.yr).slice(2)})`;
+    const early = l.yr < xr[1];
+    tx.textContent = name + (early ? ` (to ${l.yr})` : '');
+    if (tx.getComputedTextLength() > avail && early) tx.textContent = `${name} (’${String(l.yr).slice(2)})`;
     if (tx.getComputedTextLength() > avail) tx.style.fontSize = '11.5px';
-    while (tx.getComputedTextLength() > avail && tx.textContent.length > 4) tx.textContent = tx.textContent.replace(/…?( \(’\d\d\))?$/, () => '').slice(0, -1) + '…' + (l.yr < YN ? ` (’${String(l.yr).slice(2)})` : '');
+    while (tx.getComputedTextLength() > avail && tx.textContent.length > 4) tx.textContent = tx.textContent.replace(/…?( \(’\d\d\))?$/, () => '').slice(0, -1) + '…' + (early ? ` (’${String(l.yr).slice(2)})` : '');
   });
   const vline = el('line', { y1: mt, y2: Hh - mb, stroke: 'var(--text-secondary)', 'stroke-width': 1, visibility: 'hidden' }, svgc);
   const dots = ser.map(s => el('circle', { r: 4.5, fill: s.color, stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden' }, svgc));
@@ -1175,11 +1275,11 @@ function renderChart() {
   const hide = () => { ctip.style.display = 'none'; vline.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); };
   ov.addEventListener('pointermove', ev => {
     const r = svgc.getBoundingClientRect(); const sx = (ev.clientX - r.left) / r.width * W;
-    const yr = Math.max(Y0, Math.min(YN, Math.round(Y0 + (sx - ml) / (W - ml - mr) * (YN - Y0)))), i = YRS.indexOf(yr);
+    const yr = Math.max(xr[0], Math.min(xr[1], Math.round(xr[0] + (sx - ml) / (W - ml - mr) * span))), i = YRS.indexOf(yr);
     vline.setAttribute('x1', x(yr)); vline.setAttribute('x2', x(yr)); vline.setAttribute('visibility', 'visible');
     const rows = ser.map((s, j) => { const v = s.vals[i]; if (!ok(v)) dots[j].setAttribute('visibility', 'hidden'); else { dots[j].setAttribute('cx', x(yr)); dots[j].setAttribute('cy', yy(v)); dots[j].setAttribute('visibility', 'visible'); } return [s, v]; })
       .sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1));
-    ctip.innerHTML = `<b>${yr}${S.smooth ? ' <span class="muted">(3-year average)</span>' : ''}</b>` + (DATA.excluded.includes(yr) ? '<div class="muted">Left out: incomplete records</div>' : '') + rows.map(([s, v]) => `<div class="trow">${s.dash ? `<span class="key dash" style="border-color:${s.color}"></span>` : `<span class="key" style="background:${s.color}"></span>`}${s.full}: <b>${v == null ? 'no data' : fmt(v)}</b></div>`).join('');
+    ctip.innerHTML = `<b>${yr}${S.smooth ? ' <span class="muted">(three-year average)</span>' : ''}</b>` + (DATA.excluded.includes(yr) ? '<div class="muted">Left out: incomplete records</div>' : '') + rows.map(([s, v]) => `<div class="trow">${s.dash ? `<span class="key dash" style="border-color:${s.color}"></span>` : `<span class="key" style="background:${s.color}"></span>`}${s.full}: <b>${v == null ? 'no data' : fmt(v)}</b></div>`).join('');
     ctip.style.display = 'block';
     const wrap = svgc.parentElement.getBoundingClientRect(), tw = ctip.offsetWidth;
     let lx = ev.clientX - wrap.left + 16; if (lx + tw > wrap.width) lx = ev.clientX - wrap.left - 16 - tw;
@@ -1191,12 +1291,12 @@ function renderChart() {
   const startNote = S.lines === 'race' ? (S.sex !== 'a' ? ' Race for men and women separately starts in 2013.' : ' Race starts in 1991.')
     : S.lines === 'sex' ? (S.race !== 'all' ? ' Race for men and women separately starts in 2013.' : ' Sex was not recorded in 1986–1990.')
     : (k2 !== 'all' && s2 !== 'a' ? ' Race for men and women separately starts in 2013.' : k2 !== 'all' ? ' Race starts in 1991.' : s2 !== 'a' ? ' Sex was not recorded in 1986–1990.' : '');
-  document.getElementById('chartNote').textContent = 'Lines break where data is missing; 2012 is left out for every county. Shaded bands are the two periods the map compares. South Dakota = all counties combined, from the same records.' +
+  document.getElementById('chartNote').textContent = 'Lines break where data is missing, and 2012 is left out for every county. Shaded bands are the two periods the map compares. South Dakota = all counties combined, from the same records.' +
     startNote + (groupMode ? ` Lines stop where a group has fewer than ${MIN_POP} residents ages 15–64.` : '') +
     (S.lines === 'race' ? ' Black lines are choppy outside the largest counties.' : '') +
-    (groupMode && S.showUS ? ' Dashed U.S. lines use the same records from the states that have them (32–40 states; the set changes from year to year).' : '') +
+    (groupMode && S.showUS ? ' Dashed U.S. lines use the same records from the states that have them (32–40 states, and the set changes from year to year).' : '') +
     ' Counts after 2006 run below the state’s own totals (see Before you use this map).' +
-    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change. Years with zero admissions are not shown.' : spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : '');
+    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change. Years with zero admissions are not shown.' : (ymin > 0 ? ` The axis starts at ${fmt(ymin)}, not zero, which makes changes look larger.` : '') + (spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : ''));
 }
 
 // ----- controls -----
@@ -1206,7 +1306,7 @@ function fitYears() {
   const fw = firstWin(), moved = [];
   if (S.view === 'trend') {
     if (S.start < fw) { S.start = fw; moved.push(`the earlier period to ${winLabel(fw)}`); }
-    if (S.end < S.start + 3) S.end = Math.min(LAST, S.start + 3);
+    if (S.end < S.start + S.span) S.end = Math.min(LASTY(), S.start + S.span);
   } else if (S.win < fw) { S.win = fw; moved.push(`the years to ${winLabel(fw)}`); }
   const why = S.race !== 'all' && S.sex !== 'a' ? 'race for men and women separately starts in 2013' : S.race !== 'all' ? 'race starts in 1991' : 'sex was not recorded in 1986–1990';
   S.groupNote = moved.length ? `Moved ${moved.join(' and ')}: ${why}.` : '';
@@ -1217,7 +1317,9 @@ document.querySelectorAll('[data-race]').forEach(b => b.addEventListener('click'
 function setView(v) { S.view = v; setPressed('view', v); S.sel = null; S.note = ''; fitYears(); paint(); }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 const slider = document.getElementById('startSlider'), fromSlider = document.getElementById('fromSlider'), toSlider = document.getElementById('toSlider');
-[1985, 1995, 2005, 2015].forEach(y => { const t = document.createElement('div'); t.className = 'dual-tick'; t.style.left = `calc(10px + (100% - 20px) * ${(y - Y0) / SPAN})`; document.querySelector('.dual').appendChild(t); });
+[1985, 1995, 2005, 2015].forEach(y => { const t = document.createElement('div'); t.className = 'dual-tick'; t.dataset.y = y; document.querySelector('.dual').appendChild(t); });
+const placeTicks = () => document.querySelectorAll('.dual-tick').forEach(t => { t.style.left = `calc(10px + (100% - 20px) * ${(+t.dataset.y - Y0) / SPANY()})`; });
+placeTicks();
 function syncSlider() {
   slider.value = S.win;
   document.getElementById('startOut').textContent = winLabel(S.win);
@@ -1226,14 +1328,14 @@ function syncSlider() {
   document.getElementById('fromOut').textContent = winLabel(S.start); document.getElementById('toOut').textContent = winLabel(S.end);
   fromSlider.setAttribute('aria-valuetext', `${winLabel(S.start)}, compared with ${winLabel(S.end)}`);
   toSlider.setAttribute('aria-valuetext', `${winLabel(S.end)}, compared with ${winLabel(S.start)}`);
-  const f = document.getElementById('dualFill'), pos = y => `calc(10px + (100% - 20px) * ${(y - Y0) / SPAN})`;
-  f.style.left = pos(S.start); f.style.width = `calc((100% - 20px) * ${(S.end - S.start) / SPAN})`;
+  const f = document.getElementById('dualFill'), pos = y => `calc(10px + (100% - 20px) * ${(y - Y0) / SPANY()})`;
+  f.style.left = pos(S.start); f.style.width = `calc((100% - 20px) * ${(S.end - S.start) / SPANY()})`;
 }
 let rafPending = false;
 const repaint = () => { if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; paint(); }); } };
 slider.addEventListener('input', () => { S.win = +slider.value; S.groupNote = ''; syncSlider(); repaint(); });
-fromSlider.addEventListener('input', () => { S.start = Math.min(+fromSlider.value, S.end - 3); S.groupNote = ''; syncSlider(); repaint(); });
-toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.start + 3); syncSlider(); repaint(); });
+fromSlider.addEventListener('input', () => { S.start = Math.min(+fromSlider.value, S.end - S.span); S.groupNote = ''; syncSlider(); repaint(); });
+toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.start + S.span); syncSlider(); repaint(); });
 let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { scalePatterns(); if (S.view === 'trend') renderChart(); }, 150); });
 function setLines(v) {
   S.lines = v; setPressed('lines', v);
@@ -1261,7 +1363,227 @@ function setUSCtl() {
 }
 document.querySelectorAll('[data-us]').forEach(b => b.addEventListener('click', () => { S.showUS = b.dataset.us === '1'; setPressed('us', b.dataset.us); renderChart(); }));
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => { S.log = b.dataset.scale === 'log'; setPressed('scale', b.dataset.scale); renderChart(); }));
-document.querySelectorAll('[data-smooth]').forEach(b => b.addEventListener('click', () => { S.smooth = b.dataset.smooth === '1'; setPressed('smooth', b.dataset.smooth); renderChart(); }));
+document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => { S.range = b.dataset.range; setPressed('range', S.range); renderChart(); }));
+document.getElementById('showNums').addEventListener('change', e => { S.showNums = e.target.checked; paint(); });
+
+// ----- single-year mode -----
+function setSpan(n, focusAfter) {
+  S.span = n; S.smooth = n === 3;
+  [slider, fromSlider, toSlider].forEach(x => { x.max = LASTY(); });
+  if (S.win > LASTY()) S.win = LASTY();
+  if (S.end > LASTY()) S.end = LASTY();
+  if (S.end - S.start < S.span) S.start = Math.max(Y0, S.end - S.span);
+  document.getElementById('singleBar').hidden = n !== 1;
+  document.getElementById('app').classList.toggle('single', n === 1);
+  placeTicks(); fitYears(); paint();
+  const fe = focusAfter && document.getElementById(focusAfter), vis = x => x && x.offsetParent !== null;
+  if (vis(fe)) fe.focus(); else if (focusAfter) { const alt = S.view === 'trend' ? fromSlider : slider; if (vis(alt)) alt.focus(); }
+}
+document.getElementById('enterSingle').addEventListener('click', () => { setSpan(1, 'exitSingle'); document.getElementById('singleBar').scrollIntoView({ block: 'nearest' }); });
+document.getElementById('exitSingle').addEventListener('click', () => setSpan(3, 'enterSingle'));
+
+// ----- save and share -----
+const TOUCH = () => matchMedia('(pointer: coarse)').matches;
+let SAVE_FILE = null, SAVE_RETURN = null;
+function showSaveBox(dataUrl, file, returnTo) {
+  const sh = document.getElementById('saveBoxShare');
+  document.getElementById('saveBoxImg').src = dataUrl; SAVE_FILE = file; SAVE_RETURN = returnTo;
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  document.getElementById('saveBox').hidden = false; document.getElementById('saveBoxClose').focus();
+}
+function hideSaveBox() { document.getElementById('saveBox').hidden = true; if (SAVE_RETURN) document.getElementById(SAVE_RETURN).focus(); }
+document.getElementById('saveBoxClose').addEventListener('click', hideSaveBox);
+document.getElementById('saveBox').addEventListener('click', e => { if (e.target.id === 'saveBox') hideSaveBox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('saveBox').hidden) hideSaveBox(); });
+document.getElementById('saveBoxShare').addEventListener('click', async () => { try { await navigator.share({ files: [SAVE_FILE], title: SAVE_FILE.name }); } catch (e) { /* share sheet closed */ } });
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function toolMsg(id, t) { const m = document.getElementById(id); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 6000); }
+document.getElementById('dlCsv').addEventListener('click', () => {
+  if (!TABLE) renderTable();
+  const q = v => v == null ? '' : typeof v === 'number' ? String(v) : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const csv = [TABLE.head, ...TABLE.rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });   // byte-order mark so Excel reads the dashes correctly
+  saveBlob(blob, TABLE.file + '.csv');
+  const f = new File([blob], TABLE.file + '.csv', { type: 'text/csv' });
+  if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
+});
+
+// "Share this view": a link that reopens the map as it is now
+const SEX_KEY = { m: 'men', f: 'women' }, RACE_KEY = { nat: 'native-american', wht: 'white', blk: 'black' };
+function shareUrl() {
+  const q = new URLSearchParams();
+  if (S.view === 'trend') q.set('view', 'trend');
+  if (SEX_KEY[S.sex]) q.set('people', SEX_KEY[S.sex]);
+  if (RACE_KEY[S.race]) q.set('race', RACE_KEY[S.race]);
+  if (S.span === 1) q.set('years-shown', 'single');
+  if (S.view === 'trend') {
+    q.set('compare', `${S.start},${S.end}`);
+    if (S.lines !== 'places') { q.set('lines', S.lines === 'race' ? 'race' : 'men-and-women'); if (S.gplace !== 'SD') q.set('place', S.gplace); if (!S.showUS) q.set('us', 'off'); }
+    else q.set('chart', S.picks.slice().sort((a, b) => a.slot - b.slot).map(p => p.id).join(',') || 'none');
+    if (S.log) q.set('scale', 'log');
+    if (S.range === 'cmp') q.set('range', 'compared');
+  } else q.set('years', S.win);
+  if (S.sel) q.set('select', S.sel);
+  if (S.showNums && S.view === 'rate') q.set('rates', 'on');
+  return location.href.split(/[?#]/)[0] + '?' + q.toString().replace(/%2C/g, ',');
+}
+function applyShared() {
+  const q = new URLSearchParams(location.search);
+  if (![...q.keys()].length) return;
+  if (q.get('years-shown') === 'single') { S.span = 1; S.smooth = false; [slider, fromSlider, toSlider].forEach(x => { x.max = LASTY(); }); placeTicks(); document.getElementById('singleBar').hidden = false; document.getElementById('app').classList.add('single'); }
+  const yr = v => { const n = parseInt(v, 10); return n >= Y0 && n <= LASTY() ? n : null; };
+  const sx = Object.keys(SEX_KEY).find(k => SEX_KEY[k] === q.get('people')); if (sx) S.sex = sx;
+  const rc = Object.keys(RACE_KEY).find(k => RACE_KEY[k] === q.get('race')); if (rc) S.race = rc;
+  setPressed('sex', S.sex); setPressed('race', S.race);
+  const w = yr(q.get('years')); if (w != null) S.win = w;
+  const c = (q.get('compare') || '').split(',').map(yr);
+  if (c.length === 2 && c[0] != null && c[1] != null && c[1] - c[0] >= S.span) { S.start = c[0]; S.end = c[1]; }
+  const ln = { race: 'race', 'men-and-women': 'sex' }[q.get('lines')]; if (ln) { S.lines = ln; setPressed('lines', ln); setGroupCtls(); setUSCtl(); }
+  if (q.get('place') && C[q.get('place')] && FIPS.includes(q.get('place'))) S.gplace = q.get('place');
+  if (q.get('us') === 'off') { S.showUS = false; setPressed('us', '0'); }
+  if (q.has('chart')) S.picks = q.get('chart').split(',').filter(f => FIPS.includes(f)).filter((f, i, a) => a.indexOf(f) === i).slice(0, MAX_PICKS).map((id, slot) => ({ id, slot }));
+  if (q.get('scale') === 'log') { S.log = true; setPressed('scale', 'log'); }
+  if (q.get('range') === 'compared') { S.range = 'cmp'; setPressed('range', 'cmp'); }
+  if (q.get('rates') === 'on') { S.showNums = true; document.getElementById('showNums').checked = true; }
+  S.view = q.get('view') === 'trend' ? 'trend' : 'rate'; setPressed('view', S.view);
+  fitYears();
+  const sel = q.get('select'); if (sel && FIPS.includes(sel)) S.sel = sel;
+}
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const url = shareUrl(), box = document.getElementById('shareBox'), inp = document.getElementById('shareUrl');
+  inp.value = url;
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the map as you see it now.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+});
+
+// Image downloads: the map (with title, legend and notes) or the chart, as a PNG
+const CSSV = n => getComputedStyle(document.getElementById('app')).getPropertyValue(n).trim();
+const SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'fill-opacity', 'opacity', 'stroke-linejoin', 'stroke-linecap', 'paint-order', 'font-size', 'font-weight', 'text-anchor', 'visibility'];
+function inlineSvg(src) {   // a copy of an on-page SVG with its styles written in, so it draws the same on its own
+  const c = src.cloneNode(true), A = [src, ...src.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+  A.forEach((o, i) => {
+    const st = getComputedStyle(o), n = B[i];
+    ['class', 'tabindex', 'role', 'aria-label', 'aria-labelledby', 'aria-hidden', 'style'].forEach(a => n.removeAttribute(a));
+    if (st.display === 'none') { n.setAttribute('display', 'none'); return; }
+    if (o.tagName === 'title') return;
+    SVG_PROPS.forEach(p => { const v = st.getPropertyValue(p); if (v) n.setAttribute(p, v); });
+  });
+  return c;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+let FONT = '', MUTEDC = '#666666';
+function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+  const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
+  const lines = []; let line = [], w = 0;
+  words.forEach(([t, b, m]) => {
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
+    if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
+    line.push([t, b, m]); w += tw;
+  });
+  if (line.length) lines.push(line);
+  return lines;
+}
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
+  const lines = wrapRuns(runs, size, maxW);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+  return [out, lines.length * size * lh];
+}
+function runsOf(node) {   // text of an HTML element as [text, bold, muted] runs
+  const runs = [];
+  const walk = n => n.childNodes.forEach(ch => {
+    if (ch.nodeType === 3) runs.push([ch.textContent, !!(ch.parentElement.closest('b, strong, h2, h3')), !!ch.parentElement.closest('.note, .muted')]);
+    else if (ch.nodeType === 1 && !ch.matches('svg, .sr')) walk(ch);
+  });
+  walk(node); return runs;
+}
+async function downloadImage(which) {
+  const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
+  try {
+    FONT = getComputedStyle(document.getElementById('app')).fontFamily;
+    const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
+    const pad = 32, parts = [];
+    let y = pad, E, sub, fig, figW, figH;
+    const title = document.querySelector('h1').textContent.trim();
+    if (which === 'chart') {
+      const narrow = document.getElementById('chart').viewBox.baseVal.width < 700;   // on a phone, draw the image at desktop width
+      if (narrow) renderChart(920);
+      const src = document.getElementById('chart'), vb = src.viewBox.baseVal;
+      figW = vb.width; figH = vb.height; E = Math.max(760, figW + 2 * pad);
+      sub = (S.span === 1 ? 'Single years: ' : '') + document.getElementById('chartTitle').textContent + (S.span === 1 ? ' (each year)' : ' (three-year averages)') + (S.log ? ', log scale' : '');
+      fig = inlineSvg(src);
+      if (narrow) renderChart();
+    } else {
+      const src = document.getElementById('map');
+      scalePatterns();
+      E = 1200; figW = E - 2 * pad; figH = Math.round(figW * GEO.H / GEO.W);
+      const lg = document.querySelector('#legend h2'); sub = (S.span === 1 ? 'Single year: ' : '') + (lg ? lg.textContent : '');
+      fig = inlineSvg(src);
+      fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${(GEO.W / figW).toFixed(3)}) rotate(45)`); else if (id === 'nodata') p.setAttribute('patternTransform', `scale(${(GEO.W / figW).toFixed(3)})`); });
+      const k = GEO.W / figW, labs = [...src.querySelectorAll('text')];
+      [...fig.querySelectorAll('text')].forEach((t, i) => { if (labs[i] && labs[i].classList.contains('rate-num')) { t.setAttribute('font-size', (11 * k).toFixed(2)); t.setAttribute('stroke-width', (3 * k).toFixed(2)); } });
+    }
+    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(tsvg); y += th + 6;
+    if (sub) { const [s2, h2] = textBlock([[sub, false]], pad, y, 16, E - 2 * pad, INK); parts.push(s2); y += h2 + 14; }
+    const figY = y;
+    fig.setAttribute('x', pad); fig.setAttribute('y', figY); fig.setAttribute('width', figW); fig.setAttribute('height', figH); fig.setAttribute('font-family', FONT);
+    let yb = figY + figH + 16;
+    if (which === 'map') {
+      const uls = [...document.querySelectorAll('#legend ul')];
+      const colW = (E - 2 * pad - 24 * (uls.length - 1)) / uls.length;
+      let lx = pad, maxY = yb;
+      uls.forEach(ul => {
+        let cy = yb;
+        ul.querySelectorAll('li').forEach(li => {
+          const sw = li.querySelector('svg');
+          if (sw) {
+            const swc = inlineSvg(sw); swc.setAttribute('x', lx); swc.setAttribute('y', cy + 3); swc.setAttribute('width', 22); swc.setAttribute('height', 15);
+            parts.push(new XMLSerializer().serializeToString(swc));
+            parts.push(`<rect x="${lx + 0.5}" y="${cy + 3.5}" width="21" height="14" rx="3" fill="none" stroke="${LINE}"/>`);
+          }
+          const [ts, h] = textBlock(runsOf(li), lx + 30, cy, 14, colW - 30, INK, 1.35); parts.push(ts);
+          cy += Math.max(22, h + 5);
+        });
+        lx += colW + 24; maxY = Math.max(maxY, cy);
+      });
+      yb = maxY + 10;
+      const cav = document.getElementById('caveat').textContent.trim();
+      if (cav) { const [cs, ch] = textBlock([[cav, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(cs); yb += ch + 10; }
+    } else {
+      const note = document.getElementById('chartNote').textContent.trim();
+      const [ns, nh] = textBlock([[note, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(ns); yb += nh + 10;
+    }
+    const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    if (S.span === 1) { const [ws, wh] = textBlock([['Single-year rates for small places swing a lot from year to year. Read them with caution.', true]], pad, yb, 13.5, E - 2 * pad, INK); parts.push(ws); yb += wh + 8; }
+    const srcLine = `${which === 'chart' ? 'Chart' : 'Map'}: Lucas Wiscons, wiscons.me/vis/sd-prison · Data: Vera Institute of Justice, Incarceration Trends · Downloaded ${day}`;
+    parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
+    const [ss, sh] = textBlock([[srcLine, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
+    const H = Math.ceil(yb + 12 + sh + pad * 0.75);
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+      + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
+    // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
+    const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = u; });
+    let img;
+    try { img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText)); }
+    catch (e1) { const u = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })); try { img = await loadImg(u); } finally { URL.revokeObjectURL(u); } }
+    const scale = 2, cv = document.createElement('canvas'); cv.width = E * scale; cv.height = H * scale;
+    const ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, E, H);
+    const grp = groupLabel().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const name = 'south-dakota-prison-' + (which === 'chart' ? `admissions-chart-${grp}` : S.view === 'trend' ? `admissions-change-${grp}-${winLabel(S.start).replace('–', '-')}-vs-${winLabel(S.end).replace('–', '-')}` : `admissions-${grp}-${winLabel(S.win).replace('–', '-')}`);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    saveBlob(blob, name + '.png');
+    // phones and tablets: some in-app browsers ignore downloads, so also show the image (press and hold to save) and the share sheet
+    if (TOUCH()) { showSaveBox(cv.toDataURL('image/png'), new File([blob], name + '.png', { type: 'image/png' }), which === 'chart' ? 'dlChart' : 'dlMap'); toolMsg(msgId, ''); }
+    else toolMsg(msgId, 'Image downloaded.');
+    window.__lastExport = { svg: svgText, name, W: E, H };
+  } catch (e) { toolMsg(msgId, 'Sorry, the image could not be made in this browser.'); console.error(e); }
+}
+document.getElementById('dlMap').addEventListener('click', () => downloadImage('map'));
+document.getElementById('dlChart').addEventListener('click', () => downloadImage('chart'));
 darkMQ.addEventListener('change', paint);
 function applyTheme(th) {
   const r = document.documentElement;
@@ -1273,6 +1595,7 @@ function applyTheme(th) {
 document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
 let savedTheme = 'auto';
 try { savedTheme = localStorage.getItem('sdmap-theme') || 'auto'; } catch (e) {}
+applyShared();
 syncSlider();
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
 
