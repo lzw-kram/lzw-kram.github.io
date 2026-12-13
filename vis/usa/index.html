@@ -287,6 +287,21 @@
     #app.mode-trend .seg[aria-labelledby="lbl-measure"] button:nth-child(2n) { border-right: 0; }
     #app.mode-trend .seg[aria-labelledby="lbl-measure"] button:nth-child(n+3) { border-bottom: 0; }
   }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .tools .btn { margin-top: 0; font-size: 14px; padding: 5px 12px; }
+  .tool-msg { font-size: 14px; color: var(--text-secondary); }
+  .sharebox { margin-top: 8px; font-size: 14px; }
+  .sharebox input { display: block; width: 100%; max-width: 640px; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; margin-top: 4px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  #tableview .tools { margin: 4px 0 10px; }
+  footer .feedback { margin: 6px 0 0; }
+  .savebox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .savebox[hidden] { display: none; }
+  .savebox .inner { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; padding: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
+  .savebox img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; -webkit-touch-callout: default; }
+  .savebox p { margin: 0; font-size: 15px; }
+  .savebox .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  #app.mode-trend .nums-ctl, #app[data-tab="details"] .nums-ctl { display: none; }
   select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 210px; }
   .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
 </style>
@@ -303,18 +318,18 @@
       </div></div>
   </div>
   <h1>Reported crime in the United States</h1>
-  <p class="sub">Reported crime rates for each state, year by year from 1985 to 2025, and how they have changed over time. Data problems are highlighted, not hidden. For prisons and jails, see <a href="/vis/usa-prison/">incarceration in the United States</a>.</p>
-  <p class="responsible"><b>Use responsibly.</b> Reported crime rates reflect policing, reporting practices, poverty and history, not only crime. States also differ in how completely their police agencies report to the FBI. This map is not a safety ranking of states.</p>
+  <p class="sub">Reported crime rates for each state, year by year from 1985 to 2025, and how they have changed over time. Data problems are marked on the map and explained in the details.</p>
+  <p class="responsible"><b>Use responsibly.</b> Policing and reporting practices, poverty, and history, not just crime, constitute reported crime rates. States also differ in how completely their police agencies report to the FBI. This map is not a safety ranking of states.</p>
 
   <details class="disclose" id="disclose">
     <summary>Before you use this map</summary>
     <ul>
       <li><b>Reported crime is only part of crime.</b> In the 2024 National Crime Victimization Survey, almost half of violent victimizations were reported to police, and only 24% of rapes and sexual assaults (<a href="https://bjs.ojp.gov/document/NCVSKeyFindings_2024.pdf">BJS</a>).</li>
-      <li><b>Not every agency reports every year.</b> A state's rate covers only the people served by agencies that sent reports. In 2021, the first year the FBI took only NIBRS data, agencies serving about three-quarters of Californians did not report, along with large shares of Florida, Pennsylvania and New York. Those years are striped or left gray.</li>
-      <li><b>Counting rules changed over time.</b> NIBRS counts every offense in an incident; the older Summary system counted only the most serious one. States moved to NIBRS at different times. In 2013 the FBI also broadened its definition of rape. Comparisons across these changes are not exact.</li>
-      <li><b>Visitors raise per-resident rates.</b> Crimes involving visitors are counted, but visitors are not in the population. That pushes rates up in places with many visitors, such as Nevada, Hawaii and Washington, D.C.</li>
+      <li><b>Not every agency reports every year.</b> A state's rate covers only the people served by agencies that sent reports. In 2021, the first year the FBI took only NIBRS data, agencies serving about three-quarters of Californians did not report, along with large shares of Florida, Pennsylvania, and New York. Those years are striped or left gray.</li>
+      <li><b>Counting rules changed over time.</b> NIBRS counts every offense in an incident. The older Summary system counted only the most serious one. States moved to NIBRS at different times. In 2013 the FBI also broadened its definition of rape. Comparisons across these changes are not exact.</li>
+      <li><b>Visitors raise per-resident rates.</b> Crimes involving visitors are counted, but visitors are not in the population. That pushes rates up in places with many visitors, such as Nevada, Hawaii, and Washington, D.C.</li>
       <li><b>More police usually means more recorded crime,</b> especially for minor offenses. Differences in staffing change what gets recorded.</li>
-      <li><b>A state average hides big differences inside the state,</b> between cities, rural areas and reservations. The <a href="/vis/sd/">South Dakota map</a> shows how much a single state can vary.</li>
+      <li><b>A state average hides big differences inside the state,</b> between cities, rural areas, and reservations. The <a href="/vis/sd/">South Dakota map</a> shows how much a single state can vary.</li>
     </ul>
   </details>
 
@@ -352,6 +367,7 @@
       </div></div>
     <div class="ctl"><label class="ctl-label" for="statePick">Find a state</label>
       <select id="statePick" class="pick"><option value="">Choose a state…</option></select></div>
+    <label class="check switch nums-ctl"><input type="checkbox" role="switch" id="showNums"> Show rates on map</label>
     <p class="trend-hint trend-only">Click a state, or choose one from the list, to add it to the chart below. Click it again to take it off.</p>
   </div>
 
@@ -363,6 +379,17 @@
       </div>
       <div class="legend" id="legend"></div>
       <p class="caveat" id="caveat"></p>
+      <div class="tools">
+        <button type="button" class="btn" id="dlMap">Download map image</button>
+        <button type="button" class="btn" id="shareBtn">Share this view</button>
+        <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
+      <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
+        <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
+        <img id="saveBoxImg" alt="The map or chart as an image">
+        <div class="row"><button type="button" class="btn" id="saveBoxShare" hidden>Share or save…</button><button type="button" class="btn" id="saveBoxClose">Close</button></div>
+      </div></div>
     </figure>
     <div class="side">
       <aside class="panel" id="panel" aria-live="polite"></aside>
@@ -378,6 +405,11 @@
           <button type="button" data-basis="r" aria-pressed="true">Reported</button>
           <button type="button" data-basis="e" aria-pressed="false">FBI estimate</button>
         </div></div>
+      <div class="ctl"><span class="ctl-label" id="lbl-range">Years shown</span>
+        <div class="seg" role="group" aria-labelledby="lbl-range">
+          <button type="button" data-range="all" aria-pressed="true">All (1985–2025)</button>
+          <button type="button" data-range="cmp" aria-pressed="false">Compared years</button>
+        </div></div>
       <div class="ctl"><span class="ctl-label" id="lbl-scale">Scale</span>
         <div class="seg" role="group" aria-labelledby="lbl-scale">
           <button type="button" data-scale="lin" aria-pressed="true">Even steps</button>
@@ -389,12 +421,13 @@
     <div class="chips" id="chips" tabindex="-1" aria-label="States on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
+    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
   </section>
 
   <details class="read main-only" id="howto">
     <summary>How to read this map</summary>
     <ul>
-      <li><b>Colors compare each state with the U.S. rate</b> for the same year and crime type. Blue = lower, red = higher, gray = about the same.</li>
+      <li><b>Colors compare each state with the U.S. rate</b> for the same year and crime type. Blue = lower, red = higher, light gray = near the U.S. rate (90% to 110% of it).</li>
       <li><b>Stripes mean limited data:</b> agencies serving under 80% of the state sent reports, fewer than 10 offenses were counted, or the reported rate and the FBI's estimate differ by more than 25%. Dark gray means too little data to show a rate.</li>
       <li><b>Small states</b> (Vermont to Washington, D.C.) also appear as labeled boxes to the right of the map, so they are easy to see and click.</li>
       <li><b>Change over time</b> compares two single years. Click states to add them to the chart; up to 10 fit.</li>
@@ -410,14 +443,14 @@
       <li><b>Crime counts and rates:</b> the FBI's Crime Data Explorer (cde.ucr.cjis.gov), state summary data, retrieved December 10, 2026. The FBI gives a rate for each month: offenses divided by the population served by agencies that reported that month. A year's rate is the sum of its 12 monthly rates.</li>
       <li><b>Violent crime</b> = murder, rape, robbery, aggravated assault. <b>Property crime</b> = burglary, larceny-theft, motor vehicle theft, arson (the FBI's estimates leave out arson). <b>Homicide</b> = murder and nonnegligent manslaughter, the most completely reported crime.</li>
       <li><b>Reported rates are not filled in.</b> Where agencies did not report, the rate describes only the people served by agencies that did. That is why coverage matters.</li>
-      <li><b>Coverage:</b> the share of the state's population served by agencies that sent reports, averaged over the year's 12 months (a month with no state data counts as none). It is shown rounded down, so it never shows a cutoff it has not reached. Good = 80% or more; limited = 30–79%; too little data = under 30%, or fewer than 12 months of state data. On the coverage map, a whole-state zero report is also too little data.</li>
+      <li><b>Coverage:</b> the share of the state's population served by agencies that sent reports, averaged over the year's 12 months (a month with no state data counts as none). It is shown rounded down, so it never shows a cutoff it has not reached. Good = 80% or more, limited = 30–79%, and too little data = under 30%, or fewer than 12 months of state data. On the coverage map, a whole-state zero report is also too little data.</li>
       <li><b>Zero reports:</b> when a whole state reports zero offenses for a full year and the FBI estimates some, the year is treated as not reported. This applies to Florida's and Kentucky's violent crime and homicide (1988), all crime types for Iowa (1991) and Vermont (1997), and New Hampshire's homicides (1997).</li>
       <li><b>Small numbers:</b> fewer than 10 offenses in the year is marked limited. This mostly affects homicide in small states.</li>
-      <li><b>FBI estimate:</b> the FBI's official estimated crime totals for each state, 1979–2025 (Summary Reporting System estimates, downloaded December 10, 2026). Rows are matched on the state's name, because the file labels North Dakota's 2022 row with North Carolina's abbreviation; an FBI note that names another state is shown on that state. These fill in agencies that did not report, and they are the estimates the FBI has traditionally published in its annual <i>Crime in the United States</i>. The FBI revises them, so a few differ from the first printed tables (Georgia's 2019 property crime by 17%, for example); the map uses the current versions. A year is marked limited when the reported rate differs from the estimate by more than 25% of the estimate. The FBI's notes for a state and year appear in its details box.</li>
-      <li><b>U.S. estimate, 2017–2020:</b> the FBI's file has no national rows for these years, so the U.S. estimate adds up the 50 states and D.C. In years with both, the sums match the FBI's national offense totals exactly, and the population within 1%. For 2013–2015 the file's national violent crime totals use the old rape definition; the map uses the revised one, as the states and the printed tables do.</li>
+      <li><b>FBI estimate:</b> the FBI's official estimated crime totals for each state, 1979–2025 (Summary Reporting System estimates, downloaded December 10, 2026). Rows are matched on the state's name, because the file labels North Dakota's 2022 row with North Carolina's abbreviation. An FBI note that names another state is shown on that state. These fill in agencies that did not report, and they are the estimates the FBI has traditionally published in its annual <i>Crime in the United States</i>. The FBI revises them, so a few differ from the first printed tables (Georgia's 2019 property crime by 17%, for example); the map uses the current versions. A year is marked limited when the reported rate differs from the estimate by more than 25% of the estimate. The FBI's notes for a state and year appear in its details box.</li>
+      <li><b>U.S. estimate, 2017–2020:</b> the FBI's file has no national rows for these years, so the U.S. estimate adds up the 50 states and D.C. In years with both, the sums match the FBI's national offense totals exactly, and the population within 1%. For 2013–2015 the file's national violent crime totals use the old rape definition. The map uses the revised one, as the states and the printed tables do.</li>
       <li><b>U.S. rate:</b> the FBI's reported national rate from the same source, for the same year and crime type.</li>
-      <li><b>Color bands:</b> multiples of the U.S. rate (½, ⅔, 0.9, 1.1, 1.5 and 2), rounded to one decimal below 10, whole numbers below 100 and three significant figures above. A rate exactly on a boundary goes in the higher band.</li>
-      <li><b>Change over time:</b> the rate in the later year divided by the rate in the earlier year. Groups: fell by more than half (under 0.5×), fell 33–50% (0.5× to ⅔), fell 10–33% (⅔ to 0.9×), about the same (0.9× to 1.11×: a fall of up to 10% or a rise of up to 11%), rose 11–50% (1.11× to 1.5×), rose 50–100% (1.5× to 2×), doubled or more (2× and up). A change exactly on a boundary goes in the higher group. A change is limited when either year is limited, and not shown when either year has too little data.</li>
+      <li><b>Color bands:</b> set percentages of the U.S. rate (50%, 67%, 90%, 110%, 150%, and 200%), rounded to one decimal below 10, whole numbers below 100, and three significant figures above. A rate exactly on a boundary goes in the higher band.</li>
+      <li><b>Change over time:</b> the later year's rate as a percentage of the earlier year's. Groups: fell by more than half (under 50%), fell 33–50% (50% to 67%), fell 10–33% (67% to 90%), about the same (90% to 110%: within 10%), rose 10–50% (110% to 150%), rose 50–100% (150% to 200%), and doubled or more (200% and up). A change exactly on a boundary goes in the higher group. A change is limited when either year is limited, and not shown when either year has too little data.</li>
       <li><b>Violent, no rape:</b> violent crime minus rape, which removes the 2013 change in the FBI's definition of rape.</li>
       <li><b>Washington, D.C.</b> is a city. Its rates are usually far above every state's. It gets a color like the states, in its own box, but it is not counted in the state summaries.</li>
       <li><b>Tribal police</b> reports are included in state totals where tribes report to the FBI. Cases handled only by federal agencies (FBI, BIA) are mostly not.</li>
@@ -427,6 +460,7 @@
 
   <details class="main-only" id="tableview">
     <summary>Table view</summary>
+    <div class="tools"><button type="button" class="btn" id="dlCsv">Download CSV</button> <span class="tool-msg">The table as shown, with rates to one decimal place.</span></div>
     <div class="tablewrap"><table class="data" id="datatable"></table></div>
   </details>
   </div>
@@ -438,8 +472,9 @@
   </section>
 
   <footer>
-    Built by Dr. Lucas Wiscons. Data from the FBI Crime Data Explorer (state offense counts, rates and reporting coverage, retrieved December 10, 2026; estimated crime totals 1979–2025, downloaded December 10, 2026). State shapes: U.S. Census Bureau via us-atlas. AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
+    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (state offense counts, rates and reporting coverage, retrieved December 10, 2026; estimated crime totals 1979–2025, downloaded December 10, 2026). State shapes: U.S. Census Bureau via us-atlas. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
 
@@ -471,21 +506,21 @@ const PICK_LIGHT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008
 const PICK_DARK  = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263', '#338ced', '#e76624'];
 const MAX_PICKS = 10;
 const pickDash = p => p.slot >= 8 ? '6 4' : null;
-const CH = [0.5, 2 / 3, 0.9, 1.11, 1.5, 2];   // change groups: later / earlier rate
-const CH_WORDS = ['Fell by more than half', 'Fell 33–50%', 'Fell 10–33%', 'About the same (−10% to +11%)', 'Rose 11–50%', 'Rose 50–100%', 'Doubled or more'];
+const CH = [0.5, 2 / 3, 0.9, 1.1, 1.5, 2];   // change groups: later / earlier rate
+const CH_WORDS = ['Fell by more than half', 'Fell 33–50%', 'Fell 10–33%', 'About the same (within 10%)', 'Rose 10–50%', 'Rose 50–100%', 'Doubled or more'];
 const RAMP_LIGHT = ['#0f4a96', '#338ced', '#9dc8f7', '#f5f5f5', '#f8aea7', '#de5955', '#892223'];
 const RAMP_DARK  = ['#0f4a96', '#338ced', '#9dc8f7', '#f2f2f2', '#f8aea7', '#de5955', '#892223'];
 const COVER_LIGHT = ['#1b64be', '#9dc8f7', '#f8aea7', '#af3535'];
 const COVER_DARK  = ['#1b64be', '#9dc8f7', '#f8aea7', '#af3535'];
 const COVER_WORDS = ['Complete', 'Good', 'Limited', 'Too little data'];
 const MULTS = [0.5, 2 / 3, 0.9, 1.1, 1.5, 2];          // color bands: multiples of the U.S. rate
-const MULT_WORDS = ['under ½ of U.S.', '½ to ⅔', '⅔ to 0.9×', '0.9× to 1.1×', '1.1× to 1.5×', '1.5× to 2×', 'over 2× U.S.'];
+const MULT_WORDS = ['under 50% of U.S.', '50% to 67%', '67% to 90%', '90% to 110%', '110% to 150%', '150% to 200%', 'over 200% of U.S.'];
 const TIER_LABEL = { good: 'Good data', limited: 'Limited data', none: 'Too little data' };
 const GAP = 0.25;   // reported rate vs. FBI estimate: more than 25% apart = limited
 
 // Default chart: South Dakota and its neighbors
 const DEFAULT_PICKS = ['SD', 'ND', 'MN', 'IA', 'NE', 'WY', 'MT'];
-const S = { measure: 'violent', view: 'rate', tab: 'main', mainView: 'rate', sel: null, win: 2025, start: 1990, end: 2025, basis: 'r', log: false, note: '',
+const S = { measure: 'violent', view: 'rate', tab: 'main', mainView: 'rate', sel: null, win: 2025, start: 1990, end: 2025, basis: 'r', log: false, note: '', range: 'all', showNums: false,
   picks: DEFAULT_PICKS.map((id, i) => ({ id, slot: i })) };
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && darkMQ.matches);
@@ -521,12 +556,12 @@ function stWin(ab, mk = MK[S.measure], y = S.win) {
 function whyLimited(ab, w) {
   const R = [];
   if (w.tier === 'none') {
-    if (w.zero) R.push(['Zero reported for the whole state', `Reports show no offenses for the whole state this year, which is not believable. The FBI estimates ${fmtR(w.est)} per 100,000, so the reports are treated as missing.`]);
+    if (w.zero) R.push(['Zero reported for the whole state', `Reports show no offenses for the whole state this year, which is not plausible. The FBI estimates ${fmtR(w.est)} per 100,000, so the reports are treated as missing.`]);
     else if (w.rawRate == null || w.months < 12) R.push(['No full year of reports', w.months ? `The FBI has state data for only ${w.months} of 12 months this year.` : 'The FBI has no state data for this year.']);
     else R.push(['Under 30% of residents covered', `Agencies that sent reports serve only ${covPct(w.cov)} of residents.`]);
     return R;
   }
-  if (w.cov < 0.8) R.push([`${covPct(w.cov)} of residents covered`, `Agencies that sent reports serve ${covPct(w.cov)} of residents; good data needs 80%.`]);
+  if (w.cov < 0.8) R.push([`${covPct(w.cov)} of residents covered`, `Agencies that sent reports serve ${covPct(w.cov)} of residents. Good data needs 80%.`]);
   if (w.small) R.push(['Small numbers', `${w.n === 0 ? 'No offenses' : 'Only ' + fmt(w.n) + ' offenses'} were reported this year. A few incidents move the rate a lot.`]);
   if (w.gap != null && Math.abs(w.gap) > GAP) R.push([`FBI estimate ${w.gap > 0 ? 'lower' : 'higher'} by ${pct(Math.abs(w.est / w.rawRate - 1))}`, `The FBI's official estimate (${fmtR(w.est)} per 100,000) is ${pct(Math.abs(w.est / w.rawRate - 1))} ${w.gap > 0 ? 'lower' : 'higher'} than the reported rate, so the reports may not represent the whole state.`]);
   return R;
@@ -568,7 +603,8 @@ function relToUS(rate) {
   const r = rate / usRate();
   if (r < 0.9) return `${Math.round(r * 100)}% of the U.S. rate`;
   if (r <= 1.1) return 'about the U.S. rate';
-  return `about ${r < 3 ? Math.round(r * 10) / 10 : Math.round(r)}× the U.S. rate`;
+  if (r < 2) return `${Math.round(r * 100)}% of the U.S. rate`;   // whole percents up to 200%, so the color cutoffs read clearly
+  return `about ${fmt(Math.round(r * 10) * 10)}% of the U.S. rate`;
 }
 
 // ----- change over time: two single years -----
@@ -588,8 +624,7 @@ function usChange(mk, basis = 'r') {
 function changeBin(r) { let i = 0; while (i < CH.length && r >= CH[i] * (1 - 1e-12)) i++; return i; }
 function changeWords(r) {
   const pc = Math.round((r - 1) * 100);
-  // within "about the same", show the change cut toward zero, so it never reads like the next group (+11%)
-  if (changeBin(r) === 3) { const p = Math.trunc((r - 1) * 100 + (r >= 1 ? 1e-9 : -1e-9)); return `About the same (${p >= 0 ? '+' : '−'}${Math.abs(p)}%)`; }
+  if (changeBin(r) === 3) return `About the same (${pc >= 0 ? '+' : '−'}${Math.abs(pc)}%)`;
   return pc > 0 ? `Rose ${pc}%` : `Fell ${-pc}%`;
 }
 function arrow(r) {
@@ -600,7 +635,7 @@ function arrow(r) {
 }
 function changeCell(r) { const pc = Math.round((r - 1) * 100); return pc === 0 ? '0%' : `${arrow(r)}${Math.abs(pc)}%<span class="sr"> ${pc > 0 ? 'rise' : 'drop'}</span>`; }
 function changeShort(r) { const pc = Math.round((r - 1) * 100); return pc > 0 ? `+${pc}%` : pc < 0 ? `−${-pc}%` : '0%'; }
-const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1];   // serial comma
 function cmpTable(rows) {
   const cell = (e, k) => e && e[k] != null ? fmtR(e[k]) : '—';
   return `<table class="cmp"><caption class="sr">Rate per 100,000</caption><thead><tr><th><span class="sr">Place</span></th><th class="num">${S.start}</th><th class="num">${S.end}</th><th class="num">Change</th></tr></thead><tbody>${rows.map(r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.label}</th><td class="num">${cell(r.e, 'start')}</td><td class="num">${cell(r.e, 'end')}</td><td class="num chg" data-pc="${r.e && r.e.ratio != null ? changeShort(r.e.ratio) : ''}">${r.e && r.e.ratio != null ? changeCell(r.e.ratio) : '—'}</td></tr>`).join('')}</tbody></table>`;
@@ -705,7 +740,30 @@ function paint() {
     if (!SMALL.includes(p.id)) draw({ d: sh.d }, 'path');
     if (sh.box) draw({ x: sh.box.getAttribute('x'), y: sh.box.getAttribute('y'), width: BOX.w, height: BOX.h, rx: 3 }, 'rect');
   });
+  renderNums();
   renderLegend(); renderPanel(); renderDef(); renderTable(); renderChart();
+}
+// Rate numbers on the map: under each state's letters, and beside them in the small-state boxes
+function renderNums() {
+  const on = S.showNums && S.view === 'rate';
+  shapes.forEach(s => {
+    const t = s.label; if (!t) return;
+    const w = on ? stWin(s.ab) : null, num = w && w.rate != null ? fmtR(w.rate) : on ? '—' : null;
+    t.style.fontSize = '';
+    if (!s.box) {
+      if (t.dataset.y == null) t.dataset.y = t.getAttribute('y');
+      t.setAttribute('y', t.dataset.y); t.textContent = s.ab;
+      if (num) {
+        if (matchMedia('(max-width: 600px)').matches) t.style.fontSize = '17px';   // phones: a little smaller, so neighbors don't touch
+        t.setAttribute('dy', '-0.45em'); const ts = el('tspan', { x: t.getAttribute('x'), dy: '1.1em', 'font-weight': 600 }, t); ts.textContent = num;
+        const bb = t.getBBox(); if (bb.height && bb.y + bb.height > MAP_H - 2) t.setAttribute('y', +t.dataset.y - (bb.y + bb.height - (MAP_H - 2)));   // keep Hawaii's number on the map
+      } else t.removeAttribute('dy');
+    } else {
+      t.textContent = num ? `${s.ab} ${num}` : s.ab;
+      const avail = BOX.w - 4, len = t.getComputedTextLength();
+      if (len > avail) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * avail / len).toFixed(1) + 'px';
+    }
+  });
 }
 
 // ----- tooltip -----
@@ -750,14 +808,14 @@ function renderLegend() {
   if (S.view === 'coverage') {
     const C = isDark() ? COVER_DARK : COVER_LIGHT;
     const rows = [['Complete', '95% or more of residents served by agencies that reported'], ['Good', '80–94%'], ['Limited', '30–79%'], ['Too little data', 'under 30%, fewer than 12 months of state data, or zero offenses reported for the whole state']];
-    L.innerHTML = `<h2>Reporting coverage, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${S.win}</h2><ul>${rows.map((r, i) => `<li>${swatch(C[i])}<span><b>${r[0]}</b> <span class="note">— ${r[1]}</span></span></li>`).join('')}</ul>`;
+    L.innerHTML = `<h2>Reporting coverage, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${S.win}</h2><ul>${rows.map((r, i) => `<li>${swatch(C[i])}<span><b>${r[0]}</b> <span class="note">(${r[1]})</span></span></li>`).join('')}</ul>`;
     document.getElementById('caveat').textContent = 'Blue = complete reporting. Red = little or none. Coverage shows how many residents were served by police agencies that sent reports to the FBI, not how much crime there is.';
     return;
   }
-  const t = thresholds(), words = ['Much lower', 'Lower', 'Somewhat lower', 'About the same', 'Somewhat higher', 'Higher', 'Much higher'];
-  const ranges = ['Under ' + fmtR(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmtR(v)}–${fmtR(t[i + 1])}`)).concat([fmtR(t[t.length - 1]) + ' or more']);
+  const t = thresholds(), words = ['Much lower', 'Lower', 'Somewhat lower', 'Near U.S. rate', 'Somewhat higher', 'Higher', 'Much higher'];
+  const ranges = ['under ' + fmtR(t[0])].concat(t.slice(0, -1).map((v, i) => `${fmtR(v)}–${fmtR(t[i + 1])}`)).concat([fmtR(t[t.length - 1]) + ' or more']);
   L.innerHTML = `<h2>${MEASURE_LABEL[S.measure]} per 100,000 residents, ${S.win}, compared with the U.S. rate (${fmtR(usRate())})</h2>
-    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}</b> ${ranges[i]} <span class="note">— ${MULT_WORDS[i]}</span></span></li>`).join('')}</ul>
+    <ul>${ramp.map((c, i) => `<li>${swatch(c)}<span><b>${words[i]}:</b> ${ranges[i]} <span class="note">(${MULT_WORDS[i]})</span></span></li>`).join('')}</ul>
     <ul><li>${swatch(ramp[5], isLightFill(ramp[5]) ? 'hatchOnLight' : 'hatchOnDark')}Striped = limited data or small numbers</li><li>${swatch('url(#nodata)')}Too little data</li></ul>`;
   document.getElementById('caveat').textContent = 'Blue = lower than the U.S. rate. Red = higher. Rates are reported numbers: offenses divided by the population served by agencies that reported.';
 }
@@ -779,7 +837,7 @@ function renderTrendPanel(P) {
       ${cmpTable([{ label: 'United States<span class="lab2">reported</span>', e: usChange(m) }, { label: 'United States<span class="lab2">FBI estimate</span>', e: usChange(m, 'e') }])}
       <h4>States (50)</h4>
       <div class="stats two">${statTile(c.up, 'rose')}${statTile(c.down, 'fell')}${statTile(c.flat, 'about the same')}${statTile(c.none, 'too little data')}</div>
-      <p class="tnote">"About the same" = a fall of up to 10% or a rise of up to 11%. Washington, D.C. is not counted here.</p>`;
+      <p class="tnote">"About the same" = within 10%. Washington, D.C. is not counted here.</p>`;
     return;
   }
   const ab = S.sel, ti = trendInfo(ab), e = ti.e, on = isPicked(ab), ok = !!e;
@@ -815,17 +873,17 @@ document.getElementById('panel').addEventListener('click', ev => {
 // what each crime type counts (FBI definitions, with the caveats that matter for this map)
 const FBI_DEF = 'https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/';
 const DEFS = {
-  violent: { name: 'Violent crime', body: 'Four offenses that involve force or the threat of force: murder and nonnegligent manslaughter, rape, robbery and aggravated assault.',
+  violent: { name: 'Violent crime', body: 'Four offenses that involve force or the threat of force: murder and nonnegligent manslaughter, rape, robbery, and aggravated assault.',
     note: 'Not counted: simple assault (an attack without a weapon or serious injury). In 2013 the FBI broadened its definition of rape, which raised counts from then on.',
     links: [['FBI definition', FBI_DEF + 'violent-crime']] },
-  violentNoRape: { name: 'Violent crime, excluding rape', body: 'This map’s own measure: the FBI’s violent crime minus rape, leaving murder and nonnegligent manslaughter, robbery and aggravated assault.',
+  violentNoRape: { name: 'Violent crime, excluding rape', body: 'This map’s own measure: the FBI’s violent crime minus rape, leaving murder and nonnegligent manslaughter, robbery, and aggravated assault.',
     note: 'Leaving rape out keeps the trend from jumping in 2013, when the FBI broadened its definition of rape.',
     links: [['FBI violent crime', FBI_DEF + 'violent-crime'], ['FBI rape definitions', FBI_DEF + 'rape']] },
-  property: { name: 'Property crime', body: 'Burglary, larceny-theft, motor vehicle theft and arson: crimes that take or destroy property. In the theft offenses, there is no force or threat of force against the victim.',
-    note: 'The reported numbers here include arson; the FBI’s estimates leave it out because few agencies report it. Arson is a small share of the total.',
+  property: { name: 'Property crime', body: 'Burglary, larceny-theft, motor vehicle theft, and arson: crimes that take or destroy property. In the theft offenses, there is no force or threat of force against the victim.',
+    note: 'The reported numbers here include arson. The FBI’s estimates leave it out because few agencies report it. Arson is a small share of the total.',
     links: [['FBI definition', FBI_DEF + 'property-crime']] },
   homicide: { name: 'Homicide', body: 'Murder and nonnegligent manslaughter: the willful (nonnegligent) killing of one person by another, as classified by police rather than a court or coroner.',
-    note: 'Not counted: deaths from negligence, accidents or suicide; justifiable homicides; and attempted murders, which count as aggravated assault.',
+    note: 'Not counted: deaths from negligence, accidents, or suicide; justifiable homicides; and attempted murders, which count as aggravated assault.',
     links: [['FBI definition', FBI_DEF + 'murder']] },
 };
 function renderDef() {
@@ -861,17 +919,20 @@ function renderPanel() {
     <li>FBI estimate: <b>${fmtR(w.est)}</b> per 100,000 <span class="muted">(fills in agencies that did not report)</span></li>
     <li>U.S. rate: <b>${fmtR(usRate())}</b> per 100,000</li></ul>
     ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
-    <details class="yrs"${yrsOpen()}><summary>Recent years <span class="muted">— per 100,000</span></summary>
+    <details class="yrs"${yrsOpen()}><summary>Recent years<span class="muted">: per 100,000</span></summary>
     <table><thead><tr><th>Year</th><th class="num">Reported</th><th class="num">FBI estimate</th><th class="num">Coverage</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 
 // ----- table view -----
-let sortKey = 'name', sortDir = 1;
+let sortKey = 'name', sortDir = 1, TABLE = null;   // TABLE: what the table shows, for the CSV download
 function renderTable() {
   if (S.view === 'trend') return renderTrendTable();
   const val = w => w.tier === 'none' ? null : w.rate;
   const rows = DATA.states.map(s => { const cur = stWin(s.ab); return { name: s.name, v: val(stWin(s.ab, 'v')), p: val(stWin(s.ab, 'p')), h: val(stWin(s.ab, 'h')), q: TIER_LABEL[cur.tier] + (cur.small ? ' · small numbers' : ''), cov: cur.months === 12 ? cur.cov : null, e: cur.est }; });
   rows.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });
+  const r1 = v => v == null ? null : Math.round(v * 10) / 10;
+  TABLE = { file: `united-states-crime-rates-${S.win}`, head: ['State', 'Violent crime per 100,000', 'Property crime per 100,000', 'Homicide per 100,000', `Data quality (${MEASURE_LABEL[S.measure].toLowerCase()})`, 'Coverage (%)', `FBI estimate per 100,000 (${MEASURE_LABEL[S.measure].toLowerCase()})`],
+    rows: rows.map(r => [r.name, r1(r.v), r1(r.p), r1(r.h), r.q, r.cov == null ? null : Math.floor(r.cov * 100 + EPS), r1(r.e)]) };
   const th = (k, label, num) => `<th class="${num ? 'num' : ''}" aria-sort="${sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${label}${sortKey === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
   document.getElementById('datatable').innerHTML = `<caption class="muted" style="text-align:left;padding-bottom:6px">Reported rates per 100,000, ${S.win}. Data quality, coverage and FBI estimate are for ${MEASURE_LABEL[S.measure].toLowerCase()}. “—” = not enough data.</caption>
     <thead><tr>${th('name', 'State')}${th('v', 'Violent', 1)}${th('p', 'Property', 1)}${th('h', 'Homicide', 1)}${th('q', 'Data quality')}${th('cov', 'Coverage', 1)}${th('e', 'FBI estimate', 1)}</tr></thead>
@@ -882,6 +943,9 @@ function renderTrendTable() {
   const rows = DATA.states.map(s => { const ti = trendInfo(s.ab), e = ti.e, ok = ti.tier !== 'none'; return { name: s.name, s: ok ? e.start : null, e: ok ? e.end : null, c: ok ? e.ratio : null, q: TIER_LABEL[ti.tier] }; });
   const sk = ['name', 's', 'e', 'c', 'q'].includes(sortKey) ? sortKey : 'name';
   rows.sort((a, b) => { const A = a[sk], B = b[sk]; if (A == null) return 1; if (B == null) return -1; return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });
+  const r1 = v => v == null ? null : Math.round(v * 10) / 10;
+  TABLE = { file: `united-states-crime-change-${MEASURE_LABEL[S.measure].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${S.start}-vs-${S.end}`, head: ['State', `${S.start} per 100,000`, `${S.end} per 100,000`, 'Change (%)', 'Data quality'],
+    rows: rows.map(r => [r.name, r1(r.s), r1(r.e), r.c == null ? null : Math.round((r.c - 1) * 1000) / 10, r.q]) };
   const th = (k, label, num) => `<th class="${num ? 'num' : ''}" aria-sort="${sk === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${label}${sk === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
   document.getElementById('datatable').innerHTML = `<caption class="muted" style="text-align:left;padding-bottom:6px">${MEASURE_LABEL[S.measure]} per 100,000: ${S.start} vs. ${S.end}. “—” = not enough data.</caption>
     <thead><tr>${th('name', 'State')}${th('s', String(S.start), 1)}${th('e', String(S.end), 1)}${th('c', 'Change', 1)}${th('q', 'Data quality')}</tr></thead>
@@ -911,26 +975,29 @@ function renderChips() {
 }
 // A state's line: reported rates (gaps where there is too little data) or the FBI's estimates
 function stateLine(ab, m) { return DATA.years.map(y => S.basis === 'e' ? ST[ab][m].e[y - Y0] : stWin(ab, m, y).rate); }
-function renderChart() {
+function renderChart(forceW) {
   const sec = document.getElementById('trendSection');
   sec.hidden = S.view !== 'trend'; if (sec.hidden) return;
   renderChips();
   const m = MK[S.measure], Y = DATA.years, est = S.basis === 'e';
-  const W = Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
+  const W = forceW || Math.round(Math.max(320, Math.min(1180, sec.querySelector('.chartwrap').clientWidth || 920)));
   const narrow = W < 640;
   const ser = [
     { label: narrow ? 'U.S.' : 'United States', full: `United States (FBI${est ? ' estimate' : ''})`, vals: est ? DATA.us.e[m] : DATA.us[m], color: 'var(--ref-us)', w: 2.25, dash: '7 5' },
     ...S.picks.map(p => ({ label: narrow ? p.id : stateName(p.id), full: stateName(p.id), vals: stateLine(p.id, m), color: pickColor(p), w: 2.5, dash: pickDash(p) })),
   ];
-  document.getElementById('chartTitle').textContent = `${MEASURE_LABEL[S.measure]} per 100,000 residents, 1985–2025${est ? ' (FBI estimates)' : ''}`;
+  document.getElementById('chartTitle').textContent = `${MEASURE_LABEL[S.measure]} per 100,000 residents, ${S.range === 'cmp' ? S.start + '–' + S.end : '1985–2025'}${est ? ' (FBI estimates)' : ''}`;
   const svgc = document.getElementById('chart'); svgc.innerHTML = '';
   const Hh = narrow ? 360 : 420, mr = narrow ? 64 : 150, mt = 30, mb = 34;
   let ml = narrow ? 44 : 58;
   svgc.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-  const x = y => ml + (y - Y0) / (Y1 - Y0) * (W - ml - mr);
-  const pos = ser.flatMap(s => s.vals.filter(v => v != null && v > 0));
+  const xr = S.range === 'cmp' ? [S.start, S.end] : [Y0, Y1], span = xr[1] - xr[0];
+  const inR = i => Y[i] >= xr[0] && Y[i] <= xr[1];
+  const x = y => ml + (y - xr[0]) / span * (W - ml - mr);
+  const xc = v => Math.max(ml, Math.min(W - mr, v));   // keep the shaded years inside the plot
+  const pos = ser.flatMap(s => s.vals.filter((v, i) => inR(i) && v != null && v > 0));
   const useLog = S.log && pos.length > 0;
-  let yy, ticks;
+  let yy, ticks, ymin = 0;
   if (useLog) {
     const LT = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
     const mn = Math.min(...pos), mx = Math.max(...pos);
@@ -938,41 +1005,61 @@ function renderChart() {
     ticks = LT.filter(v => v >= y0 && v <= y1);
     yy = v => mt + (1 - (Math.log(v) - Math.log(y0)) / (Math.log(y1) - Math.log(y0))) * (Hh - mt - mb);
   } else {
-    let ymax = Math.max(1, ...ser.flatMap(s => s.vals.filter(v => v != null)));
-    const step = niceStep(ymax / 4); ymax = Math.ceil(ymax / step) * step;
-    ticks = []; for (let v = 0; v <= ymax + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
-    yy = v => mt + (1 - v / ymax) * (Hh - mt - mb);
+    // Fit the axis to the lines. Keep zero when the lowest line is under 40% of the highest; otherwise start near the
+    // lowest value so the lines aren't squeezed. A floor on the span (20% of the top value) keeps small wiggles from being magnified.
+    const vals = ser.flatMap(s => s.vals.filter((v, i) => inR(i) && v != null));
+    const hi = Math.max(1e-9, ...vals), lo = vals.length ? Math.min(...vals) : 0;
+    let ymax, step;
+    if (lo < 0.4 * hi) { step = niceStep(hi / 4); ymin = 0; ymax = Math.ceil(hi / step) * step; }
+    else {
+      const sp = Math.max(hi - lo, 0.2 * hi), pad = 0.15 * sp;
+      step = niceStep((sp + 2 * pad) / 4);
+      ymin = Math.max(0, Math.floor((lo - pad) / step) * step); ymax = Math.ceil((hi + pad) / step) * step;
+    }
+    ticks = []; for (let v = ymin; v <= ymax + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
+    yy = v => mt + (1 - (v - ymin) / (ymax - ymin)) * (Hh - mt - mb);
   }
   ml = Math.max(ml, 14 + 7.4 * Math.max(...ticks.map(v => fmtR(v).length)));
   const ok = v => v != null && (!useLog || v > 0);
-  const peaks = ser.map(s => Math.max(0, ...s.vals.filter(v => v != null))).filter(v => v > 0);
+  const peaks = ser.map(s => Math.max(0, ...s.vals.filter((v, i) => inR(i) && v != null))).filter(v => v > 0);
   const spread = peaks.length > 1 ? Math.max(...peaks) / Math.min(...peaks) : 1;
   [S.start, S.end].forEach(yr => {
-    el('rect', { x: x(yr - 0.5), y: mt, width: x(yr + 0.5) - x(yr - 0.5), height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
+    el('rect', { x: xc(x(yr - 0.5)), y: mt, width: xc(x(yr + 0.5)) - xc(x(yr - 0.5)), height: Hh - mt - mb, fill: 'var(--band)' }, svgc);
     const tx = el('text', { x: x(yr), y: mt - 9, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = yr;
   });
   ticks.forEach((v, k) => {
     el('line', { x1: ml, x2: W - mr, y1: yy(v), y2: yy(v), stroke: k === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }, svgc);
     const tx = el('text', { x: ml - 8, y: yy(v) + 4, class: 'ax', 'text-anchor': 'end' }, svgc); tx.textContent = fmtR(v);
   });
-  for (let y = Y0; y <= Y1; y += narrow ? 10 : 5) {
+  const tstep = span > 20 ? (narrow ? 10 : 5) : span > 10 ? (narrow ? 5 : 2) : (narrow ? 2 : 1);
+  for (let y = xr[0] === Y0 ? Y0 : Math.ceil(xr[0] / tstep) * tstep; y <= xr[1]; y += tstep) {
     el('line', { x1: x(y), x2: x(y), y1: Hh - mb, y2: Hh - mb + 5, stroke: 'var(--axis)' }, svgc);
     const tx = el('text', { x: x(y), y: Hh - mb + 21, class: 'ax', 'text-anchor': 'middle' }, svgc); tx.textContent = y;
   }
+  // Event labels: left of the line, or right of it if there is no room, and always inside the plot
   const note = (yr, lines, top) => {
+    if (yr <= xr[0] || yr > xr[1]) return;
     el('line', { x1: x(yr), x2: x(yr), y1: mt, y2: Hh - mb, stroke: 'var(--text-secondary)', 'stroke-dasharray': '3 3' }, svgc);
-    const tx = el('text', { x: x(yr) - 6, y: top ? mt + 15 : Hh - mb - 8 - (lines.length - 1) * 15, class: 'ax halo', 'text-anchor': 'end' }, svgc);
+    const ty = top ? mt + 15 : Hh - mb - 8 - (lines.length - 1) * 15;
+    const tx = el('text', { x: x(yr) - 6, y: ty, class: 'ax halo', 'text-anchor': 'end' }, svgc);
     lines.forEach((t, k) => { const ts = el('tspan', { x: x(yr) - 6, dy: k ? 15 : 0 }, tx); ts.textContent = t; });
+    const set = (ax, anchor) => { tx.setAttribute('x', ax); tx.setAttribute('text-anchor', anchor); tx.querySelectorAll('tspan').forEach(t => t.setAttribute('x', ax)); };
+    let bb = tx.getBBox();
+    if (bb.width && bb.x < ml + 2) {
+      set(x(yr) + 6, 'start'); bb = tx.getBBox();
+      if (bb.x + bb.width > W - mr - 2) set(Math.min(W - mr - 2, ml + 2 + bb.width), 'end');
+    }
   };
   if (S.measure === 'violent') note(2013, narrow ? ['2013: new rape', 'definition'] : ['2013: FBI broadens rape definition'], true);
   if (!est) note(2021, narrow ? ['2021: many', 'agencies missing'] : ['2021: many agencies', 'did not report'], false);
   ser.forEach(s => {
     let d = '', pen = false;
-    s.vals.forEach((v, i) => { if (!ok(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(Y[i]).toFixed(1) + ',' + yy(v).toFixed(1); pen = true; });
+    const okr = i => i >= 0 && i < s.vals.length && inR(i) && ok(s.vals[i]);
+    s.vals.forEach((v, i) => { if (!okr(i)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(Y[i]).toFixed(1) + ',' + yy(v).toFixed(1); pen = true; });
     el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash || 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svgc);
-    s.vals.forEach((v, i) => { if (ok(v) && (i === 0 || !ok(s.vals[i - 1])) && (i === s.vals.length - 1 || !ok(s.vals[i + 1]))) el('circle', { cx: x(Y[i]), cy: yy(v), r: 3.5, fill: s.color }, svgc); });
+    s.vals.forEach((v, i) => { if (okr(i) && !okr(i - 1) && !okr(i + 1)) el('circle', { cx: x(Y[i]), cy: yy(v), r: 3.5, fill: s.color }, svgc); });
   });
-  const labs = ser.map(s => { let i = s.vals.length - 1; while (i >= 0 && !ok(s.vals[i])) i--; return i < 0 ? null : { s, y: yy(s.vals[i]), yr: Y[i] }; }).filter(Boolean).sort((a, b) => a.y - b.y);
+  const labs = ser.map(s => { let i = s.vals.length - 1; while (i >= 0 && !(inR(i) && ok(s.vals[i]))) i--; return i < 0 ? null : { s, y: yy(s.vals[i]), yr: Y[i] }; }).filter(Boolean).sort((a, b) => a.y - b.y);
   for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 17) labs[i].y = labs[i - 1].y + 17;
   for (let i = labs.length - 1; i >= 0; i--) { const lim = i === labs.length - 1 ? Hh - mb : labs[i + 1].y - 17; if (labs[i].y > lim) labs[i].y = lim; }
   labs.forEach(l => {
@@ -980,10 +1067,11 @@ function renderChart() {
     el('line', { x1: lx, x2: lx + 14, y1: l.y, y2: l.y, stroke: l.s.color, 'stroke-width': 3, 'stroke-dasharray': l.s.dash ? '4 3' : 'none' }, svgc);
     const tx = el('text', { x: lx + 20, y: l.y + 4.5, class: 'endlab' }, svgc);
     const avail = W - (lx + 20) - 3;
-    tx.textContent = l.s.label + (l.yr < 2025 ? ` (to ${l.yr})` : '');
-    if (tx.getComputedTextLength() > avail && l.yr < 2025) tx.textContent = `${l.s.label} (’${String(l.yr).slice(2)})`;
+    const early = l.yr < xr[1];
+    tx.textContent = l.s.label + (early ? ` (to ${l.yr})` : '');
+    if (tx.getComputedTextLength() > avail && early) tx.textContent = `${l.s.label} (’${String(l.yr).slice(2)})`;
     if (tx.getComputedTextLength() > avail) tx.style.fontSize = '11.5px';
-    while (tx.getComputedTextLength() > avail && tx.textContent.length > 3) tx.textContent = tx.textContent.replace(/…?( \(’\d\d\))?$/, '').slice(0, -1) + '…' + (l.yr < 2025 ? ` (’${String(l.yr).slice(2)})` : '');
+    while (tx.getComputedTextLength() > avail && tx.textContent.length > 3) tx.textContent = tx.textContent.replace(/…?( \(’\d\d\))?$/, '').slice(0, -1) + '…' + (early ? ` (’${String(l.yr).slice(2)})` : '');
   });
   const vline = el('line', { y1: mt, y2: Hh - mb, stroke: 'var(--text-secondary)', 'stroke-width': 1, visibility: 'hidden' }, svgc);
   const dots = ser.map(s => el('circle', { r: 4.5, fill: s.color, stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden' }, svgc));
@@ -992,7 +1080,7 @@ function renderChart() {
   const hide = () => { ctip.style.display = 'none'; vline.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); };
   ov.addEventListener('pointermove', ev => {
     const r = svgc.getBoundingClientRect(); const sx = (ev.clientX - r.left) / r.width * W;
-    const yr = Math.max(Y0, Math.min(Y1, Math.round(Y0 + (sx - ml) / (W - ml - mr) * (Y1 - Y0)))), i = Y.indexOf(yr);
+    const yr = Math.max(xr[0], Math.min(xr[1], Math.round(xr[0] + (sx - ml) / (W - ml - mr) * span))), i = Y.indexOf(yr);
     vline.setAttribute('x1', x(yr)); vline.setAttribute('x2', x(yr)); vline.setAttribute('visibility', 'visible');
     const rows = ser.map((s, k) => { const v = s.vals[i]; if (!ok(v)) dots[k].setAttribute('visibility', 'hidden'); else { dots[k].setAttribute('cx', x(yr)); dots[k].setAttribute('cy', yy(v)); dots[k].setAttribute('visibility', 'visible'); } return [s, v]; })
       .sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1));
@@ -1005,7 +1093,7 @@ function renderChart() {
   ov.addEventListener('pointerleave', hide);
   document.getElementById('chartNote').textContent = (est ? 'FBI estimates fill in agencies that did not report, so the lines have no gaps. ' : 'Reported rates. Lines break where a state has too little data (under 30% coverage). ') +
     'Shaded bands are the two years the map compares.' + (S.measure === 'violent' ? ' Choose “Violent, no rape” to remove the 2013 definition change.' : '') +
-    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change.' : spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : '');
+    (useLog ? ' Log scale: equal steps up the axis mean equal percentage change.' : (ymin > 0 ? ` The axis starts at ${fmtR(ymin)}, not zero, which makes changes look larger.` : '') + (spread > 6 ? ' Tip: one line is much higher than the others. Try the log scale to compare them.' : ''));
 }
 
 // ----- controls -----
@@ -1059,6 +1147,209 @@ fromSlider.addEventListener('input', () => { S.start = Math.min(+fromSlider.valu
 toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.start + 1); syncSlider(); repaint(); });
 let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { scalePatterns(); if (S.view === 'trend') renderChart(); }, 150); });
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => { S.log = b.dataset.scale === 'log'; setPressed('scale', b.dataset.scale); renderChart(); }));
+document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => { S.range = b.dataset.range; setPressed('range', S.range); renderChart(); }));
+document.getElementById('showNums').addEventListener('change', e => { S.showNums = e.target.checked; paint(); });
+
+// ----- save and share -----
+const TOUCH = () => matchMedia('(pointer: coarse)').matches;
+let SAVE_FILE = null, SAVE_RETURN = null;
+function showSaveBox(dataUrl, file, returnTo) {
+  const sh = document.getElementById('saveBoxShare');
+  document.getElementById('saveBoxImg').src = dataUrl; SAVE_FILE = file; SAVE_RETURN = returnTo;
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  document.getElementById('saveBox').hidden = false; document.getElementById('saveBoxClose').focus();
+}
+function hideSaveBox() { document.getElementById('saveBox').hidden = true; if (SAVE_RETURN) document.getElementById(SAVE_RETURN).focus(); }
+document.getElementById('saveBoxClose').addEventListener('click', hideSaveBox);
+document.getElementById('saveBox').addEventListener('click', e => { if (e.target.id === 'saveBox') hideSaveBox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('saveBox').hidden) hideSaveBox(); });
+document.getElementById('saveBoxShare').addEventListener('click', async () => { try { await navigator.share({ files: [SAVE_FILE], title: SAVE_FILE.name }); } catch (e) { /* share sheet closed */ } });
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function toolMsg(id, t) { const m = document.getElementById(id); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 6000); }
+document.getElementById('dlCsv').addEventListener('click', () => {
+  if (!TABLE) renderTable();
+  const q = v => v == null ? '' : typeof v === 'number' ? String(v) : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const csv = [TABLE.head, ...TABLE.rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });   // byte-order mark so Excel reads the dashes correctly
+  saveBlob(blob, TABLE.file + '.csv');
+  const f = new File([blob], TABLE.file + '.csv', { type: 'text/csv' });
+  if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
+});
+
+// "Share this view": a link that reopens the map as it is now
+const CRIME_KEY = { violent: 'violent', property: 'property', homicide: 'homicide', violentNoRape: 'violent-no-rape' };
+function shareUrl() {
+  const q = new URLSearchParams();
+  if (S.tab === 'details') q.set('tab', 'details');
+  else if (S.view === 'trend') q.set('view', 'trend');
+  q.set('crime', CRIME_KEY[S.measure]);
+  if (S.view === 'trend') {
+    q.set('compare', `${S.start},${S.end}`);
+    q.set('chart', S.picks.slice().sort((a, b) => a.slot - b.slot).map(p => p.id).join(',') || 'none');
+    if (S.log) q.set('scale', 'log');
+    if (S.basis === 'e') q.set('numbers', 'fbi-estimate');
+    if (S.range === 'cmp') q.set('range', 'compared');
+  } else q.set('year', S.win);
+  if (S.sel) q.set('select', S.sel);
+  if (S.showNums && S.view === 'rate') q.set('rates', 'on');
+  return location.href.split(/[?#]/)[0] + '?' + q.toString().replace(/%2C/g, ',');
+}
+function applyShared() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('crime') && !q.has('view') && !q.has('tab') && !q.has('select')) return;
+  const yr = v => { const n = parseInt(v, 10); return n >= Y0 && n <= Y1 ? n : null; };
+  const crime = Object.keys(CRIME_KEY).find(k => CRIME_KEY[k] === q.get('crime'));
+  if (crime) S.measure = crime;
+  const w = yr(q.get('year')); if (w != null) S.win = w;
+  const c = (q.get('compare') || '').split(',').map(yr);
+  if (c.length === 2 && c[0] != null && c[1] != null && c[1] > c[0]) { S.start = c[0]; S.end = c[1]; }
+  if (q.has('chart')) S.picks = q.get('chart').split(',').filter(ab => ST[ab]).filter((ab, i, a) => a.indexOf(ab) === i).slice(0, MAX_PICKS).map((id, slot) => ({ id, slot }));
+  if (q.get('scale') === 'log') { S.log = true; setPressed('scale', 'log'); }
+  if (q.get('numbers') === 'fbi-estimate') { S.basis = 'e'; setPressed('basis', 'e'); }
+  if (q.get('range') === 'compared') { S.range = 'cmp'; setPressed('range', 'cmp'); }
+  if (q.get('rates') === 'on') { S.showNums = true; document.getElementById('showNums').checked = true; }
+  S.mainView = q.get('view') === 'trend' ? 'trend' : 'rate'; setPressed('view', S.mainView);
+  S.trendSeen = true;   // keep the shared crime type
+  setPressed('measure', S.measure);
+  setTab(q.get('tab') === 'details' ? 'details' : 'main');
+  const sel = q.get('select'); if (sel && ST[sel]) S.sel = sel;
+}
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const url = shareUrl(), box = document.getElementById('shareBox'), inp = document.getElementById('shareUrl');
+  inp.value = url;
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the map as you see it now.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+});
+
+// Image downloads: the map (with title, legend and notes) or the chart, as a PNG
+const CSSV = n => getComputedStyle(document.getElementById('app')).getPropertyValue(n).trim();
+const SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'fill-opacity', 'opacity', 'stroke-linejoin', 'stroke-linecap', 'paint-order', 'font-size', 'font-weight', 'text-anchor', 'visibility', 'letter-spacing'];
+function inlineSvg(src) {   // a copy of an on-page SVG with its styles written in, so it draws the same on its own
+  const c = src.cloneNode(true), A = [src, ...src.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+  A.forEach((o, i) => {
+    const st = getComputedStyle(o), n = B[i];
+    ['class', 'tabindex', 'role', 'aria-label', 'aria-labelledby', 'aria-hidden', 'style'].forEach(a => n.removeAttribute(a));
+    if (st.display === 'none') { n.setAttribute('display', 'none'); return; }
+    if (o.tagName === 'title') return;
+    SVG_PROPS.forEach(p => { const v = st.getPropertyValue(p); if (v && v !== 'normal') n.setAttribute(p, v); });
+  });
+  return c;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+let FONT = '', MUTEDC = '#666666';
+function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+  const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
+  const lines = []; let line = [], w = 0;
+  words.forEach(([t, b, m]) => {
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
+    if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
+    line.push([t, b, m]); w += tw;
+  });
+  if (line.length) lines.push(line);
+  return lines;
+}
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
+  const lines = wrapRuns(runs, size, maxW);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+  return [out, lines.length * size * lh];
+}
+function runsOf(node) {   // text of an HTML element as [text, bold, muted] runs
+  const runs = [];
+  const walk = n => n.childNodes.forEach(ch => {
+    if (ch.nodeType === 3) runs.push([ch.textContent, !!(ch.parentElement.closest('b, strong, h2, h3')), !!ch.parentElement.closest('.note, .muted')]);
+    else if (ch.nodeType === 1 && !ch.matches('svg, .sr')) walk(ch);
+  });
+  walk(node); return runs;
+}
+async function downloadImage(which) {
+  const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
+  try {
+    FONT = getComputedStyle(document.getElementById('app')).fontFamily;
+    const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
+    const pad = 32, parts = [];
+    let y = pad, E, sub, fig, figW, figH;
+    const title = document.querySelector('h1').textContent.trim();
+    if (which === 'chart') {
+      const narrow = document.getElementById('chart').viewBox.baseVal.width < 700;   // on a phone, draw the image at desktop width
+      if (narrow) renderChart(920);
+      const src = document.getElementById('chart'), vb = src.viewBox.baseVal;
+      figW = vb.width; figH = vb.height; E = Math.max(760, figW + 2 * pad);
+      sub = document.getElementById('chartTitle').textContent + (S.log ? ', log scale' : '');
+      fig = inlineSvg(src);
+      if (narrow) renderChart();
+    } else {
+      const src = document.getElementById('map');
+      scalePatterns();
+      E = 1200; figW = E - 2 * pad; figH = Math.round(figW * MAP_H / MAP_W);
+      const lg = document.querySelector('#legend h2'); sub = lg ? lg.textContent : '';
+      fig = inlineSvg(src);
+      // hatching at the image's scale, and state letters at their desktop size
+      fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${(MAP_W / figW).toFixed(3)}) rotate(45)`); });
+      const labs = [...src.querySelectorAll('text')];
+      const base = matchMedia('(max-width: 600px)').matches ? 21 : 11;   // the letters' size on this screen (larger on phones)
+      [...fig.querySelectorAll('text')].forEach((t, i) => { const o = labs[i]; if (o && o.classList.contains('st-label')) t.setAttribute('font-size', o.style.fontSize ? (parseFloat(o.style.fontSize) * 11 / base).toFixed(2) : 11); });
+    }
+    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(tsvg); y += th + 6;
+    if (sub) { const [s2, h2] = textBlock([[sub, false]], pad, y, 16, E - 2 * pad, INK); parts.push(s2); y += h2 + 14; }
+    const figY = y;
+    fig.setAttribute('x', pad); fig.setAttribute('y', figY); fig.setAttribute('width', figW); fig.setAttribute('height', figH); fig.setAttribute('font-family', FONT);
+    let yb = figY + figH + 16;
+    if (which === 'map') {
+      const uls = [...document.querySelectorAll('#legend ul')];
+      const colW = (E - 2 * pad - 24 * (uls.length - 1)) / uls.length;
+      let lx = pad, maxY = yb;
+      uls.forEach(ul => {
+        let cy = yb;
+        ul.querySelectorAll('li').forEach(li => {
+          const sw = li.querySelector('svg');
+          if (sw) {
+            const swc = inlineSvg(sw); swc.setAttribute('x', lx); swc.setAttribute('y', cy + 3); swc.setAttribute('width', 22); swc.setAttribute('height', 15);
+            parts.push(new XMLSerializer().serializeToString(swc));
+            parts.push(`<rect x="${lx + 0.5}" y="${cy + 3.5}" width="21" height="14" rx="3" fill="none" stroke="${LINE}"/>`);
+          }
+          const [ts, h] = textBlock(runsOf(li), lx + 30, cy, 14, colW - 30, INK, 1.35); parts.push(ts);
+          cy += Math.max(22, h + 5);
+        });
+        lx += colW + 24; maxY = Math.max(maxY, cy);
+      });
+      yb = maxY + 10;
+      const cav = document.getElementById('caveat').textContent.trim();
+      if (cav) { const [cs, ch] = textBlock([[cav, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(cs); yb += ch + 10; }
+    } else {
+      const note = document.getElementById('chartNote').textContent.trim();
+      const [ns, nh] = textBlock([[note, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(ns); yb += nh + 10;
+    }
+    const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const srcLine = `${which === 'chart' ? 'Chart' : 'Map'}: Lucas Wiscons, wiscons.me/vis/usa · Data: FBI Crime Data Explorer; U.S. Census Bureau · Downloaded ${day}`;
+    parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
+    const [ss, sh] = textBlock([[srcLine, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
+    const H = Math.ceil(yb + 12 + sh + pad * 0.75);
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+      + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
+    // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
+    const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = u; });
+    let img;
+    try { img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText)); }
+    catch (e1) { const u = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })); try { img = await loadImg(u); } finally { URL.revokeObjectURL(u); } }
+    const scale = 2, cv = document.createElement('canvas'); cv.width = E * scale; cv.height = H * scale;
+    const ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, E, H);
+    const slugM = MEASURE_LABEL[S.measure].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const name = 'united-states-' + (which === 'chart' ? `crime-chart-${slugM}` : S.view === 'trend' ? `crime-change-${slugM}-${S.start}-vs-${S.end}` : S.view === 'coverage' ? `reporting-coverage-${slugM}-${S.win}` : `crime-rate-${slugM}-${S.win}`);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    saveBlob(blob, name + '.png');
+    // phones and tablets: some in-app browsers ignore downloads, so also show the image (press and hold to save) and the share sheet
+    if (TOUCH()) { showSaveBox(cv.toDataURL('image/png'), new File([blob], name + '.png', { type: 'image/png' }), which === 'chart' ? 'dlChart' : 'dlMap'); toolMsg(msgId, ''); }
+    else toolMsg(msgId, 'Image downloaded.');
+    window.__lastExport = { svg: svgText, name, W: E, H };
+  } catch (e) { toolMsg(msgId, 'Sorry, the image could not be made in this browser.'); console.error(e); }
+}
+document.getElementById('dlMap').addEventListener('click', () => downloadImage('map'));
+document.getElementById('dlChart').addEventListener('click', () => downloadImage('chart'));
 document.querySelectorAll('[data-basis]').forEach(b => b.addEventListener('click', () => { S.basis = b.dataset.basis; setPressed('basis', S.basis); renderChart(); }));
 darkMQ.addEventListener('change', paint);
 function applyTheme(th) {
@@ -1071,6 +1362,7 @@ function applyTheme(th) {
 document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
 let savedTheme = 'auto';
 try { savedTheme = localStorage.getItem('usmap-theme') || 'auto'; } catch (e) {}
+applyShared();
 syncSlider();
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
 </script>
