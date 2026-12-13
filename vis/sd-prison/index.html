@@ -73,6 +73,9 @@
   :root[data-theme="dark"] body { background: #191919; }
   :root[data-theme="light"] body { background: #ffffff; }
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right .btn { margin-top: 0; font-size: 14px; padding: 4px 12px; }
+  @media (max-width: 480px) { .topbar-right { gap: 8px 10px; } #lbl-theme { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* phones: share and theme on one row; the theme label stays for screen readers */
   .seg-sm button { font-size: 14px; padding: 4px 11px; }
   .viz-root {
     background: var(--surface-1); color: var(--text-primary);
@@ -326,13 +329,18 @@
 <main class="viz-root" id="app" data-tab="main">
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
-    <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
+    <div class="topbar-right">
+      <span class="tool-msg" id="shareMsg" role="status" aria-live="polite"></span>
+      <button type="button" class="btn" id="shareBtn">Share this page</button>
+      <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
       <div class="seg seg-sm" role="group" aria-labelledby="lbl-theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
         <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
       </div></div>
+    </div>
   </div>
+  <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this page as you see it now (copy it):</label><input id="shareUrl" type="text" readonly></div>
   <h1>Prison admissions in South Dakota</h1>
   <p class="sub">How often people are sent to state prison from each county, by sex and race, averaged over three-year periods from 1985 to 2019, and how that has changed. Data problems are marked on the map and explained in the details.</p>
   <p class="responsible"><b>Use responsibly.</b> Policing, charging, sentencing law, and which courts have jurisdiction, not just crime, constitute prison admission rates. They are not a measure of how safe a community is, and they are not a judgment of any group.</p>
@@ -424,10 +432,8 @@
       <p class="caveat" id="caveat"></p>
       <div class="tools">
         <button type="button" class="btn" id="dlMap">Download map image</button>
-        <button type="button" class="btn" id="shareBtn">Share this view</button>
         <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
       </div>
-      <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
       <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
         <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
         <img id="saveBoxImg" alt="The map or chart as an image">
@@ -549,7 +555,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the Vera Institute of Justice, <i>Incarceration Trends</i> (version 3.1, March 2026), which draws on the Bureau of Justice Statistics' National Corrections Reporting Program and Census Bureau population estimates. County shapes from the U.S. Census Bureau via us-atlas. Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-13">December 13, 2026</time></p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
@@ -1441,7 +1447,7 @@ document.getElementById('dlCsv').addEventListener('click', () => {
   if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
 });
 
-// "Share this view": a link that reopens the map as it is now
+// "Share this page": a link that reopens the page as it is now
 const SEX_KEY = { m: 'men', f: 'women' }, RACE_KEY = { nat: 'native-american', wht: 'white', blk: 'black' };
 function shareUrl() {
   const q = new URLSearchParams();
@@ -1485,8 +1491,8 @@ function applyShared() {
 document.getElementById('shareBtn').addEventListener('click', async () => {
   const url = shareUrl(), box = document.getElementById('shareBox'), inp = document.getElementById('shareUrl');
   inp.value = url;
-  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the map as you see it now.'); }
-  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('shareMsg', 'Link copied. It opens this page as you see it now.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('shareMsg', ''); }
 });
 
 // Image downloads: the map (with title, legend and notes) or the chart, as a PNG

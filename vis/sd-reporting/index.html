@@ -73,6 +73,9 @@
   :root[data-theme="dark"] body { background: #191919; }
   :root[data-theme="light"] body { background: #ffffff; }
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right .btn { margin-top: 0; font-size: 14px; padding: 4px 12px; }
+  @media (max-width: 480px) { .topbar-right { gap: 8px 10px; } #lbl-theme { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* phones: share and theme on one row; the theme label stays for screen readers */
   .seg-sm button { font-size: 14px; padding: 4px 11px; }
   .viz-root {
     background: var(--surface-1); color: var(--text-primary);
@@ -370,13 +373,18 @@
 <main class="viz-root" id="app">
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
-    <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
+    <div class="topbar-right">
+      <span class="tool-msg" id="shareMsg" role="status" aria-live="polite"></span>
+      <button type="button" class="btn" id="shareBtn">Share this page</button>
+      <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
       <div class="seg seg-sm" role="group" aria-labelledby="lbl-theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
         <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
       </div></div>
+    </div>
   </div>
+  <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this page as you see it now (copy it):</label><input id="shareUrl" type="text" readonly></div>
   <h1>How regularly do South Dakota tribes and sheriffs report crime data?</h1>
   <p class="sub">How many tribal police agencies, county sheriffs, and city police departments sent the FBI a full year of crime data each year from 2000 to 2025, and how many residents those agencies serve.</p>
   <p class="responsible"><b>Use responsibly.</b> This page shows whether agencies sent data, not how well they police or how much crime there is. A gap can come from software, staffing, or the reporting route, not only from the agency. City and county data passes through the state. Tribal data reaches the FBI by a separate route (see <a href="#routesHead">How the data gets to the FBI</a>).</p>
@@ -404,8 +412,6 @@
     <label class="check switch"><input type="checkbox" role="switch" id="noRes" aria-describedby="noResNote"> Leave out reservation-county sheriffs</label>
   </div>
   <p class="defnote" id="defNote"></p>
-  <div class="tools"><button type="button" class="btn" id="shareBtn">Share this view</button><span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span></div>
-  <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
   <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
     <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
     <img id="saveBoxImg" alt="The chart as an image">
@@ -520,7 +526,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (months reported and agency populations, retrieved December 10–11, 2026) and the U.S. Census Bureau (American Community Survey 2020–2024). Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-13">December 13, 2026</time></p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
@@ -750,7 +756,7 @@ $('dlGrid').addEventListener('click', () => {
   saveCsv(head, body, `south-dakota-agency-months-sent-${Y0}-${Y1}`);
 });
 
-// "Share this view": a link that reopens the page with the same switches
+// "Share this page": a link that reopens the page with the same switches
 function shareUrl() {
   const q = new URLSearchParams();
   if (S.mode === 'pop') q.set('count', 'residents');
@@ -767,8 +773,8 @@ function applyShared() {
 $('shareBtn').addEventListener('click', async () => {
   const url = shareUrl(), box = $('shareBox'), inp = $('shareUrl');
   inp.value = url;
-  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the page with these settings.'); }
-  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('shareMsg', 'Link copied. It opens this page with these settings.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('shareMsg', ''); }
 });
 
 // Chart images: the page title, the chart's title, key and notes, the chart, and a source line, as a PNG
