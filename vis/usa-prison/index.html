@@ -363,6 +363,7 @@
       <li><b>Race is recorded by each state's prison system,</b> and population by the Census Bureau, so a group's rate is off if the two count it differently. Some states don't record Hispanic origin at all, and before about 2000 many counted Hispanic prisoners as White or Black too. Those groups are left out (gray) where it shows in the numbers. Elsewhere Hispanic origin is often under-recorded, so Hispanic rates probably run low and White rates high in many states.</li>
       <li><b>Admissions by race exist only for some states:</b> those that sent person-by-person records to the federal admissions program in a given year (25–42 states a year, 1990–2019). The rest are gray.</li>
       <li><b>Six states run one system for prison and jail:</b> Alaska, Connecticut, Delaware, Hawaii, Rhode Island, and Vermont. Their prison counts include people held before trial or serving short sentences, who would be in a local jail elsewhere. They are striped under <i>Prison only</i> and on <i>Prison admissions</i>; <i>Prison and jail</i> compares them fairly.</li>
+      <li><b>Massachusetts draws the line between prison and jail higher.</b> Its courts can send people with sentences of up to 2.5 years to county jails (houses of correction), so they are not in its prison count or prison admissions. At the end of 2023 that was about 1,500 people (<a href="https://bjs.ojp.gov/document/p23st-jurisdiction-notes.pdf">BJS</a>). Elsewhere a sentence of more than a year is usually served in state prison. The Bureau of Justice Statistics adds these people to the imprisonment rate it publishes for Massachusetts, so that rate is higher than the one here. Massachusetts is striped under <i>Prison only</i> and on <i>Prison admissions</i>. <i>Prison and jail</i> compares it fairly.</li>
       <li><b>Prison and jail covers only years with full jail counts.</b> Full counts of every jail come from a federal census taken every 5–6 years (most recently 2019 in this source). In between, the source pieces state totals together from a federal sample survey of jails, a federal program that collected every jail's population from 2000 to 2019, and 12 states' own jail reports. Outside those years the totals fall short of the federal national count: by 14–18% in the 1980s and 1990s, and by 9–14% in 2021–2023, so <i>Prison and jail</i> shows only 1978, 1983, 1988, 1993, and 1999–2019. Jail counts by race are rougher than totals.</li>
     </ul>
   </details>
@@ -499,7 +500,7 @@
       <li>The <b>tabs</b> choose what is counted: people incarcerated, or admissions to prison during the year. On <b>People incarcerated</b>, the <b>Count</b> switch adds local jails to state prison. Each state's details show both numbers side by side.</li>
       <li><b>Colors</b> compare each state with the U.S. rate for the same group and year: from <b>yellow</b> (much lower) to <b>dark purple</b> (much higher). The middle color, a dusty pink, is near the U.S. rate (90% to 110% of it).</li>
       <li>Use <b>People</b> and <b>Race</b> to map one group, for example Black women. Rates are per 100,000 residents of all ages in that group. Race starts in 1990, when population figures by race begin.</li>
-      <li><b>Striped</b> states have limited data: fewer than 20 people counted in the group, race records with gaps, or (under Prison only and on Prison admissions) one combined prison-and-jail system.</li>
+      <li><b>Striped</b> states have limited data: fewer than 20 people counted in the group, race records with gaps, or (under Prison only and on Prison admissions) a different split between prison and jail.</li>
       <li><b>Dotted gray</b> states have no rate for the group and year chosen. Click one to see why.</li>
       <li>The <b>Federal</b> box above Michigan is federal prisons. It is not colored, because federal prisoners aren't assigned to states. Click it for its numbers, and to add it to the chart.</li>
       <li>Click a state, or use <b>Find a state</b>, for its details: the rate, the U.S. rate, each race group's share and rate, and men and women.</li>
@@ -541,6 +542,7 @@
           <li>Race unknown or another group for more than 10% of people in prison.</li>
           <li>White where Hispanic origin was not recorded.</li>
           <li>The six unified states, under Prison only and on Prison admissions.</li>
+          <li>Massachusetts, under Prison only and on Prison admissions, because sentences of up to 2.5 years can be served in county jails.</li>
         </ul></li>
       <li><b>United States:</b> all states with a rate for the group and year, counts and populations summed. Gray states are left out of both, so the U.S. rate for a group covers only the states that have it.</li>
       <li><b>Colors:</b> yellow to purple for rates, green to purple for change. Purple always means more people incarcerated. Each scale steps evenly in lightness, and neighboring colors were checked for the three main kinds of color blindness. "No data" is dotted, not just gray.</li>
@@ -650,7 +652,7 @@ function cell(ab, k = key(), y = S.win, t = S.tab) {
     r = c == null || !p ? { tier: 'none', rate: null, gray: 'nr', states: 0 } : { tier: 'good', rate: c / p * 1e5, n: c, pop: p, states: n, lim: [] };
   } else {
     const s = ab === 'FED' ? FEDD : ST[ab], c = s.C[t][k][i], p = popArr(ab)[k][i];
-    const g = (s.G[t][k] || {})[y], L = (s.L[t][k] || {})[y] || [];
+    const g = (s.G[t][k] || {})[y], L0 = (s.L[t][k] || {})[y] || [], L = ab === 'MA' && t !== 'inc' ? [...L0, 'hoc'] : L0;
     if (y < tabRange(t)[0] || y > tabRange(t)[1]) r = { tier: 'none', rate: null, gray: 'yr', pop: p };
     else if (c == null) r = { tier: 'none', rate: null, gray: g || 'nr', pop: p };
     else r = { tier: L.length ? 'limited' : 'good', rate: c / p * 1e5, n: c, pop: p, lim: L };
@@ -700,11 +702,12 @@ function limText(ab, k, y, code, n, t = S.tab) {
   const s = k[0], r = k.slice(2);
   if (code === 'small') return `Small numbers: about ${fmt(n)} ${TAB[t].unit === 'people' ? 'people' : 'admissions'} in this group. A few people move the rate a lot.`;
   if (code === 'uni') return `One system for prison and jail: ${stName(ab)} has no separate local jails, so its prison ${t === 'adm' ? 'admissions include' : 'count includes'} people held before trial or serving short sentences, who would be in a local jail in other states. Switching <b>Count</b> to <b>Prison and jail</b> compares it fairly.`;
+  if (code === 'hoc') return `Sentences of up to 2.5 years: ${stName(ab)} courts can send people with sentences of up to 2.5 years to county jails (houses of correction) instead of state prison, so its prison ${t === 'adm' ? 'admissions leave' : 'count leaves'} them out (about 1,500 people at the end of 2023). Elsewhere a sentence of more than a year is usually served in state prison, so this rate runs low next to other states. The Bureau of Justice Statistics adds these people to the imprisonment rate it publishes for Massachusetts. In years with jail counts, switching <b>Count</b> to <b>Prison and jail</b> compares it fairly.`;
   if (code === 'hspw') return `${stName(ab)} did not record Hispanic origin reliably, so the White count probably includes Hispanic people.`;
   if (code.startsWith('unk')) return `Race is unknown or another group for about ${code.slice(3)}% of people counted, so every race group's rate runs a little low.`;
   return code;
 }
-const LIM_SHORT = { small: 'small numbers', uni: 'one prison-and-jail system', hspw: 'White may include Hispanic people' };
+const LIM_SHORT = { small: 'small numbers', uni: 'one prison-and-jail system', hoc: 'county jail sentences up to 2.5 years', hspw: 'White may include Hispanic people' };
 const limShort = c => LIM_SHORT[c] || (c.startsWith('unk') ? `race unknown for ${c.slice(3)}%` : c);
 function whyBox(ab, k, y, w) {
   if (w.tier === 'good' || ab === 'US') return '';
@@ -935,7 +938,7 @@ const fedLegend = `<li><svg class="sw" viewBox="0 0 22 15" aria-hidden="true"><r
 function renderLegend() {
   const L = document.getElementById('legend'), cav = document.getElementById('caveat');
   const ramp = S.view === 'trend' ? divRamp() : seqRamp(), limFill = S.view === 'trend' ? ramp[5] : ramp[3];
-  const limWhy = S.tab === 'inc' ? 'small numbers, or race records with gaps' : 'small numbers, race records with gaps, or one prison-and-jail system';
+  const limWhy = S.tab === 'inc' ? 'small numbers, or race records with gaps' : 'small numbers, race records with gaps, or a different split between prison and jail';
   const lim = `<li>${swatch(limFill, isLightFill(limFill) ? 'hatchOnLight' : 'hatchOnDark')}Striped = limited data (${limWhy})</li>`;
   if (S.view === 'trend') {
     const u = change('US');
