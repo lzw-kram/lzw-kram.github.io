@@ -624,7 +624,18 @@ const FAR_OVER = 1.5;   // above 150%: no rate shown
 // handle most crime involving residents, and those reports are not in the county's numbers
 const TRIBAL_CO = f => CFG.tribalCountyShare != null && COUNTY[f].overlaps.length > 0 && COUNTY[f].nativeShare >= CFG.tribalCountyShare;
 // Reservations whose data needs a caution in some periods (from the state settings): always, or only for some measures and periods
-const resFlagsFor = (code, mk, y0) => (CFG.resFlags || []).filter(f => f.code === code && (!f.notMeasure || f.notMeasure !== mk) && (!f.onlyMeasure || f.onlyMeasure === mk) && (!f.fromEnd || y0 + S.span - 1 >= f.fromEnd));
+const resFlagsFor = (code, mk, y0) => (CFG.resFlags || []).filter(f => f.code === code && (!f.notMeasure || f.notMeasure !== mk) && (!f.onlyMeasure || f.onlyMeasure === mk) && (!f.fromEnd || y0 + S.span - 1 >= f.fromEnd)
+  && (f.from == null || (y0 <= f.to && y0 + S.span - 1 >= f.from)));   // from/to: only periods that touch those years
+// Counties whose rates need a caution in some years (from the state settings), for a span of years
+const countyFlagsFor = (fips, y0, y1) => (CFG.countyFlags || []).filter(f => f.fips.includes(fips) && y0 <= f.to && y1 >= f.from);
+// Reservations: share of reported months with zero offenses, over the complete years of a span (settings "zeroMonthFlag")
+function zeroMonths(code, mk, y0, y1) {
+  if (!CFG.zeroMonthFlag) return null;
+  const r = HIST.tribes[code][mk]; let z = 0, m = 0;
+  for (let y = y0; y <= y1; y++) { const i = y - 1985; if (!(r.pop[i] > 0)) continue;
+    (T_AG[code] || []).forEach(a => { const mo = mk === 'p' ? a.pm[i] : a.y[i][0]; if (!mo || !a.zm) return; m += mo; z += a.zm[i][mk === 'p' ? 1 : 0]; }); }
+  return m ? { z, m, mostly: z > m / 2 && TRIBE[code].pop > 2000 } : null;
+}
 const WCACHE = new Map();
 // County: offenses and agency populations summed over the window (3-11 month years scaled up; 1-2 months left out).
 // Coverage = average share of the Census county population served by agencies that reported.
@@ -636,9 +647,9 @@ function countyWin(fips, mk, y0) {
   cov = Math.round(cov / ny * 1e9) / 1e9;   // rounded so a county exactly at a cutoff is not pushed below it
   const partial = [], zeros = [];
   (AG_COUNTY[fips] || []).forEach(({ a }) => winYears(y0).forEach(y => { const i = y - 1985, mo = mk === 'p' ? a.pm[i] : a.y[i][0]; if (isZero(a, i)) zeros.push([a.n, y]); else if (mo > 0 && mo < 12) partial.push([a.n, y, mo]); }));
-  const over = cov > OVER, farOver = cov > FAR_OVER, tribal = TRIBAL_CO(fips);
-  const tier = (pop === 0 || cov < 0.3 || farOver) ? 'none' : (cov < 0.8 || over || tribal || off < 10) ? 'limited' : 'good';
-  const res = { off, pop, cov, cpop: cp / ny, rate: pop > 0 ? off / pop * 1e5 : null, partial, zeros, over, farOver, tribal, tier, small: tier !== 'none' && off < 10 };
+  const over = cov > OVER, farOver = cov > FAR_OVER, tribal = TRIBAL_CO(fips), flags = countyFlagsFor(fips, y0, y0 + S.span - 1);
+  const tier = (pop === 0 || cov < 0.3 || farOver) ? 'none' : (cov < 0.8 || over || tribal || flags.length || off < 10) ? 'limited' : 'good';
+  const res = { off, pop, cov, cpop: cp / ny, rate: pop > 0 ? off / pop * 1e5 : null, partial, zeros, over, farOver, tribal, flags, tier, small: tier !== 'none' && off < 10 };
   WCACHE.set(key, res); return res;
 }
 // Reservation: complete years only, Census 2020-24 population
@@ -646,10 +657,11 @@ function tribeWin(code, mk, y0) {
   const key = `t|${S.span}|${code}|${mk}|${y0}`; if (WCACHE.has(key)) return WCACHE.get(key);
   const r = HIST.tribes[code][mk], t = TRIBE[code]; let off = 0, pop = 0, n = 0; const partYears = [];
   for (const y of winYears(y0)) { const i = y - 1985; if (r.pop[i] > 0) { off += r.off[i]; pop += r.pop[i]; n++; if (r.part[i]) partYears.push(y); } }
-  const flagged = resFlagsFor(code, mk, y0).length > 0 || partYears.length > 0;
+  const zm = zeroMonths(code, mk, y0, y0 + S.span - 1);
+  const flagged = resFlagsFor(code, mk, y0).length > 0 || partYears.length > 0 || !!(zm && zm.mostly);
   const zeroAll = n > 0 && off === 0 && t.pop > 2000;   // zero offenses every complete year: treated as missing
   const tier = (n === 0 || zeroAll) ? 'none' : ((S.span === 3 && n === 1) || flagged || off < 10) ? 'limited' : 'good';
-  const res = { off, pop, n, flagged, zeroAll, partYears, tier, small: tier !== 'none' && off < 10,
+  const res = { off, pop, n, flagged, zeroAll, partYears, zm, tier, small: tier !== 'none' && off < 10,
                 rate: n ? off / pop * 1e5 : null, rateAian: n ? off / (t.aianPop * n) * 1e5 : null };
   WCACHE.set(key, res); return res;
 }
@@ -664,6 +676,7 @@ function whyLimited(kind, id, w, mk = MK[S.measure], y0 = S.win) {
       else R.push(['Under 30% of residents covered', `Agencies that sent reports serve only ${pct(w.cov)} of residents.`]);
       return R;
     }
+    (w.flags || []).forEach(f => R.push(f.why));
     if (w.tribal) R.push(['Mostly tribal jurisdiction', `Most residents are American Indian (${pct(COUNTY[id].nativeShare)}). Tribal and federal police handle most crime involving them, and their reports are not in county numbers.`]);
     if (w.cov < 0.8) R.push([`${pct(w.cov)} of residents covered`, `Agencies that sent reports serve ${pct(w.cov)} of residents. Good data needs 80%.`]);
     if (w.over) R.push(['Populations over Census count', `The FBI's populations for these agencies add up to ${pct(w.cov)} of the Census count. They may overlap or be out of date, which pulls the rate down.`]);
@@ -675,6 +688,7 @@ function whyLimited(kind, id, w, mk = MK[S.measure], y0 = S.win) {
     }
     if (S.span === 3 && w.n === 1) R.push(['1 of 3 years complete', 'Only one year in this period has all 12 months of reports.']);
     resFlagsFor(id, mk, y0).forEach(f => R.push(f.why));
+    if (w.zm && w.zm.mostly) R.push(['Mostly zero months', `${w.zm.z} of the ${w.zm.m} months of reports in the complete years show no ${mk === 'p' ? 'property' : 'violent'} offenses, which suggests incomplete reports. Treat this rate as a minimum.`]);
     if (w.partYears.length) R.push(['Second agency short', `One of the reservation's two agencies sent less than a full year in ${w.partYears.join(' and ')}.`]);
     if (w.small) R.push(['Small numbers', `${w.off === 0 ? 'No offenses' : 'Only ' + fmt(w.off) + ' offenses'} reported in the complete years. A few incidents move the rate a lot.`]);
   }
@@ -820,7 +834,7 @@ function placeName(kind, id) { if (kind === 'stag') return STAG_NAME; return kin
 function shortName(kind, id) { if (kind === 'stag') return STAG_SHORT; return kind === 'county' ? COUNTY[id].name : RES_INFO[id].name + ' Res.'; }
 function histRec(kind, id) { if (kind === 'stag') return HIST.stateAg; return kind === 'county' ? HIST.counties[id] : HIST.tribes[id]; }
 // Change between two 3-year windows (start s, end e), computed from yearly counts so any pair of years works.
-// Reservations: Pine Ridge is always limited; Yankton violent is limited in periods touching 2023-25;
+// Reservations: per-state flags (resFlags) can mark a reservation limited in some periods;
 // a period with partial-coverage years (one of two agencies short) is limited; zero offenses for 2,000+ people = no data.
 const tribeLimited = (id, m, y0) => resFlagsFor(id, m, y0).length > 0;
 const CHG_CACHE = new Map();
@@ -842,7 +856,9 @@ function computeChange(kind, id, m, s, e = S.end) {
   {
     const st = windowStats(kind, id, m, s, s + S.span - 1), en = windowStats(kind, id, m, e, e + S.span - 1);
     if (st && en) {
-      const extra = (kind === 'res' && (tribeLimited(id, m, s) || tribeLimited(id, m, e) || st.part > 0 || en.part > 0)) || (kind === 'county' && TRIBAL_CO(id));
+      const zmOf = y0 => { const z = kind === 'res' ? zeroMonths(id, m, y0, y0 + S.span - 1) : null; return !!(z && z.mostly); };
+      const extra = (kind === 'res' && (tribeLimited(id, m, s) || tribeLimited(id, m, e) || st.part > 0 || en.part > 0 || zmOf(s) || zmOf(e)))
+        || (kind === 'county' && (TRIBAL_CO(id) || countyFlagsFor(id, s, s + S.span - 1).length > 0 || countyFlagsFor(id, e, e + S.span - 1).length > 0));
       const need = Math.min(2, S.span);
       const limited = extra || st.years < need || en.years < need || st.cov < 0.8 || en.cov < 0.8 || st.cov > OVER || en.cov > OVER || st.off < 10 || en.off < 10;
       res = { start: st.rate, end: en.rate, ratio: st.rate > 0 ? en.rate / st.rate : null, limited,
@@ -1083,6 +1099,7 @@ function renderNums() {
   });
 }
 function paint() {
+  document.getElementById('mapwrap').classList.toggle('hide-res', !S.showRes);   // first: hidden labels have no size, so numbers placed before this would ignore them
   fitLabels();
   paintStagBox();
   renderNums();
@@ -1097,7 +1114,6 @@ function paint() {
     s.h.setAttribute('fill', isLightFill(fc) ? 'url(#hatchOnLight)' : 'url(#hatchOnDark)');
     s.p.classList.toggle('sel', S.sel && S.sel.kind === s.kind && S.sel.id === s.id);
   });
-  document.getElementById('mapwrap').classList.toggle('hide-res', !S.showRes);
   document.getElementById('app').classList.toggle('mode-trend', S.view === 'trend');
   scalePatterns();
   gPicks.innerHTML = '';
@@ -1359,12 +1375,12 @@ function renderOresPanel(P, id) {
     if (miss.length) flags.push(`<b>No reports</b> for ${listAnd(miss.map(String))}. Crime its officers recorded in ${miss.length > 1 ? 'those years' : 'that year'} is missing from the county numbers.`);
     if (part.length) flags.push(`<b>Part-year reports</b> for ${listAnd(part.map(y => `${y} (${months(a, y)} months)`))}. Counties scale 3 to 11 months up to a full year and leave out 1 or 2.`);
   });
-  else { items.push(`Lies in ${listAnd(cos.map(coName))}`); flags.push(`No tribal police agency for this reservation is in the FBI\u2019s list. Reports from county and city police here are in the county numbers.`); }
+  else { items.push(`Lies in ${listAnd(cos.map(coName))}`); flags.push(info.noAgencyNote || `No tribal police agency for this reservation is in the FBI\u2019s list. Reports from county and city police here are in the county numbers.`); }
   flags.push(...info.notes);
   const table = ags.length ? `<details class="yrs"${yrsOpen()}><summary>Years<span class="muted">: months sent and offenses</span></summary>
       <table><thead><tr><th>Year</th><th class="num">Months sent</th><th class="num">Offenses</th></tr></thead><tbody>${ags.map(a => yrs.map(y => { const mo = months(a, y); return `<tr><td>${y}</td><td class="num">${mo === 0 ? '<span class="muted">none</span>' : mo}</td><td class="num">${mo ? count(a, y) : '—'}</td></tr>`; }).join('')).join('')}</tbody></table></details>` : '';
   const follow = tr && cos.length ? `<p class="tnote">This reservation has no line of its own. To follow it over time, add ${listAnd(cos.map(coName))} to the chart.</p>` : '';
-  P.innerHTML = `${BACK}<h3>${info.name} Reservation</h3><p class="kind">${info.tribe} · ${MEASURE_LABEL[S.measure]}, ${tr ? `${winLabel(S.start)} and ${winLabel(S.end)}` : winLabel(S.win)} · <span class="pill">In county totals</span></p>
+  P.innerHTML = `${BACK}<h3>${info.name} Reservation</h3><p class="kind">${info.tribe} · ${MEASURE_LABEL[S.measure]}, ${tr ? `${winLabel(S.start)} and ${winLabel(S.end)}` : winLabel(S.win)} · <span class="pill">${info.pill || 'In county totals'}</span></p>
     <p>${info.lead}</p><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>
     ${flags.map(x => `<div class="flag">${x}</div>`).join('')}${table}${follow}`;
 }
