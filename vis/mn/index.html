@@ -718,7 +718,7 @@ function countyWin(fips, mk, y0) {
   const ny = winYears(y0).length;
   cov = Math.round(cov / ny * 100) / 100;   // whole percent, as shown, so the label and the rating always agree
   const partial = [], zeros = [];
-  (AG_COUNTY[fips] || []).forEach(({ a }) => winYears(y0).forEach(y => { const i = y - 1985, mo = mk === 'p' ? a.pm[i] : a.y[i][0]; if (isZero(a, i)) zeros.push([a.n, y]); else if (mo > 0 && mo < 12) partial.push([a.n, y, mo]); }));
+  (AG_COUNTY[fips] || []).forEach(({ a }) => winYears(y0).forEach(y => { const i = y - 1985, mo = mk === 'p' ? a.pm[i] : a.y[i][0]; if (isZero(a, i)) zeros.push([a.n, y]); else if (mo > 0 && mo < 12 && !noPop(a, i)) partial.push([a.n, y, mo]); }));
   const over = cov > OVER, farOver = cov > FAR_OVER, tribal = TRIBAL_CO(fips), resHeavy = RES_HEAVY(fips), flags = countyFlagsFor(fips, y0, y0 + S.span - 1, mk);
   const gaps = bigGaps(fips, mk, winYears(y0)), tgaps = tribalGaps(fips, mk, winYears(y0)), low = lowReports(fips, winYears(y0));
   const tier = (pop === 0 || cov < 0.3 || farOver) ? 'none' : (cov < 0.8 || over || tribal || resHeavy || flags.length || gaps.length || tgaps.length || low.length || Math.round(off) < 10) ? 'limited' : 'good';
@@ -1270,7 +1270,7 @@ function showTip(ev, kind, id) {
     extra.push(kind === 'county' ? `${pct(w.cov)} of residents covered` : S.span === 1 ? (w.n ? 'Complete year' : 'Not a complete year') : `${w.n} of 3 years complete`);
   }
   else if (f.tier !== 'good') extra.push(`${f.tier === 'none' ? 'Too little data' : 'Limited data'}: ${[...new Set(whyLimited(kind, id, w).map(r => r[2] || !/^[A-Z][a-z]/.test(r[0]) ? r[0] : r[0].charAt(0).toLowerCase() + r[0].slice(1)))].join(', ')}`);
-  if (kind === 'county' && w.partial.length && f.tier !== 'none' && !cats) extra.push('Includes partial-year reports');
+  if (kind === 'county' && w.partial.some(p => p[2] >= 3) && f.tier !== 'none' && !cats) extra.push('Includes partial-year reports');
   tip.innerHTML = `<b>${f.name}</b>${MEASURE_LABEL[S.measure]}, ${winLabel(S.win)}: ${line}${extra.map(e => `<br><span class="muted">${e}</span>`).join('')}<br><span class="muted">Click for details</span>`;
   placeTip(ev);
 }
@@ -1314,7 +1314,7 @@ function renderLegend() {
     (CFG.countyFlags || []).filter(f => f.cat === 'trib').forEach(f => tribalParts.push(f.legend || f.why[0].toLowerCase()));
     const hasRes = DATA.tribes.length > 0;
     const mk = MK[S.measure], forM = f => (!f.measures || f.measures.includes(mk)) && (!f.notMeasure || f.notMeasure !== mk) && (!f.onlyMeasure || f.onlyMeasure === mk);
-    const otherLabels = [...new Set([...(CFG.countyFlags || []).filter(f => forM(f) && flagCat(f, false) === 'other'), ...(CFG.resFlags || []).filter(f => forM(f) && flagCat(f, true) === 'other')].map(f => f.why[0].toLowerCase()))];
+    const otherLabels = [...new Set([...(CFG.countyFlags || []).filter(f => forM(f) && flagCat(f, false) === 'other'), ...(CFG.resFlags || []).filter(f => forM(f) && flagCat(f, true) === 'other')].map(f => f.legend || f.why[0].toLowerCase()))];
     rows.push(['good', 'no reason to doubt the rate']);
     rows.push(['part', `${hasRes ? 'counties: ' : ''}agencies that sent reports serve 30–79% of residents, or their populations add up to over 110%${S.span === 1 || !hasRes ? '' : '. Reservations: 1 of 3 years complete'}`]);
     rows.push(['miss', 'an agency serving a quarter or more of residents missing a year, or reports that look incomplete']);
@@ -1517,7 +1517,7 @@ function renderPanel() {
       ${flags.map(x => `<div class="flag">${x}</div>`).join('')}
       <details class="yrs"${yrsOpen()}><summary>Years<span class="muted">: months sent and offenses</span></summary>
       <table><thead><tr><th>Year</th><th class="num">Months sent</th><th class="num">Offenses</th></tr></thead><tbody>${rows}</tbody></table></details>
-      <p class="muted" style="font-size:14px;margin-top:10px">Federal cases (FBI, BIA) and county or city police reports are not included in this rate.</p>`;
+      <p class="muted" style="font-size:14px;margin-top:10px">${(T_AG[id] || []).some(a => /^..DI/.test(a.o)) ? 'Federal cases handled by the FBI, and county or city police reports, are not included in this rate.' : 'Federal cases (FBI, BIA) and county or city police reports are not included in this rate.'}</p>`;
   }
 }
 
@@ -1582,7 +1582,7 @@ const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 function renderTable() {
   if (S.view === 'trend') return renderTrendTable();
   const val = w => w.tier === 'none' ? null : w.rate;
-  const qual = w => TIER_LABEL[w.tier] + (w.small ? ' · small numbers' : '') + (w.partial && w.partial.length && w.tier !== 'none' ? ' · partial years' : '');
+  const qual = w => TIER_LABEL[w.tier] + (w.small ? ' · small numbers' : '') + (w.partial && w.partial.some(p => p[2] >= 3) && w.tier !== 'none' ? ' · partial years' : '');
   const rows = DATA.counties.map(c => { const cur = placeWin('county', c.fips); return { name: c.name + ' County', type: 'County', v: val(countyWin(c.fips, 'v', S.win)), n: val(countyWin(c.fips, 'n', S.win)), p: val(countyWin(c.fips, 'p', S.win)), q: qual(cur), cov: pct(cur.cov) + ' of residents' }; })
     .concat(DATA.tribes.map(t => { const cur = placeWin('res', t.code); return { name: resFull(t.code), type: 'Reservation (tribal police)', v: val(tribeWin(t.code, 'v', S.win)), n: val(tribeWin(t.code, 'n', S.win)), p: val(tribeWin(t.code, 'p', S.win)), q: qual(cur), cov: S.span === 1 ? (cur.n ? 'Complete year' : 'Not a complete year') : cur.n + ' of 3 years' }; }));
   rows.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });

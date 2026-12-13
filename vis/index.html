@@ -107,6 +107,17 @@
           </div>
         </a>
       </li>
+      <li data-place="wy" data-topic="crime-rates tribal" data-format="map chart">
+        <a class="card has-pic" href="/vis/wy/">
+          <img class="card-pic" src="/vis/cards/wy.webp" alt="" width="1600" height="800" loading="lazy" decoding="async">
+          <div class="card-body">
+            <span class="tag">Interactive map &middot; Wyoming &middot; 1985&ndash;2025</span>
+            <h2>Reported Crime in Wyoming</h2>
+            <p>Crime rates by county and reservation, and how they have changed.</p>
+            <span class="card-cta">Open the map &rarr;</span>
+          </div>
+        </a>
+      </li>
       <li data-place="us" data-topic="crime-rates" data-format="map chart">
         <a class="card has-pic" href="/vis/usa/">
           <img class="card-pic" src="/vis/cards/usa.webp" alt="" width="1600" height="800" decoding="async">
@@ -166,7 +177,7 @@
 (function () {
   // Labels for tag values. Add a line when you create a new tag; unlabeled values are shown as-is.
   var GROUPS = [
-    { key: 'place',  label: 'Place',  values: { us: 'United States', sd: 'South Dakota', mn: 'Minnesota', nd: 'North Dakota', ia: 'Iowa', ne: 'Nebraska' } },
+    { key: 'place',  label: 'Place',  values: { us: 'United States', sd: 'South Dakota', mn: 'Minnesota', nd: 'North Dakota', ia: 'Iowa', ne: 'Nebraska', wy: 'Wyoming' } },
     { key: 'topic',  label: 'Topic',  multi: true,
       values: { 'crime-rates': 'Crime rates', incarceration: 'Incarceration', 'data-reporting': 'Data reporting', tribal: 'Tribal nations' } },
     { key: 'format', label: 'Format', values: { map: 'Maps', chart: 'Charts' } }
