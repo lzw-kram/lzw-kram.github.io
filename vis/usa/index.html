@@ -472,7 +472,7 @@
   </section>
 
   <footer>
-    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (state offense counts, rates and reporting coverage, retrieved December 10, 2026; estimated crime totals 1979–2025, downloaded December 10, 2026). State shapes: U.S. Census Bureau via us-atlas. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
+    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (state offense counts, rates and reporting coverage, retrieved December 10, 2026; estimated crime totals 1979–2025, downloaded December 10, 2026). State shapes: U.S. Census Bureau via us-atlas. Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
     <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
@@ -1365,6 +1365,19 @@ try { savedTheme = localStorage.getItem('usmap-theme') || 'auto'; } catch (e) {}
 applyShared();
 syncSlider();
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
+</script>
+<script>
+// Download and share counts: one GoatCounter event per click on these buttons (no cookies, nothing about the person)
+(function () {
+  var T = { dlMap: 'download-map-image', dlChart: 'download-chart-image', dlMain: 'download-chart-image', dlSher: 'download-sheriff-chart-image',
+            dlCsv: 'download-csv', dlGrid: 'download-agency-csv', shareBtn: 'copy-share-link', citeCopy: 'copy-citation' };
+  var c = document.querySelector('link[rel=canonical]'), page = c ? c.getAttribute('href').replace(/\/+$/, '').split('/').pop() : 'page';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[id]') : null;
+    if (!b || !T[b.id]) return;
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: page + '/' + T[b.id], title: document.title.split(' | ')[0] + ': ' + b.textContent.trim(), event: true }); } catch (err) { /* counting never blocks the download */ }
+  }, true);
+})();
 </script>
 <script data-goatcounter="https://wiscons.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
