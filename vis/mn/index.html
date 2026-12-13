@@ -73,6 +73,9 @@
   :root[data-theme="dark"] body { background: #191919; }
   :root[data-theme="light"] body { background: #ffffff; }
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px 16px; flex-wrap: wrap; }
+  .topbar-right .btn { margin-top: 0; font-size: 14px; padding: 4px 12px; }
+  @media (max-width: 480px) { .topbar-right { gap: 8px 10px; } #lbl-theme { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* phones: share and theme on one row; the theme label stays for screen readers */
   .seg-sm button { font-size: 14px; padding: 4px 11px; }
   .viz-root {
     background: var(--surface-1); color: var(--text-primary);
@@ -323,13 +326,18 @@
 <main class="viz-root" id="app" data-tab="main">
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
-    <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
+    <div class="topbar-right">
+      <span class="tool-msg" id="shareMsg" role="status" aria-live="polite"></span>
+      <button type="button" class="btn" id="shareBtn">Share this page</button>
+      <div class="ctl"><span class="ctl-label" id="lbl-theme">Theme</span>
       <div class="seg seg-sm" role="group" aria-labelledby="lbl-theme">
         <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
         <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
       </div></div>
+    </div>
   </div>
+  <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this page as you see it now (copy it):</label><input id="shareUrl" type="text" readonly></div>
   <h1>Reported crime in Minnesota</h1>
   <p class="sub">Reported crime rates, averaged over three-year periods from 1985 to 2025, and how they have changed over time. Data problems are marked on the map and explained in the details.</p>
   <p class="responsible"><b>Use responsibly.</b> Policing practices, jurisdiction, poverty, and history, not just crime, constitute reported crime rates. This map is not a safety ranking of communities, and it is not a judgment of any tribe or agency.</p>
@@ -380,7 +388,7 @@
 
     </div>
   </section>
-  <p class="details-intro details-only">Where police agencies sent reports to the FBI, and how complete those reports are, for each county and reservation. Use it to judge how far to trust the numbers in Crime rates.</p>
+  <p class="details-intro details-only">Why some county and reservation rates are limited: partial reporting, missing or incomplete reports, tribal jurisdiction, small numbers, or other cautions. Use it to judge how far to trust the numbers in Crime rates.</p>
   <div class="controls" role="group" aria-label="Map options">
     <div class="ctl main-only"><span class="ctl-label" id="lbl-view">Map shows</span>
       <div class="seg" role="group" aria-labelledby="lbl-view">
@@ -421,7 +429,6 @@
       <p class="caveat" id="caveat"></p>
       <div class="tools">
         <button type="button" class="btn" id="dlMap">Download map image</button>
-        <button type="button" class="btn" id="shareBtn">Share this view</button>
         <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
@@ -429,7 +436,6 @@
       <img id="saveBoxImg" alt="The map or chart as an image">
       <div class="row"><button type="button" class="btn" id="saveBoxShare" hidden>Share or save…</button><button type="button" class="btn" id="saveBoxClose">Close</button></div>
     </div></div>
-    <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
     </figure>
     <div class="side">
       <aside class="panel" id="panel" aria-live="polite"></aside>
@@ -470,7 +476,7 @@
       <li>Use the <b>Years</b> slider to pick any three-year period, from 1985–87 to 2023–25. Rates are yearly averages over those three years, because single years swing a lot in small places. Advanced options can show single years instead.</li>
       <li><b>Striped</b> areas have limited data or small numbers (fewer than 10 offenses in three years). Read those rates with caution.</li>
       <li><b>Dark gray</b> areas don't have enough data for a rate.</li>
-      <li>Open the <b>Data details</b> tab to see where reporting is complete (blue) or missing (red), and how the numbers were built.</li>
+      <li>Open the <b>Data details</b> tab to see why some rates are limited (missing or partial reports, tribal jurisdiction, small numbers, or other cautions), and how the numbers were built.</li>
       <li><b>Change over time</b> compares two three-year averages. Drag the two handles of the <b>Compare</b> slider to pick them, for example 1995–97 vs. 2015–17. The left handle sets the earlier period and the right handle the later one. The two periods can't overlap. Red = rose, blue = fell.</li>
       <li>In Change over time, <b>click counties or reservations</b> to add them to the chart, up to 10. The 9th and 10th lines are dashed. Click again, or use the × button, to remove them.</li>
       <li><b>Violent, no rape</b> (where Change over time opens) leaves out rape, which matters in Minnesota: outside Minneapolis and St. Paul, police sent almost no rape reports for 1993 and 2006–2008. It also takes out the FBI's 2013 change in the definition of rape, which did not noticeably change Minnesota's counts. Other changes in counting rules remain (see <b>Before you use this map</b>).</li>
@@ -498,12 +504,12 @@
       <li><b>Violent crime</b> = murder, rape, robbery, aggravated assault. <b>Property crime</b> = burglary, larceny-theft, motor vehicle theft, arson.</li>
       <li><b>Rates</b> are yearly averages over the three years you choose with the slider.</li>
       <li><b>Why three-year averages:</b> many counties and reservations are small, so a few incidents move a single year's rate a lot. Averaging also means a period with one missing or partial year can still be shown. The trade-off: a one-year spike or drop is spread over three years. To see single years, go to Advanced options.</li>
-      <li><b>Counties include partial years.</b> When an agency sent 3–11 months, its count is scaled up to a full year (the method the FBI uses for its published estimates). Agencies with only 1–2 months are left out. Each county's details show which agencies sent partial years. Partial years also keep a county from counting as complete in the coverage map.</li>
+      <li><b>Counties include partial years.</b> When an agency sent 3–11 months, its count is scaled up to a full year (the method the FBI uses for its published estimates). Agencies with only 1–2 months are left out. Each county's details show which agencies sent partial years.</li>
       <li><b>Reservation rates use complete years only</b> (all 12 months). Gaps in tribal reports look like stopped reporting. For example, Red Lake's police sent 7 months in 2022 and none in 2023 or 2024.</li>
       <li><b>County rates:</b> offenses ÷ the FBI's population for the agencies that reported. Fifteen cities in two or three counties (St. Cloud, Northfield, White Bear Lake, and 12 smaller ones) are split by where residents live, using Census estimates for each year. Before 2000 they use their 2000 split. The 2025 numbers use the 2024 split. Seven more cities that the FBI lists under two counties, including Mankato and Hastings, have nearly all their residents in one county and count there. Joint police departments count in the county the FBI lists.</li>
       <li><b>Tribal police on reservations under state jurisdiction</b> (Fond du Lac, Leech Lake, Lower Sioux, Mille Lacs, Upper Sioux, and White Earth) are added to county numbers, split by where reservation residents live (2020 Census blocks, for every year). Their residents are already in the county population, so these reports add offenses but not population or coverage. If tribal and county police both reported the same incident, it would be counted twice. Crime reporting rules aim to have one agency report each incident, but this map can't check.</li>
       <li><b>No tribal police agency</b> appears in the FBI's list for Grand Portage, Prairie Island, or Shakopee Mdewakanton. Their crime is in the county numbers through county and city police.</li>
-      <li><b>County coverage:</b> the share of county residents (Census estimate for each year) served by agencies that sent reports. Good = 80%+, limited = 30–79%, and too little data = under 30%. "Complete" (coverage map) means 95% or more, with no partial years (including agencies that sent only 1–2 months). Coverage is the average of the yearly shares, rounded to a whole percent, which is also the number the ratings use. Above 110%, the FBI's agency populations likely overlap or are out of date, which pulls the rate down, so the county is marked limited. Above 150%, no rate is shown.</li>
+      <li><b>County coverage:</b> the share of county residents (Census estimate for each year) served by agencies that sent reports. Good = 80%+, limited = 30–79%, and too little data = under 30%. Coverage is the average of the yearly shares, rounded to a whole percent, which is also the number the ratings use. Above 110%, the FBI's agency populations likely overlap or are out of date, which pulls the rate down, so the county is marked limited. Above 150%, no rate is shown.</li>
 <li><b>Large agency missing a year:</b> a county is also marked limited when an agency serving a quarter or more of its residents sent no usable reports for a year in the period (up to 5 years in a row), while it reported at least once in the three years before the gap (or in the years before it, near 1985) and at least once in the three years after it, or the gap runs to 2025, the latest year. Its share comes from its FBI population in those nearby years.</li>
       <li><b>Red Lake and Bois Forte residents</b> are left out of county populations. The FBI counts them in the sheriffs' populations, but their crime is in the reservations' own numbers, so leaving them in would make county rates too low (by about 12% in Beltrami County). Each county's share of residents living on those reservations (2020 Census) is taken out of every year. The statewide added-up rate keeps them.</li>
       <li><b>Tribal police reports missing:</b> a county is also marked limited when tribal police reports counted in it (5% or more of its offenses) are missing for a year after the tribe began reporting. For example, Leech Lake police sent no reports for 2024 or 2025.</li>
@@ -595,9 +601,15 @@ const CH_WORDS = ['Fell by half or more', 'Fell 33–50%', 'Fell 10–33%', 'Abo
 const RAMP_LIGHT = ['#0f4a96', '#338ced', '#9dc8f7', '#f5f5f5', '#f8aea7', '#de5955', '#892223'];
 const RAMP_DARK  = ['#0f4a96', '#338ced', '#9dc8f7', '#f2f2f2', '#f8aea7', '#de5955', '#892223'];  // same order as light: dark extremes, light near the middle
 // Coverage: complete, good, limited, too little (blue -> red)
-const COVER_LIGHT = ['#1b64be', '#9dc8f7', '#f8aea7', '#af3535'];
-const COVER_DARK  = ['#1b64be', '#9dc8f7', '#f8aea7', '#af3535'];
-const COVER_WORDS = ['Complete', 'Good', 'Limited', 'Too little data'];
+// Why limited map: each place takes the first reason in this order. Three hues for the main reporting reasons
+// (validated as a set, all pairs, both themes), and the background gray with stripes or dots for the rest.
+const WHY_CATS = ['good', 'part', 'miss', 'trib', 'small', 'other', 'none'];
+const WHY_WORDS = { good: 'Good data', part: 'Partial reporting', miss: 'Reports missing or incomplete', trib: 'Tribal jurisdiction', small: 'Small numbers', other: 'Other cautions', none: 'Too little data' };
+const WHY_FILL = { light: { good: '#ececec', part: '#257de0', miss: '#f47230', trib: '#00b894', small: '#ececec', other: '#ececec' },
+                   dark:  { good: '#2e2e2e', part: '#338ced', miss: '#e76624', trib: '#00a888', small: '#2e2e2e', other: '#2e2e2e' } };
+const WHY_TEX = { small: 'hatch', other: 'dots' };
+const whyFill = k => k === 'none' ? 'url(#nodata)' : WHY_FILL[isDark() ? 'dark' : 'light'][k];
+const texFor = (k, fc) => WHY_TEX[k] ? `${WHY_TEX[k]}On${isLightFill(fc) ? 'Light' : 'Dark'}` : null;
 const MULTS = [0.25, 0.5, 0.8, 1.2, 2, 4];
 const AG_TRIBAL_IN_COUNTY = (typeof HIST !== 'undefined') && HIST.agencies.some(a => a.t === 'TC');
 const TIER_LABEL = { good: 'Good data', limited: 'Limited data', none: 'Too little data' };
@@ -858,22 +870,37 @@ function featureInfo(kind, id) {
   const w = placeWin(kind, id);
   return { name: kind === 'county' ? COUNTY[id].name + ' County' : RES_INFO[id].name + ' Reservation', tier: w.tier, rate: w.tier === 'none' ? null : w.rate, w };
 }
-// Coverage class: 0 = complete, 1 = good, 2 = limited, 3 = too little data (reporting only, not size)
-function coverClass(kind, id) {
-  const w = placeWin(kind, id);
-  if (kind === 'county') return (w.pop === 0 || w.cov < 0.3 || w.farOver) ? 3 : (w.over || w.tribal || w.resHeavy || w.gaps.length || w.tgaps.length || w.low.length) ? 2 : w.cov >= 0.95 && !w.partial.length ? 0 : w.cov >= 0.8 ? 1 : 2;
-  if (w.tier === 'none') return 3;
-  // reporting only: one complete year, or reports that look incomplete (flags about other things, such as the oil boom, are left out)
-  if ((S.span === 3 && w.n === 1) || (w.zm && w.zm.mostly) || resFlagsFor(id, MK[S.measure], S.win).some(f => f.coverage !== false)) return 2;
-  return w.n === S.span ? 0 : 1;
+// Why a place's data is limited, as categories in WHY_CATS order. Every rule behind a "limited" tier maps to one,
+// so this map and the stripes on the rate map always agree. A flag can name its category (cat: 'miss' or 'other');
+// otherwise reservation flags about reporting are 'miss', and other flags are 'other'.
+const flagCat = (f, res) => f.cat || (res && f.coverage !== false ? 'miss' : 'other');
+function whyCats(kind, id) {
+  const w = placeWin(kind, id), c = new Set();
+  if (w.tier === 'none') return ['none'];
+  if (w.tier === 'good') return ['good'];
+  if (kind === 'county') {
+    if (w.cov < 0.8 || w.over) c.add('part');
+    if (w.gaps.length || w.low.length) c.add('miss');
+    if (w.tribal || w.resHeavy || w.tgaps.length) c.add('trib');
+    if (w.small) c.add('small');
+    w.flags.forEach(f => c.add(flagCat(f, false)));
+  } else {
+    if (S.span === 3 && w.n === 1) c.add('part');
+    if (w.zm && w.zm.mostly) c.add('miss');
+    if (w.small) c.add('small');
+    resFlagsFor(id, MK[S.measure], S.win).forEach(f => c.add(flagCat(f, true)));
+  }
+  const out = WHY_CATS.filter(k => c.has(k));
+  return out.length ? out : ['other'];
 }
+const whyAria = (name, cats) => `${name}: ${WHY_WORDS[cats[0]].toLowerCase()}${cats.length > 1 ? `, also ${listAnd(cats.slice(1).map(k => WHY_WORDS[k].toLowerCase()))}` : ''}`;
 function fillFor(kind, id) {
   if (S.view === 'trend') {
     const ti = trendInfo(kind, id);
     if (ti.tier === 'none') return 'url(#nodata)';
     return (isDark() ? RAMP_DARK : RAMP_LIGHT)[changeBin(ti.e.ratio)];
   }
-  if (S.view === 'coverage') return (isDark() ? COVER_DARK : COVER_LIGHT)[coverClass(kind, id)];
+  if (S.view === 'coverage') return whyFill(whyCats(kind, id)[0]);
   const f = featureInfo(kind, id);
   if (f.tier === 'none') return 'url(#nodata)';
   return (isDark() ? RAMP_DARK : RAMP_LIGHT)[binOf(f.rate)];
@@ -958,6 +985,7 @@ function arrow(r) {
 // Change cell: arrow + size; the words are there for screen readers
 function changeCell(r) { if (!isFinite(r)) return `${arrow(r)}from 0<span class="sr"> rise</span>`; const pc = Math.round((r - 1) * 100); return pc === 0 ? '0%' : `${arrow(r)}${Math.abs(pc)}%<span class="sr"> ${pc > 0 ? 'rise' : 'drop'}</span>`; }
 const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1];   // serial comma
+const listOr = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' or ' + a[a.length - 1];
 function changeShort(r) { if (!isFinite(r)) return 'from 0'; const pc = Math.round((r - 1) * 100); return pc > 0 ? `+${pc}%` : pc < 0 ? `−${-pc}%` : '0%'; }
 // Rate table for two periods: one row per place, numbers in columns so they can be read down
 function cmpTable(rows) {
@@ -993,6 +1021,15 @@ function stripes(id, color, opacity) {
 }
 stripes('hatchOnLight', '#191919', 0.42);
 stripes('hatchOnDark', '#ffffff', 0.85);
+function dots(id, color, opacity) {
+  for (const sfx of ['', '-sw']) {
+    const p = el('pattern', { id: id + sfx, patternUnits: 'userSpaceOnUse', width: 6, height: 6 }, defs);
+    el('circle', { cx: 3, cy: 3, r: 1.35, fill: color, 'fill-opacity': opacity }, p);
+    if (!sfx) SCALED.push([p, '']);
+  }
+}
+dots('dotsOnLight', '#191919', 0.6);
+dots('dotsOnDark', '#ffffff', 0.85);
 // Too little data: solid dark gray (kept as a pattern id so every fill reference stays the same)
 for (const sfx of ['', '-sw']) {
   const nd = el('pattern', { id: 'nodata' + sfx, patternUnits: 'userSpaceOnUse', width: 8, height: 8 }, defs);
@@ -1175,9 +1212,10 @@ function paint() {
     s.p.setAttribute('fill', fc); s.extra.forEach(e => e.setAttribute('fill', fc));
     if (s.kind === 'res') s.p.style.stroke = isDark() && fc[0] === '#' && isLightFill(fc) ? '#191919' : '';   // keep the outline visible on light fills in the dark theme
     const ti = S.view === 'trend' ? trendInfo(s.kind, s.id) : null;
-    s.p.setAttribute('aria-label', ti ? `${ti.name}: ${ti.tier === 'none' ? 'not enough data to compare' : chgWords(ti.e)}${ti.tier === 'limited' ? '. Limited data' : ''}` : S.view === 'coverage' ? `${f.name}: coverage ${COVER_WORDS[coverClass(s.kind, s.id)].toLowerCase()}` : `${f.name}: ${f.rate == null ? 'not enough data' : fmt(f.rate) + ' per 100,000'}. ${TIER_LABEL[f.tier]}`);
-    s.h.style.display = ((S.view === 'rate' && f.tier === 'limited') || (ti && ti.tier === 'limited')) ? '' : 'none';
-    s.h.setAttribute('fill', isLightFill(fc) ? 'url(#hatchOnLight)' : 'url(#hatchOnDark)');
+    s.p.setAttribute('aria-label', ti ? `${ti.name}: ${ti.tier === 'none' ? 'not enough data to compare' : chgWords(ti.e)}${ti.tier === 'limited' ? '. Limited data' : ''}` : S.view === 'coverage' ? whyAria(f.name, whyCats(s.kind, s.id)) : `${f.name}: ${f.rate == null ? 'not enough data' : fmt(f.rate) + ' per 100,000'}. ${TIER_LABEL[f.tier]}`);
+    const tex = S.view === 'coverage' ? texFor(whyCats(s.kind, s.id)[0], fc) : ((S.view === 'rate' && f.tier === 'limited') || (ti && ti.tier === 'limited')) ? (isLightFill(fc) ? 'hatchOnLight' : 'hatchOnDark') : null;
+    s.h.style.display = tex ? '' : 'none';
+    if (tex) s.h.setAttribute('fill', `url(#${tex})`);
     s.p.classList.toggle('sel', S.sel && S.sel.kind === s.kind && S.sel.id === s.id);
   });
   document.getElementById('app').classList.toggle('mode-trend', S.view === 'trend');
@@ -1206,12 +1244,20 @@ function showTip(ev, kind, id) {
   }
   const f = featureInfo(kind, id), w = f.w;
   let line;
-  if (S.view === 'coverage') line = COVER_WORDS[coverClass(kind, id)];
+  const cats = S.view === 'coverage' ? whyCats(kind, id) : null;
+  if (cats) line = WHY_WORDS[cats[0]];
   else line = f.rate == null ? 'Not enough data' : `${fmt(f.rate)} per 100,000 <span class="muted">(${relToState(f.rate)})</span>`;
   const extra = [];
-  if (S.view === 'coverage') extra.push(kind === 'county' ? `${pct(w.cov)} of residents covered` : S.span === 1 ? (w.n ? 'Complete year' : 'Not a complete year') : `${w.n} of 3 years complete`);
+  if (cats) {
+    if (cats.length > 1) extra.push(`Also ${listAnd(cats.slice(1).map(k => WHY_WORDS[k].toLowerCase()))}`);
+    // the specific reasons, leaving out what the other lines already say (coverage, years complete, small numbers)
+    const R = f.tier === 'good' ? [] : whyLimited(kind, id, w).filter(r => !/^(\d+% of residents covered|\d of 3 years complete|Small numbers|No complete years|Not a complete year|Under 30% of residents covered)$/.test(r[0]))
+      .map((r, i) => i === 0 || r[2] || !/^[A-Z][a-z]/.test(r[0]) ? r[0] : r[0].charAt(0).toLowerCase() + r[0].slice(1));
+    if (R.length) extra.push(R.join(', '));
+    extra.push(kind === 'county' ? `${pct(w.cov)} of residents covered` : S.span === 1 ? (w.n ? 'Complete year' : 'Not a complete year') : `${w.n} of 3 years complete`);
+  }
   else if (f.tier !== 'good') extra.push(`${f.tier === 'none' ? 'Too little data' : 'Limited data'}: ${whyLimited(kind, id, w).map(r => r[2] || !/^[A-Z][a-z]/.test(r[0]) ? r[0] : r[0].charAt(0).toLowerCase() + r[0].slice(1)).join(', ')}`);
-  if (kind === 'county' && w.partial.length && f.tier !== 'none') extra.push('Includes partial-year reports');
+  if (kind === 'county' && w.partial.length && f.tier !== 'none' && !cats) extra.push('Includes partial-year reports');
   tip.innerHTML = `<b>${f.name}</b>${MEASURE_LABEL[S.measure]}, ${winLabel(S.win)}: ${line}${extra.map(e => `<br><span class="muted">${e}</span>`).join('')}<br><span class="muted">Click for details</span>`;
   placeTip(ev);
 }
@@ -1248,16 +1294,22 @@ function renderLegend() {
     return;
   }
   if (S.view === 'coverage') {
-    const C = isDark() ? COVER_DARK : COVER_LIGHT;
-    const rows = [
-      ['Complete', `counties: 95%+ of residents covered, no partial years. Reservations: ${S.span === 1 ? 'all 12 months' : 'all 3 years'}`],
-      ['Good', `counties: 80–94%, or 95%+ with partial years${S.span === 1 ? '' : '. Reservations: 2 of 3 years'}`],
-      ['Limited', `counties: 30–79%, over 110%,${CFG.tribalCountyShare != null ? ' most residents American Indian,' : ''}${CFG.resNativeLimit != null ? ' a quarter or more of residents Native people on a reservation,' : ''} a large agency${AG_TRIBAL_IN_COUNTY ? ' or tribal police' : ''} missing a year, or reports that look incomplete. Reservations: ${S.span === 1 ? '' : '1 of 3 years, or '}reports that look incomplete`],
-      ['Too little data', `counties: under 30%, or over 150%. Reservations: ${S.span === 1 ? 'not a complete year' : 'no complete years'}`],
-    ];
-    L.innerHTML = `<h2>Data coverage, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${winLabel(S.win)}</h2><ul>
-      ${rows.map((r, i) => `<li>${swatch(C[i])}<span><b>${r[0]}</b> <span class="note">(${r[1]})</span></span></li>`).join('')}</ul>`;
-    document.getElementById('caveat').textContent = 'Blue = complete reporting. Red = little or none. Coverage shows where police agencies sent reports to the FBI, not how much crime there is.';
+    const fl = k => whyFill(k), rows = [], tribalParts = [];
+    if (CFG.tribalCountyShare != null) tribalParts.push('most residents American Indian');
+    if (CFG.resNativeLimit != null) tribalParts.push('a quarter or more of residents Native people on a reservation');
+    if (AG_TRIBAL_IN_COUNTY) tribalParts.push('tribal police reports missing for a year');
+    const mk = MK[S.measure], forM = f => (!f.measures || f.measures.includes(mk)) && (!f.notMeasure || f.notMeasure !== mk) && (!f.onlyMeasure || f.onlyMeasure === mk);
+    const otherLabels = [...new Set([...(CFG.countyFlags || []).filter(f => forM(f) && flagCat(f, false) === 'other'), ...(CFG.resFlags || []).filter(f => forM(f) && flagCat(f, true) === 'other')].map(f => f.why[0].toLowerCase()))];
+    rows.push(['good', 'no reason to doubt the rate']);
+    rows.push(['part', `counties: agencies that sent reports serve 30–79% of residents, or their populations add up to over 110%${S.span === 1 ? '' : '. Reservations: 1 of 3 years complete'}`]);
+    rows.push(['miss', 'an agency serving a quarter or more of residents missing a year, or reports that look incomplete']);
+    if (tribalParts.length) rows.push(['trib', `counties: ${listOr(tribalParts)}`]);
+    rows.push(['small', 'fewer than 10 offenses']);
+    if (otherLabels.length) rows.push(['other', listOr(otherLabels)]);
+    rows.push(['none', `counties: under 30% of residents covered, or over 150%. Reservations: ${S.span === 1 ? 'not a complete year' : 'no complete years'}`]);
+    L.innerHTML = `<h2>Why data is limited, ${MEASURE_LABEL[S.measure].toLowerCase()}, ${winLabel(S.win)}</h2><ul>
+      ${rows.map(([k, d]) => `<li>${swatch(fl(k), texFor(k, fl(k)))}<span><b>${WHY_WORDS[k]}</b> <span class="note">(${d})</span></span></li>`).join('')}</ul>`;
+    document.getElementById('caveat').textContent = 'A place with more than one reason shows the first one in this list. Its details list all of them. Colors show how far to trust the numbers, not how much crime there is.';
     return;
   }
   const t = thresholds(), ramp = isDark() ? RAMP_DARK : RAMP_LIGHT;
@@ -1368,15 +1420,17 @@ function renderPanel() {
   const m = S.measure, mk = MK[m], yrs = winYears(S.win);
   if (!S.sel) {
     const tally = (kind, ids) => { const t = { good: 0, limited: 0, none: 0 }; ids.forEach(id => t[placeWin(kind, id, mk, S.win).tier]++); return t; };
-    const cv = S.view === 'coverage', ctally = (kind, ids) => { const t = [0, 0, 0, 0]; ids.forEach(id => t[coverClass(kind, id)]++); return t; };
+    const cv = S.view === 'coverage', ctally = (kind, ids) => { const t = Object.fromEntries(WHY_CATS.map(k => [k, 0])); ids.forEach(id => t[whyCats(kind, id)[0]]++); return t; };
     const tc = cv ? ctally('county', DATA.counties.map(c => c.fips)) : tally('county', DATA.counties.map(c => c.fips)), tr = cv ? ctally('res', DATA.tribes.map(t => t.code)) : tally('res', DATA.tribes.map(t => t.code));
-    const qRow = (lab, t) => cv ? `<tr><th scope="row">${lab}</th>${t.map(n => `<td class="num">${n}</td>`).join('')}</tr>` : `<tr><th scope="row">${lab}</th><td class="num">${t.good}</td><td class="num">${t.limited}</td><td class="num">${t.none}</td></tr>`;
+    const qRow = (lab, t) => cv ? '' : `<tr><th scope="row">${lab}</th><td class="num">${t.good}</td><td class="num">${t.limited}</td><td class="num">${t.none}</td></tr>`;
     P.innerHTML = `<h3>Click a county or reservation</h3><p class="kind">Details and reporting gaps appear here.</p>
       <h4>${MEASURE_LABEL[m]}, ${winLabel(S.win)}</h4>
       ${S.view === 'coverage' ? '' : `<div class="stats">${statTile(fmt(stateRate()), `${CFG.name}<span class="lab2">${basisLabel()}</span>`)}${statTile(fmt(usRate(mk, S.win)), 'United States<span class="lab2">all police (FBI)</span>')}</div>
       <p class="tnote">Per 100,000 residents per year.${S.basis === 'sum' ? ` The FBI's figure for ${CFG.name}: ${fmt(refRate(mk, S.win))}.` : ''}</p>${stateNotes(mk, S.win).map(t => `<p class="tnote">${t}</p>`).join('')}`}
-      <h4>${cv ? 'Coverage' : 'Data quality'}</h4>
-      <table class="cmp"><thead><tr><th><span class="sr">Places</span></th>${cv ? '<th class="num">Complete</th>' : ''}<th class="num">Good</th><th class="num">Limited</th><th class="num">Too little</th></tr></thead><tbody>${qRow(`Counties (${DATA.counties.length})`, tc)}${qRow(`${CFG.resRowLabel || 'Reservations'} (${DATA.tribes.length})`, tr)}</tbody></table>`;
+      ${cv ? `<h4>Main reason</h4>
+      <table class="cmp"><thead><tr><th><span class="sr">Reason</span></th><th class="num">Counties</th><th class="num">Reservations</th></tr></thead><tbody>${WHY_CATS.filter(k => tc[k] || tr[k]).map(k => `<tr><th scope="row">${WHY_WORDS[k]}</th><td class="num">${tc[k]}</td><td class="num">${tr[k]}</td></tr>`).join('')}</tbody></table>
+      <p class="tnote">Each place is counted once, under its first reason.</p>` : `<h4>Data quality</h4>
+      <table class="cmp"><thead><tr><th><span class="sr">Places</span></th><th class="num">Good</th><th class="num">Limited</th><th class="num">Too little</th></tr></thead><tbody>${qRow(`Counties (${DATA.counties.length})`, tc)}${qRow(`${CFG.resRowLabel || 'Reservations'} (${DATA.tribes.length})`, tr)}</tbody></table>`}`;
     return;
   }
   const cell = (mo, n) => mo === 12 ? n : mo === 0 ? '<span class="muted">none</span>' : `${n}<br><span class="muted">(${mo}&nbsp;mo)</span>`;
@@ -1739,7 +1793,7 @@ document.getElementById('dlCsv').addEventListener('click', () => {
   if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
 });
 
-// "Share this view": a link that reopens the map as it is now
+// "Share this page": a link that reopens the page as it is now (tab, crime, years, selected places)
 const placeKey = p => `${p.kind}-${p.id}`;
 function shareUrl() {
   const q = new URLSearchParams();
@@ -1793,8 +1847,8 @@ function toolMsg(id, t) { const m = document.getElementById(id); m.textContent =
 document.getElementById('shareBtn').addEventListener('click', async () => {
   const url = shareUrl(), box = document.getElementById('shareBox'), inp = document.getElementById('shareUrl');
   inp.value = url;
-  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the map as you see it now.'); }
-  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('shareMsg', 'Link copied. It opens this page as you see it now.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('shareMsg', ''); }
 });
 
 // Image downloads: the map (with title, legend and notes) or the chart, as a PNG
@@ -1867,7 +1921,7 @@ async function downloadImage(which) {
       sub = (S.span === 1 ? 'Single year: ' : '') + (lg ? lg.textContent : '');
       fig = inlineSvg(src);
       // hatching at the image's scale, and reservation labels at their desktop size
-      fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${(GEO.W / figW).toFixed(3)}) rotate(45)`); });
+      fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${(GEO.W / figW).toFixed(3)}) rotate(45)`); if (id === 'dotsOnLight' || id === 'dotsOnDark') p.setAttribute('patternTransform', `scale(${(GEO.W / figW).toFixed(3)})`); });
       const k = GEO.W / figW, labs = [...src.querySelectorAll('text')];
       [...fig.querySelectorAll('text')].forEach((t, i) => {
         if (labs[i] && labs[i].classList.contains('res-label')) { t.setAttribute('font-size', ((labs[i].classList.contains('ores-label') ? 11.5 : 12.5) * k * 1.15).toFixed(2)); t.setAttribute('stroke-width', (3.5 * k).toFixed(2)); }
@@ -1929,7 +1983,7 @@ async function downloadImage(which) {
     const ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, E, H);
     const name = slug(CFG.name) + '-' + (which === 'chart' ? `crime-chart-${slug(MEASURE_LABEL[S.measure])}`
       : S.view === 'trend' ? `crime-change-${slug(MEASURE_LABEL[S.measure])}-${winLabel(S.start).replace('–', '-')}-vs-${winLabel(S.end).replace('–', '-')}`
-      : S.view === 'coverage' ? `reporting-coverage-${slug(MEASURE_LABEL[S.measure])}-${winLabel(S.win).replace('–', '-')}`
+      : S.view === 'coverage' ? `why-data-is-limited-${slug(MEASURE_LABEL[S.measure])}-${winLabel(S.win).replace('–', '-')}`
       : `crime-rate-${slug(MEASURE_LABEL[S.measure])}-${winLabel(S.win).replace('–', '-')}`);
     const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
     saveBlob(blob, name + '.png');
@@ -1983,7 +2037,7 @@ function setView(v) {
   paint();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-// Tabs: Crime rates (rate and change views), Data details (coverage map and methods), and Advanced options (no map).
+// Tabs: Crime rates (rate and change views), Data details (Why limited map and methods), and Advanced options (no map).
 const TABS = [...document.querySelectorAll('[role=tab]')];
 function setTab(t, focus) {
   S.tab = t; document.getElementById('app').dataset.tab = t;
@@ -2002,7 +2056,7 @@ TABS.forEach((b, i) => {
 const slider = document.getElementById('startSlider'), fromSlider = document.getElementById('fromSlider'), toSlider = document.getElementById('toSlider');
 // tick marks under the two-handle slider, at 1985, 1995, 2005 and 2015
 [1985, 1995, 2005, 2015].forEach(y => { const t = document.createElement('div'); t.className = 'dual-tick'; t.style.left = `calc(10px + (100% - 20px) * ${(y - 1985) / 38})`; document.querySelector('.dual').appendChild(t); });
-// Rate and coverage maps: one slider, a 3-year window (1985-87 to 2023-25).
+// Rate and Why limited maps: one slider, a 3-year window (1985-87 to 2023-25).
 // Change over time: one slider with two handles, the earlier period (left) and the later one (right).
 function syncSlider() {
   [slider, fromSlider, toSlider].forEach(x => x.max = LAST());
