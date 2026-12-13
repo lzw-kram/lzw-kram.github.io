@@ -251,6 +251,20 @@
   .endlab { font-size: 13.5px; fill: var(--text-primary); font-weight: 600; }
   .halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
   .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .tools .btn { margin-top: 0; font-size: 14px; padding: 5px 12px; }
+  .tool-msg { font-size: 14px; color: var(--text-secondary); }
+  .sharebox { margin-top: 8px; font-size: 14px; }
+  .sharebox input { display: block; width: 100%; max-width: 640px; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; margin-top: 4px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  #tableview .tools { margin: 4px 0 10px; }
+  footer .feedback { margin: 6px 0 0; }
+  .savebox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .savebox[hidden] { display: none; }
+  .savebox .inner { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; padding: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
+  .savebox img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; -webkit-touch-callout: default; }
+  .savebox p { margin: 0; font-size: 15px; }
+  .savebox .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .btn { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; margin-top: 8px; }
   .btn:hover, .btn:focus-visible { border-color: var(--text-primary); outline: none; }
   .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
@@ -364,15 +378,15 @@
       </div></div>
   </div>
   <h1>How regularly do South Dakota tribes and sheriffs report crime data?</h1>
-  <p class="sub">How many tribal police agencies, county sheriffs and city police departments sent the FBI a full year of crime data each year from 2000 to 2025, and how many residents those agencies serve. For crime rates, see the <a href="/vis/sd/">South Dakota map</a>.</p>
-  <p class="responsible"><b>Use responsibly.</b> This page shows whether agencies sent data, not how well they police or how much crime there is. A gap can come from software, staffing or the reporting route, not only from the agency. City and county data passes through the state; tribal data reaches the FBI by a separate route (see <a href="#routesHead">How the data gets to the FBI</a>).</p>
+  <p class="sub">How many tribal police agencies, county sheriffs, and city police departments sent the FBI a full year of crime data each year from 2000 to 2025, and how many residents those agencies serve.</p>
+  <p class="responsible"><b>Use responsibly.</b> This page shows whether agencies sent data, not how well they police or how much crime there is. A gap can come from software, staffing, or the reporting route, not only from the agency. City and county data passes through the state. Tribal data reaches the FBI by a separate route (see <a href="#routesHead">How the data gets to the FBI</a>).</p>
 
   <details class="findings" id="findings" open>
     <summary><h2 id="findHead">What the data shows</h2></summary>
     <ul>
-      <li><b>Tribes were usually ahead, with big exceptions.</b> By agency count, tribes led sheriffs in 14 of the 20 years from 2006 to 2025, including every year from 2021 to 2024. Sheriffs led in 2009, 2015 and 2018–2020, and the two tied in 2025.</li>
+      <li><b>Tribes were usually ahead, with big exceptions.</b> By agency count, tribes led sheriffs in 14 of the 20 years from 2006 to 2025, including every year from 2021 to 2024. Sheriffs led in 2009, 2015, and 2018–2020, and the two tied in 2025.</li>
       <li><b>The 2021 drop points to the state route.</b> Full-year reporting by sheriffs and city police, whose data passes through the state, fell by about half in 2021 and has only partly recovered. Tribes, whose data takes a separate route, did not drop. Most departments still sent something (103 in 2021, against 114 in 2020), but only 55 sent all 12 months, against 107.</li>
-      <li><b>The 2018–2019 tribal gap was regional.</b> All nine tribes are missing July 2018 and October 2018 through January 2019; most are missing through July 2019. Most other tribes in the BIA's Great Plains Region (4 of 6, in North Dakota and Nebraska) are missing the same 2018 months, and tribes in other regions mostly are not. That points to the regional reporting channel, not nine separate agencies. Counting partial years, every tribe still sent some data every year from 2006 to 2024.</li>
+      <li><b>The 2018–2019 tribal gap was regional.</b> All nine tribes are missing July 2018 and October 2018 through January 2019. Most are missing through July 2019. Most other tribes in the BIA's Great Plains Region (4 of 6, in North Dakota and Nebraska) are missing the same 2018 months, and tribes in other regions mostly are not. That points to the regional reporting channel, not nine separate agencies. Counting partial years, every tribe still sent some data every year from 2006 to 2024.</li>
       <li><b>Sheriffs in reservation counties report far less often.</b> Since 2021, only 1 to 3 of the 9 sheriffs in mostly-reservation counties sent a full year in any year, against 25 to 43 of the other 57 (about 45% to 75%). Those nine counties hold about 12% of the people South Dakota's sheriffs serve, but about half of the people whose sheriff missed a full year in 2024 and 2025.</li>
       <li><b>Tribal reporting did not rise after the 2010 Tribal Law and Order Act.</b> The act required the Bureau of Justice Statistics to build a tribal crime data system and support tribes' participation in national records systems, which BJS tracks by counting tribal agencies that send the FBI 12 months of data (<a href="https://bjs.ojp.gov/content/pub/pdf/tcdca14.pdf">BJS, 2014</a>). South Dakota's tribes sent full years 86% of the time in 2006–2009 and 68% in 2011–2020, mostly because none did in 2018 or 2019 (and only 4 of 9 did in 2015).</li>
       <li><b>Tribe-level data starts in 2006.</b> Before 2009, the BIA sent the FBI one combined total for the tribes that reported through it, so the FBI's tribe-by-tribe numbers for 2006–2008 were most likely broken out later (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>). Earlier years show only a few months for Pine Ridge and Standing Rock (see <a href="#whenHead">What changed when</a>).</li>
@@ -390,6 +404,13 @@
     <label class="check switch"><input type="checkbox" role="switch" id="noRes" aria-describedby="noResNote"> Leave out reservation-county sheriffs</label>
   </div>
   <p class="defnote" id="defNote"></p>
+  <div class="tools"><button type="button" class="btn" id="shareBtn">Share this view</button><span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span></div>
+  <div class="sharebox" id="shareBox" hidden><label for="shareUrl">Link to this view (copy it):</label><input id="shareUrl" type="text" readonly></div>
+  <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
+    <p id="saveBoxTitle"><b>Your image.</b> If the download didn't start, press and hold the image to save it.</p>
+    <img id="saveBoxImg" alt="The chart as an image">
+    <div class="row"><button type="button" class="btn" id="saveBoxShare" hidden>Share or save…</button><button type="button" class="btn" id="saveBoxClose">Close</button></div>
+  </div></div>
 
   <section class="block" aria-labelledby="mainTitle">
     <h2 id="mainTitle"></h2>
@@ -399,6 +420,7 @@
     <p class="sr" id="mainDesc">Line chart. Focus the chart and use the left and right arrow keys to read each year.</p>
     <p class="tnote">Shaded years, 2000–2005: the BIA sent most tribal crime data to the FBI as one combined total, so the tribal line there mostly reflects missing tribe-level records, not tribes that didn't report.</p>
     <p class="tnote">Point at the chart, or select it and use the arrow keys, to see each year's numbers.</p>
+    <div class="tools"><button type="button" class="btn" id="dlMain">Download chart image</button><span class="tool-msg" id="msgMain" role="status" aria-live="polite"></span></div>
     <h3 class="minor">Averages by period</h3>
     <div class="tablewrap"><table class="periods" id="periods"></table></div>
     <p class="tnote">Each cell is the average of the yearly shares in that period. For tribes, 2000–05 mostly reflects missing tribe-level records (the shaded years in the chart).</p>
@@ -406,10 +428,11 @@
 
   <section class="block" aria-labelledby="sherTitle">
     <h2 id="sherTitle"></h2>
-    <p class="sectnote">The nine mostly-reservation counties are Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd and Ziebach. Their sheriffs serve about 42,000–47,000 people, depending on the year; the other 57 sheriffs serve about 276,000–317,000.</p>
+    <p class="sectnote">The nine mostly-reservation counties are Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd, and Ziebach. Their sheriffs serve about 42,000–47,000 people, depending on the year. The other 57 sheriffs serve about 276,000–317,000.</p>
     <div class="keys" id="keysSher"></div>
     <div class="chartwrap"><svg class="chart" id="chartSher" tabindex="0" role="img" aria-labelledby="sherTitle sherDesc"></svg><div class="tip" id="tipSher" role="status" aria-live="polite"></div></div>
     <p class="sr" id="sherDesc">Line chart. Focus the chart and use the left and right arrow keys to read each year.</p>
+    <div class="tools"><button type="button" class="btn" id="dlSher">Download chart image</button><span class="tool-msg" id="msgSher" role="status" aria-live="polite"></span></div>
   </section>
 
   <section class="block" aria-labelledby="gridTitle">
@@ -422,6 +445,7 @@
       <li><span class="gsw z">0</span>Sent 3 or more months, every one showing zero crimes (agencies serving more than 2,000 residents)</li>
     </ul>
     <div id="grids"></div>
+    <div class="tools"><button type="button" class="btn" id="dlGrid">Download agency data (CSV)</button><span class="tool-msg">One row per agency and year: months sent, which months, and residents served.</span></div>
   </section>
 
   <details class="sect" id="routes" open>
@@ -435,13 +459,13 @@
           <td data-label="Tribal police">Not the state. In 2019 the BIA's Office of Justice Services described collecting monthly crime statistics from tribal and BIA police and sending them to the FBI each quarter (<a href="https://www.congress.gov/116/meeting/house/109906/witnesses/HHRG-116-II24-Wstate-AddingtonC-20190911.pdf">BIA testimony, 2019</a>). Today the BIA says tribes that run their own police under contracts or compacts report directly to the FBI, and the BIA reports for the police it runs itself (<a href="https://www.bia.gov/node/16106">BIA</a>).</td></tr>
         <tr><th scope="row">Format</th>
           <td data-label="City police and county sheriffs">Incident-based (NIBRS) since 2008.</td>
-          <td data-label="Tribal police">Summary counts through 2020; incident-based (NIBRS) since 2021 (Flandreau since December 2020), according to the FBI's agency records.</td></tr>
+          <td data-label="Tribal police">Summary counts through 2020. Incident-based (NIBRS) since 2021 (Flandreau since December 2020), according to the FBI's agency records.</td></tr>
         <tr><th scope="row">In the state's crime report?</th>
           <td data-label="City police and county sheriffs">Yes (<i>Crime in South Dakota</i>).</td>
           <td data-label="Tribal police">No. The state's report says crime data from reservations is collected directly by the FBI (<a href="https://atg.sd.gov/docs/CrimeInSD2020.pdf">Crime in South Dakota 2020</a>).</td></tr>
       </tbody>
     </table></div>
-    <p class="sectnote">Because the routes are separate, a problem on one doesn't show up on the other. That would explain why sheriffs and city police dropped together in 2021 while tribes did not, and why all nine tribes went missing together in 2018–2019. Before 2009, the FBI's reports also lumped BIA-submitted tribal data together; it was first broken out by tribe for 2009 (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>).</p>
+    <p class="sectnote">Because the routes are separate, a problem on one doesn't show up on the other. That would explain why sheriffs and city police dropped together in 2021 while tribes did not, and why all nine tribes went missing together in 2018–2019. Before 2009, the FBI's reports also lumped BIA-submitted tribal data together. It was first broken out by tribe for 2009 (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>).</p>
   </details>
 
   <details class="sect" id="when" open>
@@ -454,9 +478,9 @@
       <li><b>2015</b><span>4 of 9 tribes send full years. The FBI holds no October–December data from Flandreau, Pine Ridge, Rosebud or Yankton, nor from Turtle Mountain (North Dakota) or Santee (Nebraska), in the same BIA region. Outside that region, only 1 of the 89 tribal agencies checked that sent 2015 data has this gap.</span></li>
       <li><b>2018–2019</b><span>No tribe sends a full year, and the gap is regional.
         <ul class="subl">
-          <li>The FBI holds no July or October–December 2018 data from 13 of the 15 tribal agencies in the BIA's Great Plains Region, which covers North Dakota, South Dakota and Nebraska (<a href="https://www.bia.gov/regional-offices/great-plains">BIA</a>); 11 have exactly January–June, August and September.</li>
+          <li>The FBI holds no July or October–December 2018 data from 13 of the 15 tribal agencies in the BIA's Great Plains Region, which covers North Dakota, South Dakota, and Nebraska (<a href="https://www.bia.gov/regional-offices/great-plains">BIA</a>). Eleven have exactly January–June, August, and September.</li>
           <li>Outside the region, 5 of the 89 tribal agencies checked that sent 2018 data have that gap, and none has the same pattern.</li>
-          <li>Nebraska's tribes began sending data again in January 2019; most South Dakota tribes not until August 2019.</li>
+          <li>Nebraska's tribes began sending data again in January 2019. Most South Dakota tribes did not until August 2019.</li>
           <li>At the time, the BIA collected monthly crime statistics from tribal and BIA police and sent them to the FBI each quarter (<a href="https://www.congress.gov/116/meeting/house/109906/witnesses/HHRG-116-II24-Wstate-AddingtonC-20190911.pdf">BIA testimony, 2019</a>; <a href="https://ucr.fbi.gov/crime-in-the-u.s/2018/crime-in-the-u.s.-2018/additional-data-collections/federal-crime-data/table-1">FBI, 2018</a>), so the likeliest cause is in that regional channel. No public explanation was found.</li>
           <li>Nationally, tribal agencies with full years fell from 152 in 2017 to 96 in 2018 (<a href="https://bjs.ojp.gov/sites/bjs/files/media/document/tcdca21.pdf">BJS, 2021</a>).</li>
         </ul></span></li>
@@ -470,20 +494,21 @@
     <ul>
       <li><b>Source:</b> FBI Crime Data Explorer, months of violent-crime data sent by each agency, retrieved December 10, 2026.</li>
       <li><b>Full year</b> means the agency sent all 12 months. <b>Include partial years</b> counts any agency that sent at least one month. Sending a month does not mean every crime that month was recorded.</li>
-      <li><b>Same agencies every year:</b> the 9 tribal police agencies, 66 county sheriffs and 62 city police departments that report today. City departments that have closed (mostly small towns) are left out. An agency that sent nothing in a year counts as not reporting, even if it did not exist yet.</li>
+      <li><b>Same agencies every year:</b> the 9 tribal police agencies, 66 county sheriffs, and 62 city police departments that report today. City departments that have closed (mostly small towns) are left out. An agency that sent nothing in a year counts as not reporting, even if it did not exist yet.</li>
       <li><b>Tribes:</b> Pine Ridge counts as reporting if either of its two FBI codes sent the months; both sent data in 2006–2012. Flandreau used an older code before 2017. Standing Rock files under North Dakota.</li>
       <li><b>Residents served:</b> for tribes, the 2020–2024 American Community Survey population of each reservation and its trust land (65,527 in all, including Standing Rock's North Dakota side), held the same every year. For sheriffs and city police, the population the FBI assigns each agency that year. Where the FBI gave none (mostly small towns before 2004), the nearest year's figure is used, the later year when two are equally near. A reservation-county sheriff's population includes residents that tribal police also serve.</li>
-      <li><b>Zero reports:</b> 49 agency-years in which an agency serving more than 2,000 residents sent 3 or more months, every one showing zero violent and zero property crimes. Nearly all are sheriffs; the others are Springfield's police (2011) and Yankton's tribal police (2017 and 2018). They count as sent here and are marked in the grid; the <a href="/vis/sd/">South Dakota crime map</a> treats them as not reported. Oglala Lakota County's sheriff did this every year from 2006 to 2016.</li>
+      <li><b>Zero reports:</b> 49 agency-years in which an agency serving more than 2,000 residents sent 3 or more months, every one showing zero violent and zero property crimes. Nearly all are sheriffs. The others are Springfield's police (2011) and Yankton's tribal police (2017 and 2018). They count as sent here and are marked in the grid. The <a href="/vis/sd/">South Dakota crime map</a> treats them as not reported. Oglala Lakota County's sheriff did this every year from 2006 to 2016.</li>
       <li><b>Nearly empty years:</b> some full years are almost all empty months. Yankton's tribal police sent 12 months in 2023 and in 2024 but reported crimes in only 2 and 1 of them, and BJS's published tables leave Yankton out for 2021–2024. Months with no crimes can be genuine for small agencies, so the page does not drop them.</li>
       <li><b>Printed reports can differ:</b> "full year" here means 12 months in the FBI's data as it stands today. The FBI's printed annual reports, and BJS's tables drawn from them, sometimes list fewer agencies, mostly because data arrived or was revised after printing.</li>
-      <li><b>Not included:</b> the Highway Patrol, campus police and other state agencies.</li>
-      <li><b>Comparison with other tribes:</b> months of violent-crime data sent in 2014–2020 by the 119 tribal agencies the FBI lists in North Dakota, Nebraska, Minnesota, Montana, Wyoming, Arizona, New Mexico, Washington and Oklahoma (FBI Crime Data Explorer, retrieved December 11, 2026). "Agencies checked" outside the Great Plains Region means the 90 that sent at least 10 months in 2017; the 2015 and 2018 counts leave out the one agency each year that has no data at all for that year. The 2006 comparison uses all 118 of the 119 agencies that have any data from 1985 to 2025. A missing month means the FBI holds no data for it today; it can't show whether data was never sent or was sent and not accepted.</li>
+      <li><b>Not included:</b> the Highway Patrol, campus police, and other state agencies.</li>
+      <li><b>Comparison with other tribes:</b> months of violent-crime data sent in 2014–2020 by the 119 tribal agencies the FBI lists in North Dakota, Nebraska, Minnesota, Montana, Wyoming, Arizona, New Mexico, Washington, and Oklahoma (FBI Crime Data Explorer, retrieved December 11, 2026). "Agencies checked" outside the Great Plains Region means the 90 that sent at least 10 months in 2017. The 2015 and 2018 counts leave out the one agency each year that has no data at all for that year. The 2006 comparison uses all 118 of the 119 agencies that have any data from 1985 to 2025. A missing month means the FBI holds no data for it today; it can't show whether data was never sent or was sent and not accepted.</li>
       <li><b>National counts:</b> the Bureau of Justice Statistics' count of 12 tribal agencies nationally in 2008 counts agencies the FBI printed separately in its annual report, not agencies that sent data (<a href="https://bjs.ojp.gov/content/pub/ascii/tcdca12.txt">BJS, 2012</a>). Before 2009, the BIA sent the FBI one combined total for tribal police (<a href="https://bjs.ojp.gov/sites/g/files/xyckuh236/files/media/document/tcdca11.pdf">BJS, 2011</a>), so tribe-by-tribe numbers for 2006–2008 were most likely broken out later. The FBI's data does not show when each month's data arrived, so this can't be confirmed from the data itself.</li>
     </ul>
   </details>
 
   <details id="tableview">
     <summary>Table view</summary>
+    <div class="tools"><button type="button" class="btn" id="dlCsv">Download CSV</button> <span class="tool-msg">The table's years and groups, with both agency counts and residents served.</span></div>
     <div class="tablewrap"><table class="data" id="datatable"></table></div>
   </details>
 
@@ -494,8 +519,9 @@
   </section>
 
   <footer>
-    Built by Dr. Lucas Wiscons. Data from the FBI Crime Data Explorer (months reported and agency populations, retrieved December 10–11, 2026) and the U.S. Census Bureau (American Community Survey 2020–2024). AI coding tools were used to assist with building and testing the interface. See <a href="https://wiscons.me/ai">wiscons.me/ai</a>. Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
-    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-11">December 11, 2026</time></p>
+    Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (months reported and agency populations, retrieved December 10–11, 2026) and the U.S. Census Bureau (American Community Survey 2020–2024). Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.
+    <p class="postdates">Originally posted: <time datetime="2026-12-11">December 11, 2026</time> · Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+    <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
 </main>
 
@@ -557,9 +583,9 @@ function keys(id, defs) {
 }
 
 const CH = {};
-function renderChart(svgId, tipId, defs, notes, ghost, band) {
+function renderChart(svgId, tipId, defs, notes, ghost, band, forceW) {
   const svg = $(svgId), wrap = svg.parentNode;
-  const W = Math.round(Math.max(300, Math.min(1140, wrap.clientWidth || 900)));
+  const W = forceW || Math.round(Math.max(300, Math.min(1140, wrap.clientWidth || 900)));
   const narrow = W < 600;
   const H = narrow ? 300 : 360, ml = 46, mr = narrow ? 10 : 16, mt = 34, mb = 30;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
@@ -669,13 +695,173 @@ function render() {
     ? 'Showing agencies that sent at least one month of the year.'
     : 'Showing agencies that sent all 12 months. Turn on Include partial years to also count agencies that sent part of the year.';
   $('noResNote').textContent = S.noRes
-    ? 'Solid sheriffs line: the 57 sheriffs outside Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd and Ziebach counties. The faint line is all 66, for comparison.'
+    ? 'Solid sheriffs line: the 57 sheriffs outside Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd, and Ziebach counties. The faint line is all 66, for comparison.'
     : 'Sheriffs line: all 66 county sheriffs.';
   keys('keysMain', S.noRes ? MAIN.concat([SHER_ALL]) : MAIN);
-  const data = renderChart('chartMain', 'tipMain', MAIN, NOTES, S.noRes ? SHER_ALL : null, BAND);
-  renderChart('chartSher', 'tipSher', SHER, NOTES);
+  const data = drawMain();
+  drawSher();
   renderPeriods(data); renderTable(data);
 }
+
+const drawMain = w => renderChart('chartMain', 'tipMain', MAIN, NOTES, S.noRes ? SHER_ALL : null, BAND, w);
+const drawSher = w => renderChart('chartSher', 'tipSher', SHER, NOTES, null, null, w);
+
+// ----- save and share -----
+const TOUCH = () => matchMedia('(pointer: coarse)').matches;
+const slugify = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let SAVE_FILE = null, SAVE_RETURN = null;
+function showSaveBox(dataUrl, file, returnTo) {
+  const sh = $('saveBoxShare');
+  $('saveBoxImg').src = dataUrl; SAVE_FILE = file; SAVE_RETURN = returnTo;
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  $('saveBox').hidden = false; $('saveBoxClose').focus();
+}
+function hideSaveBox() { $('saveBox').hidden = true; if (SAVE_RETURN) $(SAVE_RETURN).focus(); }
+$('saveBoxClose').addEventListener('click', hideSaveBox);
+$('saveBox').addEventListener('click', e => { if (e.target.id === 'saveBox') hideSaveBox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('saveBox').hidden) hideSaveBox(); });
+$('saveBoxShare').addEventListener('click', async () => { try { await navigator.share({ files: [SAVE_FILE], title: SAVE_FILE.name }); } catch (e) { /* share sheet closed */ } });
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function toolMsg(id, t) { const m = $(id); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 6000); }
+function saveCsv(head, rows, file) {
+  const q = v => v == null ? '' : typeof v === 'number' ? String(v) : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const csv = [head, ...rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });   // byte-order mark so Excel reads the dashes correctly
+  saveBlob(blob, file + '.csv');
+  const f = new File([blob], file + '.csv', { type: 'text/csv' });
+  if (TOUCH() && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
+}
+// The table's groups for the current switches, with both agency counts and residents served
+$('dlCsv').addEventListener('click', () => {
+  const rows = withAll(MAIN.map(d => ({ d, s: series(d) })));
+  const head = ['Year'].concat(rows.flatMap(({ d }) => [`${d.label}: agencies that ${what()}`, `${d.label}: agencies`, `${d.label}: share of agencies (%)`,
+    `${d.label}: residents served by agencies that ${what()}`, `${d.label}: residents served`, `${d.label}: share of residents (%)`]));
+  const body = Y.map((y, i) => [y].concat(rows.flatMap(({ s }) => { const p = s[i]; return [p.n, p.N, +(p.n / p.N * 100).toFixed(1), p.p, p.P, p.P ? +(p.p / p.P * 100).toFixed(1) : null]; })));
+  saveCsv(head, body, `south-dakota-crime-data-reporting-${S.partial ? 'any-months' : 'full-years'}${S.noRes ? '-non-reservation-sheriffs' : ''}-${Y0}-${Y1}`);
+});
+// Every agency in every year
+$('dlGrid').addEventListener('click', () => {
+  const grp = a => a.g === 'tribal' ? 'Tribal police' : a.g === 'city' ? 'City police' : 'County sheriff';
+  const head = ['Agency', 'Group', 'County type (sheriffs)', 'Year', 'Months sent', 'Which months', 'Every month sent shows zero crimes', 'Residents served'];
+  const body = A.flatMap(a => Y.map((y, i) => [a.full || a.name, grp(a), a.g === 'sheriff' ? (a.res === 1 ? 'Mostly reservation' : 'Mostly non-reservation') : '', y, a.m[i], a.k[i] ? monthList(a.k[i]) : '', a.z[i] ? 'yes' : '', a.p[i]]));
+  saveCsv(head, body, `south-dakota-agency-months-sent-${Y0}-${Y1}`);
+});
+
+// "Share this view": a link that reopens the page with the same switches
+function shareUrl() {
+  const q = new URLSearchParams();
+  if (S.mode === 'pop') q.set('count', 'residents');
+  if (S.partial) q.set('months', 'any');
+  if (S.noRes) q.set('sheriffs', 'non-reservation');
+  const t = q.toString(); return location.href.split(/[?#]/)[0] + (t ? '?' + t : '');
+}
+function applyShared() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('count') === 'residents') { S.mode = 'pop'; setPressed('mode', 'pop'); }
+  if (q.get('months') === 'any') { S.partial = true; $('partial').checked = true; }
+  if (q.get('sheriffs') === 'non-reservation') { S.noRes = true; $('noRes').checked = true; }
+}
+$('shareBtn').addEventListener('click', async () => {
+  const url = shareUrl(), box = $('shareBox'), inp = $('shareUrl');
+  inp.value = url;
+  try { await navigator.clipboard.writeText(url); box.hidden = true; toolMsg('toolMsg', 'Link copied. It opens the page with these settings.'); }
+  catch (e) { box.hidden = false; inp.focus(); inp.select(); toolMsg('toolMsg', ''); }
+});
+
+// Chart images: the page title, the chart's title, key and notes, the chart, and a source line, as a PNG
+const CSSV = n => getComputedStyle($('app')).getPropertyValue(n).trim();
+const SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'fill-opacity', 'opacity', 'stroke-linejoin', 'stroke-linecap', 'paint-order', 'font-size', 'font-weight', 'text-anchor', 'visibility'];
+function inlineSvg(src) {   // a copy of an on-page SVG with its styles written in, so it draws the same on its own
+  const c = src.cloneNode(true), AA = [src, ...src.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+  AA.forEach((o, i) => {
+    const st = getComputedStyle(o), n = B[i];
+    ['class', 'tabindex', 'role', 'aria-label', 'aria-labelledby', 'aria-hidden', 'style'].forEach(a => n.removeAttribute(a));
+    if (st.display === 'none') { n.setAttribute('display', 'none'); return; }
+    SVG_PROPS.forEach(p => { const v = st.getPropertyValue(p); if (v) n.setAttribute(p, v); });
+  });
+  return c;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+let FONT = '', MUTEDC = '#666666';
+function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+  const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
+  const lines = []; let line = [], w = 0;
+  words.forEach(([t, b, m]) => {
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
+    if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
+    line.push([t, b, m]); w += tw;
+  });
+  if (line.length) lines.push(line);
+  return lines;
+}
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
+  const lines = wrapRuns(runs, size, maxW);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+  return [out, lines.length * size * lh];
+}
+async function downloadChart(which) {
+  const ids = which === 'main' ? { svg: 'chartMain', title: 'mainTitle', keys: 'keysMain', btn: 'dlMain', msg: 'msgMain' } : { svg: 'chartSher', title: 'sherTitle', keys: 'keysSher', btn: 'dlSher', msg: 'msgSher' };
+  const draw = which === 'main' ? drawMain : drawSher;
+  try {
+    FONT = getComputedStyle($('app')).fontFamily;
+    const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
+    const pad = 32, parts = [];
+    const narrow = $(ids.svg).viewBox.baseVal.width < 700;   // on a phone, draw the image at desktop width
+    if (narrow) draw(920);
+    const src = $(ids.svg), vb = src.viewBox.baseVal, figW = vb.width, figH = vb.height, E = Math.max(760, figW + 2 * pad);
+    const fig = inlineSvg(src);
+    if (narrow) render();
+    let y = pad;
+    let [t1, h1] = textBlock([[document.querySelector('h1').textContent.trim(), true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(t1); y += h1 + 6;
+    const [t2, h2] = textBlock([[$(ids.title).textContent.trim(), false]], pad, y, 16, E - 2 * pad, INK); parts.push(t2); y += h2 + 10;
+    // key: a short line in each series' color and style, then its name
+    let kx = pad;
+    [...$(ids.keys).querySelectorAll('.chip')].forEach(ch => {
+      const k = ch.querySelector('.key'), ks = getComputedStyle(k), dash = k.classList.contains('dash'), ghost = ch.classList.contains('ghost');
+      const col = dash ? ks.borderTopColor : ks.backgroundColor, label = ch.textContent.trim();
+      measureCtx.font = `400 14px ${FONT}`; const lw = measureCtx.measureText(label).width;
+      if (kx + 30 + lw > E - pad) { kx = pad; y += 22; }
+      parts.push(`<line x1="${kx}" x2="${kx + 22}" y1="${y + 10}" y2="${y + 10}" stroke="${col}" stroke-width="3" ${dash ? 'stroke-dasharray="6 4"' : ''} ${ghost ? 'opacity="0.4"' : ''}/>`);
+      const [kt] = textBlock([[label, false]], kx + 28, y, 14, E, INK); parts.push(kt);
+      kx += 28 + lw + 22;
+    });
+    y += 30;
+    fig.setAttribute('x', pad); fig.setAttribute('y', y); fig.setAttribute('width', figW); fig.setAttribute('height', figH); fig.setAttribute('font-family', FONT);
+    let yb = y + figH + 14;
+    const notes = which === 'main' ? [$('defNote').textContent, $('noResNote').textContent, 'Shaded years, 2000–2005: the BIA sent most tribal crime data to the FBI as one combined total, so the tribal line there mostly reflects missing tribe-level records.']
+      : [$('defNote').textContent, 'Mostly-reservation counties: Bennett, Buffalo, Corson, Dewey, Lyman, Mellette, Oglala Lakota, Todd, and Ziebach.'];
+    notes.filter(Boolean).forEach(n => { const [ns, nh] = textBlock([[n.trim(), false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(ns); yb += nh + 4; });
+    yb += 6;
+    const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
+    const [ss, sh] = textBlock([[`Chart: Lucas Wiscons, wiscons.me/vis/sd-reporting · Data: FBI Crime Data Explorer; U.S. Census Bureau · Downloaded ${day}`, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
+    const H = Math.ceil(yb + 12 + sh + pad * 0.75);
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+      + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
+    // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
+    const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = u; });
+    let img;
+    try { img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText)); }
+    catch (e1) { const u = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })); try { img = await loadImg(u); } finally { URL.revokeObjectURL(u); } }
+    const scale = 2, cv = document.createElement('canvas'); cv.width = E * scale; cv.height = H * scale;
+    const ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, E, H);
+    const name = 'south-dakota-' + (which === 'main' ? `crime-data-reporting-${S.mode === 'pop' ? 'residents' : 'agencies'}` : `sheriff-reporting-by-county-type-${S.mode === 'pop' ? 'residents' : 'agencies'}`)
+      + (S.partial ? '-any-months' : '-full-years') + (which === 'main' && S.noRes ? '-non-reservation-sheriffs' : '');
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    saveBlob(blob, name + '.png');
+    // phones and tablets: some in-app browsers ignore downloads, so also show the image (press and hold to save) and the share sheet
+    if (TOUCH()) { showSaveBox(cv.toDataURL('image/png'), new File([blob], name + '.png', { type: 'image/png' }), ids.btn); toolMsg(ids.msg, ''); }
+    else toolMsg(ids.msg, 'Image downloaded.');
+    window.__lastExport = { svg: svgText, name, W: E, H };
+  } catch (e) { toolMsg(ids.msg, 'Sorry, the image could not be made in this browser.'); console.error(e); }
+}
+$('dlMain').addEventListener('click', () => downloadChart('main'));
+$('dlSher').addEventListener('click', () => downloadChart('sher'));
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function monthList(k) {
@@ -696,7 +882,7 @@ function buildGrids() {
     const txt = a.z[i] ? `0<span class="sr"> crimes in ${m} months</span>` : m > 0 && m < 12 ? m : `<span class="sr">${m}</span>`;
     return `<td class="c ${c}${z}" title="${t}">${txt}</td>`;
   }).join('')}<td class="tot">${a.m.filter(m => m === 12).length}</td></tr>`;
-  const table = (cap, rows) => `<div class="grid-wrap"><table class="grid"><caption class="sr">${cap}</caption>${head}<tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  const table = (cap, rows) => `<div class="grid-wrap" tabindex="0" role="region" aria-label="${cap}, scrolls sideways"><table class="grid"><caption class="sr">${cap}</caption>${head}<tbody>${rows.map(row).join('')}</tbody></table></div>`;
   const T = A.filter(a => a.g === 'tribal'), R = A.filter(a => a.g === 'sheriff' && a.res === 1), O = A.filter(a => a.g === 'sheriff' && a.res === 0), C = A.filter(a => a.g === 'city');
   $('grids').innerHTML =
     `<details class="gdet" open><summary>Tribal police (${T.length})</summary>${table(`Tribal police (${T.length})`, T)}</details>` +
@@ -722,6 +908,7 @@ document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('c
 let savedTheme = 'auto';
 try { savedTheme = localStorage.getItem('sdrep-theme') || 'auto'; } catch (e) {}
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
+applyShared();
 render();
 </script>
 <script data-goatcounter="https://wiscons.goatcounter.com/count"
