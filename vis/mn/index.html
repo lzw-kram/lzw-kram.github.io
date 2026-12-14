@@ -1250,7 +1250,7 @@ function showTip(ev, kind, id) {
   if (S.view === 'trend') {
     const ti = trendInfo(kind, id);
     const first = kind === 'res' ? HIST.tribes[id].v.pop.findIndex(p => p > 0) + 1985 : null;
-    const line = ti.tier === 'none' ? (first && S.start < first ? `Not enough data to compare: tribal police data starts in ${first}` : 'Not enough data to compare') : `${chgWords(ti.e)} <span class="muted">(${fmt(ti.e.start)} → ${fmt(ti.e.end)})</span>`;
+    const line = ti.tier === 'none' ? (first && S.start + S.span - 1 < first ? `Not enough data to compare: tribal police data starts in ${first}` : 'Not enough data to compare') : `${chgWords(ti.e)} <span class="muted">(${fmt(ti.e.start)} → ${fmt(ti.e.end)})</span>`;
     tip.innerHTML = `<b>${ti.name}</b>${MEASURE_LABEL[S.measure]}, ${winLabel(S.start)} to ${winLabel(S.end)}: ${line}${ti.tier === 'limited' ? '<br><span class="muted">Limited data</span>' : ''}<br><span class="muted">${isPicked(kind, id) ? 'Click to remove from chart' : 'Click to add to chart'}</span>`;
     placeTip(ev); return;
   }
@@ -1384,12 +1384,12 @@ function renderTrendPanel(P) {
   } else if (kind === 'res') {
     const first = HIST.tribes[id].v.pop.findIndex(p => p > 0) + 1985;
     const whyNone = y0 => { const r = HIST.tribes[id][m]; const ys = winYears(y0).map(y => y - 1985).filter(i => r.pop[i] > 0); return !ys.length ? `${winLabel(y0)} has no complete year of reports` : ys.every(i => r.off[i] === 0) ? `every complete year in ${winLabel(y0)} shows zero offenses, which is not plausible for this population` : null; };
-    notes.push(S.start < first ? `Tribal police data starts in ${first}. ${S.end < first ? 'Move both handles of the Compare slider to that year or later.' : 'Move the left handle of the Compare slider to that year or later.'}` : `No comparison: ${listAnd([whyNone(S.start), whyNone(S.end)].filter(Boolean))}.`);
+    notes.push(S.start + S.span - 1 < first ? `Tribal police data starts in ${first}. ${S.end + S.span - 1 < first ? 'Move both handles of the Compare slider to that year or later.' : 'Move the left handle of the Compare slider to that year or later.'}` : `No comparison: ${listAnd([whyNone(S.start), whyNone(S.end)].filter(Boolean))}.`);
   } else notes.push('One of the periods has no usable year: in each year, agencies that sent reports served under 30% or over 150% of residents.');
   if (kind === 'res' && ti.tier !== 'none' && RES_INFO[id].notes.length) notes.push(...RES_INFO[id].notes);
   if (kind === 'county' && COUNTY[id].overlaps.length) notes.push(countyTribalNote(id));
   if (kind === 'county' && ti.tier !== 'none') (AG_COUNTY[id] || []).filter(({ a }) => a.t === 'TC' || a.t === 'P').forEach(({ a }) => {
-    const first = firstCounted(a); if (first == null) return;
+    const first = firstCounted(a); if (first == null || (a.t === 'TC' && tribalShare(a, id, m) < 0.05)) return;
     if (first > S.start && first <= S.end + S.span - 1) notes.push(`${a.n} reports start in ${first}. Adding them can raise this county\u2019s counts from then on, so part of the change may reflect reporting, not crime.`);
   });
   const head = ti.tier === 'none' ? `<div class="big">No comparison</div>` : `<div class="big">${arrow(e.ratio)}${chgWords(e)}</div>`;
@@ -1556,7 +1556,8 @@ function renderStagPanel(P) {
   const months = (a, y) => mk === 'p' ? a.pm[y - 1985] : a.y[y - 1985][0];
   const count = (a, y) => { const r = a.y[y - 1985]; return mk === 'p' ? r[2] : mk === 'n' ? r[1] - r[3] : r[1]; };
   const cellA = (mo, n) => mo === 12 ? n : mo === 0 ? '<span class="muted">none</span>' : `${n}<br><span class="muted">(${mo}&nbsp;mo)</span>`;
-  const table = (t, title) => { const g = ags.filter(a => a.t === t && yrs.some(y => months(a, y) > 0)); if (!g.length) return '';
+  const quiet = ags.filter(a => !yrs.some(y => months(a, y) > 0)), showQuiet = quiet.length <= 4;   // agencies with no reports in these years: listed with "none" when there are only a few
+  const table = (t, title) => { const g = ags.filter(a => a.t === t && (yrs.some(y => months(a, y) > 0) || (showQuiet && quiet.includes(a)))); if (!g.length) return '';
     return `<h4>${title}</h4><table><thead><tr><th>Agency</th>${yrs.map(y => `<th class="num">${y}</th>`).join('')}</tr></thead><tbody>${g.map(a => `<tr><td>${a.n}</td>${yrs.map(y => `<td class="num">${cellA(months(a, y), count(a, y))}</td>`).join('')}</tr>`).join('')}</tbody></table>`; };
   let head;
   if (tr) {
@@ -1569,7 +1570,7 @@ function renderStagPanel(P) {
     head = w.rate == null ? '<div class="big">No reports</div>' : (S.span === 3 && w.n < 3 ? `<p class="tnote">Reports for ${w.n} of the 3 years. The figures average those years.</p>` : '') + `<div class="big">${fmt(w.off / w.n)} <small>${Math.round(w.off / w.n) === 1 ? 'offense' : 'offenses'} a year</small></div><p class="muted">${fmt1(w.rate)} per 100,000 ${CFG.name} residents</p>`;
   }
   P.innerHTML = `${BACK}<h3>${STAG_NAME}</h3><p class="kind">${MEASURE_LABEL[S.measure]}, ${tr ? `${winLabel(S.start)} and ${winLabel(S.end)}` : winLabel(S.win)} · <span class="pill">Not in any county</span></p>${head}
-    <p>${CFG.stateBoxNote || 'These agencies work statewide, so their reports are not assigned to a county. They are in the statewide rate.'}</p>
+    <p>${CFG.stateBoxNote || 'These agencies work statewide, so their reports are not assigned to a county. They are in the statewide rate.'}</p>${(() => { const none = ags.filter(a => !yrs.some(y => months(a, y) > 0)).map(a => a.n); const when = yrs.length > 1 ? 'these years' : 'this year'; return !none.length ? '' : none.length > 4 ? `<p>${none.length} ${ags.length === none.length ? '' : 'other '}agencies listed here sent no reports for ${when}.</p>` : `<p>${ags.length === none.length ? 'The FBI lists these agencies here, but none sent reports for ' + when : 'No reports for ' + when + ' from'}: ${listAnd(none)}.</p>`; })()}
     <details class="yrs"${yrsOpen()}><summary>Agencies<span class="muted">: offenses by year. "none" = no reports. "(8 mo)" = partial year.</span></summary>
     ${table('X', 'State agencies')}${table('O', 'Special-purpose agencies')}</details>`;
 }
