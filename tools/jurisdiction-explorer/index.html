@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Indian Country Jurisdiction Explorer, a South Dakota teaching tool">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323577a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='white' text-anchor='middle'%3ELW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="/styles.css?v=9">
 <style>
   .jx h1 { margin-bottom: 6px; }
   .jx .lede { margin-bottom: 22px; }
@@ -29,9 +29,9 @@
   .jx-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 17px; line-height: 1.45; }
   .jx-opt[hidden] { display: none; }
   .jx-opt:hover { border-color: #9fb6c6; }
-  .jx-opt:has(input:checked) { border-color: var(--accent); background: #eef4f8; }
+  .jx-opt:has(input:checked) { border-color: var(--accent); background: #F1EBF8; }
   .jx-opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
-  .jx-select { width: 100%; max-width: 560px; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; color: var(--ink); }
+  .jx-select { width: 100%; max-width: 560px; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid #BFB2D3; border-radius: 6px; background: #fff; color: var(--ink); }
   .jx-select:focus, .jx-opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
   .jx-note { background: var(--soft); border-radius: 6px; padding: 12px 16px; margin: 12px 0 0; font-size: 16px; line-height: 1.6; }
   .jx-note p { margin: 0 0 8px; }
@@ -52,7 +52,7 @@
   .jx-wait { color: var(--muted); border: 1px dashed #c8ced5; border-radius: 8px; padding: 16px 20px; margin: 0; }
   .jx-card { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 0 0 14px; }
   .jx-tags { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; padding: 0; list-style: none; }
-  .jx-tag { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid #c9d9e5; border-radius: 4px; background: #eef4f8; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .jx-tag { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid #D9CFE6; border-radius: 4px; background: #F1EBF8; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
   .jx-tag .k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
   .jx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .jx-head { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 12px; }
@@ -71,7 +71,7 @@
   .jx-standing { margin: 18px 0 0; padding-left: 22px; color: var(--muted); font-size: 16px; line-height: 1.6; }
   .jx-standing li { margin: 0 0 6px; }
   .jx-reset { font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 6px; padding: 8px 16px; cursor: pointer; margin-top: 18px; }
-  .jx-reset:hover { background: #eef4f8; }
+  .jx-reset:hover { background: #F1EBF8; }
 
   .jx-refs { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 8px; }
   .jx-refs h2 { font-size: 27px; margin: 28px 0 8px; }
@@ -93,12 +93,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="wordmark" href="/">Lucas Wiscons</a>
+    <a class="wordmark" href="/">wiscons.me<span class="cursor" aria-hidden="true">_</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="/">Home</a>
-      <a href="/tools/" aria-current="page">Tools</a>
-      <a href="/vis/">Visualizations</a>
-      <a href="/ai/">AI</a>
+      <a href="/"><span>home</span></a>
+      <a href="/tools/" aria-current="page"><span>tools</span></a>
+      <a href="/vis/"><span>visualizations</span></a>
+      <a href="/ai/"><span>AI</span></a>
     </nav>
   </div>
 </header>
@@ -261,7 +261,7 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">&copy; 2026 Lucas Wiscons · Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</div>
+  <div class="wrap"><span class="end">[end of extract]</span><span>&copy; 2026 Lucas Wiscons · Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</span></div>
 </footer>
 
 <script>
