@@ -129,6 +129,8 @@
   @media (max-width: 360px) { .dual-row { gap: 6px; } .dual { min-width: 100px; } }
   @media (max-width: 600px) { .slider-ctl { flex-wrap: wrap; } .slider-ctl input[type=range] { width: 100%; order: 3; } }
   .check { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .check.img-opt { font-size: 14px; }
+  .check.img-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--text-primary); cursor: pointer; flex: none; }
   .check input { width: 18px; height: 18px; }
   /* Show reservations: an on/off switch (still a checkbox underneath, announced as a switch) */
   .switch input { -webkit-appearance: none; appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--text-secondary); position: relative; cursor: pointer; transition: background .15s; flex: none; }
@@ -498,6 +500,7 @@
       <p class="caveat" id="caveat"></p>
       <div class="tools">
         <button type="button" class="btn" id="dlMap">Download map image</button>
+        <label class="check img-opt"><input type="checkbox" id="imgHighlights"> Include highlighted places</label>
         <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
@@ -1438,6 +1441,7 @@ function drawPicks() {
     el('path', { d, fill: 'none', stroke: 'var(--surface-1)', 'stroke-width': 7 * u, 'stroke-linejoin': 'round' }, g);
     el('path', { d, fill: 'none', stroke: pickColor(p), 'stroke-width': 3.5 * u, 'stroke-linejoin': 'round', 'stroke-dasharray': dash }, g);
   });
+  drawSelRing(u);
 }
 
 // ----- regional map: zoom, pan, and labels that fit -----
@@ -2260,6 +2264,60 @@ function runsOf(node) {   // text of an HTML element as [text, bold] runs
   });
   walk(node); return runs;
 }
+
+// ----- the selected place: a gold outline with a dark edge, drawn over everything so nothing hides it -----
+// Crime rate and Data details views only (Change over time outlines places in their chart colors).
+const SEL_RING = '#ffc21a', SEL_EDGE = '#191919';
+function drawSelRing(u) {
+  if (S.view === 'trend') return;
+  [...document.querySelectorAll('#map .sel')].filter(n => { const b = n.getBoundingClientRect(); return b.width > 0 || b.height > 0; }).forEach(el => {
+    [[SEL_EDGE, 8], [SEL_RING, 4]].forEach(([stroke, w]) => {
+      const n = el.cloneNode(false);
+      ['class', 'tabindex', 'role', 'aria-label', 'style', 'id', 'clip-path'].forEach(a => n.removeAttribute(a));
+      n.setAttribute('fill', 'none'); n.setAttribute('stroke', stroke); n.setAttribute('stroke-width', w * u);
+      n.setAttribute('stroke-linejoin', 'round'); n.setAttribute('stroke-dasharray', 'none'); n.setAttribute('class', 'sel-ring');
+      gPicks.appendChild(n);
+    });
+  });
+}
+// ----- highlights in map images -----
+// A clicked place's outline and the chart's outlines go into the image only when "Include highlighted places" is on (off by default).
+const hiOn = () => { const sw = document.getElementById('imgHighlights'); return !!(sw && sw.checked); };
+const selShown = () => [...document.querySelectorAll('#map .sel')].some(n => { const b = n.getBoundingClientRect(); return b.width > 0 || b.height > 0; });
+function withoutHighlights(src, make) {
+  if (hiOn()) return make();
+  const sels = [...src.querySelectorAll('.sel')], pk = gPicks.style.display;
+  sels.forEach(n => n.classList.remove('sel')); gPicks.style.display = 'none';
+  try { return make(); } finally { sels.forEach(n => n.classList.add('sel')); gPicks.style.display = pk; }
+}
+function highlightItems() {   // the outlined places in the image, in chart order
+  const out = [];
+  if (S.view === 'trend') S.picks.slice().sort((a, b) => a.slot - b.slot).forEach(p => {
+    if (p.kind === 'stag' || (p.kind === 'res' && !S.showRes)) return;
+    if (p.kind === 'state' && !(GEO.states || []).some(s => s.ab === p.id)) return;
+    if (S.shape === 'pop' && POP && p.kind !== 'state' && !pshapes.some(x => x.m === popLayout() && x.kind === p.kind && x.id === p.id)) return;
+    out.push({ name: placeName(p.kind, p.id), color: pickColor(p), dash: pickDash(p) });
+  });
+  if (S.sel && selShown()) { const n = placeName(S.sel.kind, S.sel.id); if (!out.some(o => o.name === n)) out.push({ name: n, color: S.view === 'trend' ? CSSV('--focus') : SEL_RING, edge: S.view === 'trend' ? null : SEL_EDGE, dash: null }); }
+  return out;
+}
+// "Outlined:" and each outlined place, with a line in its color, for the image's legend. Returns [svg, height].
+function highlightKeySvg(x, y, maxW, INK) {
+  if (!hiOn()) return ['', 0];
+  const items = highlightItems(); if (!items.length) return ['', 0];
+  const size = 14, lh = 22;
+  measureCtx.font = `650 ${size}px ${FONT}`; const head = measureCtx.measureText('Outlined:').width + 12;
+  let cx = x + head, cy = y, s = `<text x="${x}" y="${y + 15}" font-size="${size}" font-weight="650" fill="${INK}">Outlined:</text>`;
+  items.forEach(it => {
+    measureCtx.font = `400 ${size}px ${FONT}`; const w = 28 + measureCtx.measureText(it.name).width;
+    if (cx + w > x + maxW && cx > x + head) { cx = x + head; cy += lh; }
+    if (it.edge) s += `<line x1="${cx.toFixed(1)}" x2="${(cx + 22).toFixed(1)}" y1="${cy + 10}" y2="${cy + 10}" stroke="${it.edge}" stroke-width="7"/>`;
+    s += `<line x1="${cx.toFixed(1)}" x2="${(cx + 22).toFixed(1)}" y1="${cy + 10}" y2="${cy + 10}" stroke="${it.color}" stroke-width="3.5"${it.dash ? ` stroke-dasharray="${it.dash}"` : ''}/>`;
+    s += `<text x="${(cx + 28).toFixed(1)}" y="${cy + 15}" font-size="${size}" fill="${INK}">${esc(it.name)}</text>`;
+    cx += w + 18;
+  });
+  return [s, cy - y + lh];
+}
 async function downloadImage(which) {
   const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
   try {
@@ -2286,7 +2344,7 @@ async function downloadImage(which) {
       if (tall) side = E - 3 * pad - figW;
       const lg = document.querySelector('#legend h2');
       sub = (S.span === 1 ? 'Single year: ' : '') + (lg ? lg.textContent : '') + (S.shape === 'pop' ? '. Circles sized by residents' : '') + (ZM && zoomK() > 1.001 ? `, zoomed in${ZM.st ? ' on ' + SCFG(ZM.st).name : ''}` : '');
-      fig = inlineSvg(src);
+      fig = withoutHighlights(src, () => inlineSvg(src));
       // hatching at the image's scale, and reservation labels at their desktop size
       fig.querySelectorAll('pattern').forEach(p => { const id = p.getAttribute('id'); if (id === 'hatchOnLight' || id === 'hatchOnDark') p.setAttribute('patternTransform', `scale(${(viewW() / figW).toFixed(3)}) rotate(45)`); if (id === 'dotsOnLight' || id === 'dotsOnDark') p.setAttribute('patternTransform', `scale(${(viewW() / figW).toFixed(3)})`); });
       const k = viewW() / figW, labs = [...src.querySelectorAll('text')];
@@ -2333,6 +2391,7 @@ async function downloadImage(which) {
         maxY = Math.max(maxY, cy);
       });
       if (side) yb = Math.max(yb, maxY + 6); else yb = maxY + 10;
+      { const [ks, kh] = highlightKeySvg(side ? 2 * pad + figW : pad, side ? maxY + 4 : yb, side ? side : E - 2 * pad, INK); if (kh) { parts.push(ks); if (side) { maxY += kh + 8; yb = Math.max(yb, maxY + 6); } else yb += kh + 8; } }
       const cav = document.getElementById('caveat').textContent.trim();
       if (cav) {
         const cw = side ? side : E - 2 * pad, cx = side ? 2 * pad + figW : pad, cyy = side ? maxY + 4 : yb;
@@ -2469,8 +2528,16 @@ toSlider.addEventListener('input', () => { S.end = Math.max(+toSlider.value, S.s
   copy.setAttribute('aria-labelledby', 'lbl-compare2');
   host.appendChild(copy);
   const A = [...src.querySelectorAll('input[type=range]')], B = [...copy.querySelectorAll('input[type=range]')];
+  // The map's notes and panel above can change height as the years change, which would move this slider out from under
+  // the pointer while it is dragged: after each step, scroll by the same amount so the slider stays put on screen.
+  let keepRaf = 0;
+  const keepInPlace = top0 => {
+    const fix = () => { const d = copy.getBoundingClientRect().top - top0; if (Math.abs(d) > 0.5) window.scrollBy(0, d); };
+    cancelAnimationFrame(keepRaf); fix();
+    keepRaf = requestAnimationFrame(() => { fix(); keepRaf = requestAnimationFrame(fix); });
+  };
   B.forEach((b, i) => {
-    b.addEventListener('input', () => { A[i].value = b.value; A[i].dispatchEvent(new Event('input', { bubbles: true })); });
+    b.addEventListener('input', () => { const top0 = copy.getBoundingClientRect().top; A[i].value = b.value; A[i].dispatchEvent(new Event('input', { bubbles: true })); keepInPlace(top0); });
     b.addEventListener('change', () => A[i].dispatchEvent(new Event('change', { bubbles: true })));
   });
   const mirror = () => {
