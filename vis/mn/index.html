@@ -391,9 +391,79 @@
   footer { margin-top: 30px; font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 12px; }
   select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 260px; }
   .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
+
+  /* ----- wiscons.me site style (the default) -----
+     Everything below that sets colors or fonts applies only without .plain-style (Plain style = the earlier look). */
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/courier-prime-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/courier-prime-latin-700-normal.woff2) format("woff2"); }
+  :root { --site-ink: #2B1740; --site-ground: #F5F1FA; --site-ground-dark: #150B20; --site-hl: #F2B63D; --site-on-dark: #EDE6F6; --site-on-dark-muted: #CFC2E2; --site-paren: #A893C7;
+    --site-mono: "Courier Prime", "Courier New", Courier, monospace; --site-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .viz-root:not(.plain-style) {
+    --surface-2: #F4EFFA; --text-primary: #2B1740; --text-secondary: #5E4E70; --border: #D9CFE6;
+    --focus: #2B1740; --accent: #5B2D91; --band: #F4EFFA; --grid: #E7E0EF; --axis: #C3B6D3;
+    font-family: var(--site-sans);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root:not(.plain-style) {
+      --surface-1: #1E1429; --surface-2: #2A1D38; --text-primary: #EDE6F6; --text-secondary: #B6A8CB; --border: #3F3052;
+      --county-line: #1E1429; --hatch: #1E1429; --focus: #EDE6F6; --accent: #C7A6F0; --band: #2A1D38; --grid: #33264A; --axis: #4F3F66;
+    }
+  }
+  :root[data-theme="dark"] .viz-root:not(.plain-style) {
+    --surface-1: #1E1429; --surface-2: #2A1D38; --text-primary: #EDE6F6; --text-secondary: #B6A8CB; --border: #3F3052;
+    --county-line: #1E1429; --hatch: #1E1429; --focus: #EDE6F6; --accent: #C7A6F0; --band: #2A1D38; --grid: #33264A; --axis: #4F3F66;
+  }
+  body:not(.plain-style) { background: var(--site-ground); }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) body:not(.plain-style) { background: var(--site-ground-dark); } }
+  :root[data-theme="dark"] body:not(.plain-style) { background: var(--site-ground-dark); }
+  /* the map on a white sheet, as on the site's pages; edge to edge on phones */
+  body:not(.plain-style) .viz-root { margin: 28px auto 44px; border: 1px solid var(--border); border-radius: 4px; }
+  @media (max-width: 760px) { body:not(.plain-style) .viz-root { margin: 0 auto; border: 0; border-radius: 0; } }
+  .viz-root:not(.plain-style) h1 { font-family: var(--site-mono); font-weight: 700; font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; margin: 14px 0 10px; }
+  .viz-root:not(.plain-style) .panel h4:not(.defh) { font-family: var(--site-mono); font-weight: 700; font-size: 13px; letter-spacing: .06em; }
+  @media (max-width: 600px) { .viz-root:not(.plain-style) h1 { font-size: 27px; } }
+  /* the site's header and footer */
+  .site-skip { position: absolute; left: -9999px; }
+  .site-skip:focus { left: 16px; top: 12px; background: var(--site-hl); color: var(--site-ink); padding: 8px 12px; z-index: 60; font-family: var(--site-sans); }
+  .site-header, .site-footer { background: var(--site-ink); }
+  .site-header .wrap, .site-footer .wrap { max-width: 1180px; margin: 0 auto; padding: 0 21px; }
+  .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; padding-top: 16px; padding-bottom: 16px; }
+  .site-header .wordmark { font-family: var(--site-mono); font-size: 24px; font-weight: 700; color: #fff; text-decoration: none; }
+  .site-header .wordmark .cursor { color: var(--site-hl); }
+  .site-header .nav { display: flex; flex-wrap: wrap; gap: 6px 22px; font-family: var(--site-mono); font-size: 18px; }
+  .site-header .nav a { color: var(--site-on-dark); text-decoration: none; }
+  .site-header .nav a::before, .site-header .nav a::after { display: inline-block; color: var(--site-paren); }
+  .site-header .nav a::before { content: "(("; content: "((" / ""; }
+  .site-header .nav a::after { content: "))"; content: "))" / ""; }
+  .site-header .nav a:hover span { color: #fff; text-decoration: underline; }
+  .site-header .nav a[aria-current="page"] span { background: var(--site-hl); color: var(--site-ink); padding: 0 3px; text-decoration: none; }
+  .site-header a:focus-visible, .site-footer a:focus-visible { outline: 3px solid var(--site-hl); outline-offset: 3px; }
+  .site-footer { color: var(--site-on-dark-muted); }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 28px; font-family: var(--site-mono); font-size: 15px; line-height: 1.5; }
+  .site-footer .end { color: var(--site-hl); }
+  .site-footer a { color: var(--site-on-dark); }
+  @media (max-width: 600px) { .site-header .wrap { padding-top: 12px; padding-bottom: 12px; gap: 6px 20px; } .site-header .wordmark { font-size: 21px; } .site-header .nav { font-size: 16px; gap: 4px 14px; } }
+  .img-note { font-size: 14px; color: var(--text-secondary); }
+  .img-note .linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .img-note .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .adv-note { font-size: 15px; color: var(--text-secondary); margin: 8px 0 0; }
 </style>
 </head>
 <body>
+<a class="site-skip" href="#app">Skip to the map</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">wiscons.me<span class="cursor" aria-hidden="true">_</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/"><span>home</span></a>
+      <a href="/tools/"><span>tools</span></a>
+      <a href="/vis/" aria-current="page"><span>visualizations</span></a>
+      <a href="/ai/"><span>AI</span></a>
+    </nav>
+  </div>
+</header>
 <main class="viz-root" id="app" data-tab="main">
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
@@ -433,7 +503,7 @@
   </div>
   <div id="tabpanel" role="tabpanel" aria-labelledby="tab-main">
   <section class="adv adv-only" aria-label="Advanced options">
-    <p class="details-intro">These options change how rates are figured across the whole page: maps, tables, details, and the chart.</p>
+    <p class="details-intro">The first two options change how rates are figured across the whole page: maps, tables, details, and the chart. Page style changes only how the page looks.</p>
     <div class="adv-opt">
       <h2 id="lbl-span">Years in each rate</h2>
       <div class="seg" role="group" aria-labelledby="lbl-span">
@@ -457,6 +527,18 @@
       </ul>
       <p>Colors compare each place with the statewide rate, so this can change some colors. About the data, under Data details, explains how the two rates differ.</p>
 
+    </div>
+    <div class="adv-opt">
+      <h2 id="lbl-style">Page style</h2>
+      <div class="seg" role="group" aria-labelledby="lbl-style">
+        <button type="button" id="styleSite" data-style="site" aria-pressed="true">wiscons.me style</button>
+        <button type="button" id="stylePlain" data-style="plain" aria-pressed="false">Plain</button>
+      </div>
+      <ul>
+        <li><b>wiscons.me style</b> (default): the site's fonts and colors.</li>
+        <li><b>Plain:</b> your device's own fonts, with black and gray controls.</li>
+      </ul>
+      <p class="adv-note">Map colors are the same in both. Downloaded images use the style you choose. This browser remembers it for all the maps.</p>
     </div>
   </section>
   <p class="details-intro details-only">Why some county and reservation rates are limited: partial reporting, missing or incomplete reports, tribal jurisdiction, small numbers, or other cautions. Use it to judge how far to trust the numbers in Crime rates.</p>
@@ -514,7 +596,7 @@
       <p class="caveat" id="caveat"></p>
       <div class="tools">
         <button type="button" class="btn" id="dlMap">Download map image</button>
-        <label class="check img-opt"><input type="checkbox" id="imgHighlights"> Include highlighted places</label>
+        <label class="check img-opt"><input type="checkbox" id="imgHighlights"> Include highlighted places</label><span class="img-note">Images use this page's style. For plain images, choose Plain under <button type="button" class="linkbtn" data-goto-style>Page style</button>.</span>
         <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
@@ -549,7 +631,7 @@
     <div class="chips" id="chips" tabindex="-1" aria-label="Places on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
-    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
+    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="img-note">Images use this page's style. For plain images, choose Plain under <button type="button" class="linkbtn" data-goto-style>Page style</button>.</span><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
   </section>
 
   <details class="read main-only" id="howto">
@@ -640,9 +722,11 @@
     <p class="postdates">Originally posted: <time datetime="2026-12-12">December 12, 2026</time> · Last updated: <time datetime="2026-12-14">December 14, 2026</time></p>
     <p class="feedback">To check these figures yourself, see <a href="/vis/methods/crime/">how to reproduce them</a>.</p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
-    <p class="feedback counted">Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</p>
   </footer>
 </main>
+<footer class="site-footer">
+  <div class="wrap"><span class="end">[end of extract]</span><span>&copy; 2026 Lucas Wiscons · Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</span></div>
+</footer>
 
 <script>
 const CFG = {"url":"https://wiscons.me/vis/mn/","name":"Minnesota","short":"Minn.","abbr":"MN","basisHtml":"all police (FBI)","basisPlain":"all police (FBI)","allPolice":"all police (FBI)","rateCaveat":"Blue = lower than the statewide rate. Red = higher. The statewide rate is the FBI's figure for Minnesota. Red Lake and Bois Forte rates use their tribal police reports and Census population.","resInfo":{"3100":{"name":"Red Lake","notes":["Red Lake is the one Minnesota reservation that Public Law 280 never covered. Tribal and federal agencies handle crime involving Native people here. The county and state handle crime that involves no Native people.","Reports to the FBI have been sporadic since 2016. The last year with all 12 months is 2021."]},"0335":{"name":"Bois Forte","notes":["Public Law 280 has not applied at Bois Forte since 1975 (Minnesota approved the change in 1973). Tribal and federal agencies handle crime involving Native people here. The county and state handle crime that involves no Native people.","The FBI lists Bois Forte’s police as Nett Lake Tribal."],"popNote":"The 2020 Census counted 984 residents."},"1125":{"name":"Fond du Lac","tribe":"Fond du Lac Band of Lake Superior Chippewa","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"Fond du Lac tribal police"},"1940":{"name":"Leech Lake","tribe":"Leech Lake Band of Ojibwe","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"Leech Lake tribal police"},"2055":{"name":"Lower Sioux","tribe":"Lower Sioux Indian Community","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"Lower Sioux tribal police"},"2270":{"name":"Mille Lacs","tribe":"Mille Lacs Band of Ojibwe","notes":["Since January 1, 2017, federal prosecutors have shared criminal jurisdiction with the state here, under the Tribal Law and Order Act. State jurisdiction continues."],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"Mille Lacs tribal police"},"4445":{"name":"Upper Sioux","tribe":"Upper Sioux Community","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"Upper Sioux tribal police"},"4595":{"name":"White Earth","tribe":"White Earth Nation","notes":["Since June 1, 2013, federal prosecutors have shared criminal jurisdiction with the state here, under the Tribal Law and Order Act. State jurisdiction continues."],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)","agency":"White Earth tribal police"},"1355":{"name":"Grand Portage","tribe":"Grand Portage Band of Lake Superior Chippewa","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)"},"2985":{"name":"Prairie Island","tribe":"Prairie Island Indian Community","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)"},"3680":{"name":"Shakopee Mdewakanton","tribe":"Shakopee Mdewakanton Sioux Community","notes":[],"lead":"Under Public Law 280, Minnesota has criminal jurisdiction here, so this map counts crime on the reservation in county totals and shows no separate rate.","tip":"Counted in county totals (state jurisdiction, Public Law 280)"}},"resMode":{"3100":"separate","0335":"separate","1125":"county","1940":"county","2055":"county","2270":"county","4445":"county","4595":"county","1355":"none","2985":"none","3680":"none"},"resFlags":[{"code":"0335","onlyMeasure":"p","fromEnd":2019,"why":["Very few property reports","Property reports are very low: 0 to 3 a year since 2019, down from 15 to 30 a year in 2013–16. They may be incomplete."]}],"tribalCountyShare":null,"labelPos":{"1355":[700,224]},"defaultPicks":[27053,27123,27137],"countyTribalNote":"","resRowLabel":"Reservations with their own rates","outlineLegend":"Dashed outline = reservation counted in county totals (state jurisdiction)","agencyNotes":{"MN0274300":"Metro Transit police work on buses and trains across the Twin Cities area. The FBI lists them in Hennepin County, so all their reports count here, including some from other counties."},"rateCaveatSum":"Blue = lower than the statewide rate. Red = higher. This statewide rate adds up every police agency with FBI reports for Minnesota, with partial years scaled up. Red Lake and Bois Forte rates use their tribal police reports and Census population.","compareStart":1995,"countyFlags":[{"fips":"*","measures":["v"],"years":[1993,2006,2007,2008],"why":["Rape reports missing","Outside Minneapolis and St. Paul, police sent almost no rape reports for 1993 and 2006–2008, so violent crime is too low for periods that include those years. Violent crime excluding rape is not affected."]}],"yearNotes":[{"years":[1990],"text":"Minneapolis police sent only one month of reports for 1990, so the statewide rate for 1990 leaves out most of the city's crime and is well below the FBI's own estimate."},{"years":[1993,2006,2007,2008],"measures":["v"],"text":"Outside Minneapolis and St. Paul, police sent almost no rape reports for 1993 and 2006–2008, so violent crime is too low in those years."}],"violentNote":"Not counted: simple assault (an attack without a weapon or serious injury). Outside Minneapolis and St. Paul, rape reports are missing for 1993 and 2006–2008, so violent crime is too low in those years. In 2013 the FBI broadened its definition of rape, which did not noticeably change Minnesota's counts.","noRapeNote":"Leaving rape out avoids the years when Minnesota's rape reports are missing (1993 and 2006–2008), and the FBI's 2013 change in the definition of rape.","rapeMark":false,"chartNotes":{"v":"Violent crime dips in 1993 and 2006–2008 because rape reports are missing outside Minneapolis and St. Paul."},"noRapeTip":" Choose “Violent, no rape” to leave out the years with missing rape reports."};
@@ -2493,11 +2577,11 @@ function inlineSvg(src) {   // a copy of an on-page SVG with its styles written 
   return c;
 }
 const measureCtx = document.createElement('canvas').getContext('2d');
-function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+function wrapRuns(runs, size, maxW, fam = FONT) {   // runs: [[text, bold, muted]] -> lines of runs
   const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
   const lines = []; let line = [], w = 0;
   words.forEach(([t, b, m]) => {
-    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${fam}`; const tw = measureCtx.measureText(t).width;
     if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
     if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
     line.push([t, b, m]); w += tw;
@@ -2507,9 +2591,9 @@ function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines 
 }
 let FONT = '', MUTEDC = '#666666';
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
-  const lines = wrapRuns(runs, size, maxW);
-  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4, fam = null) {   // returns [svg, height]; fam: a font other than the image's own
+  const lines = wrapRuns(runs, size, maxW, fam || FONT);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}"${fam ? ` font-family="${esc(fam).replace(/"/g, "'")}"` : ''}>${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
   return [out, lines.length * size * lh];
 }
 function runsOf(node) {   // text of an HTML element as [text, bold] runs
@@ -2577,6 +2661,7 @@ function highlightKeySvg(x, y, maxW, INK) {
 async function downloadImage(which) {
   const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
   try {
+    const styled = !plainOn(), FONTCSS = styled ? await siteFontCss() : '';
     FONT = getComputedStyle(document.getElementById('app')).fontFamily;
     const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
     const pad = 32, parts = [];
@@ -2610,7 +2695,7 @@ async function downloadImage(which) {
         if (labs[i] && labs[i].classList.contains('rate-num')) { t.setAttribute('font-size', (11 * k).toFixed(2)); t.setAttribute('stroke-width', (3 * k).toFixed(2)); }
       });
     }
-    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(tsvg); y += th + 6;
+    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25, styled ? TITLE_FONT : null); parts.push(tsvg); y += th + 6;
     if (sub) { const [s2, h2] = textBlock([[sub, false]], pad, y, 16, E - 2 * pad, INK); parts.push(s2); y += h2 + 14; }
     const figY = y;
     fig.setAttribute('x', pad); fig.setAttribute('y', figY); fig.setAttribute('width', figW); fig.setAttribute('height', figH);
@@ -2666,7 +2751,7 @@ async function downloadImage(which) {
     parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
     const [ss, sh] = textBlock([[srcLine, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
     const H = Math.ceil(yb + 12 + sh + pad * 0.75);
-    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">${FONTCSS ? `<defs><style>${FONTCSS}</style></defs>` : ''}`
       + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
     // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
     const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = src; });
@@ -2832,6 +2917,34 @@ try { savedTheme = localStorage.getItem('sdmap-theme') || 'auto'; } catch (e) {}
 applyShared();
 setPressed('span', S.span); setPressed('basis', S.basis); markAdv();
 syncSlider();
+
+// ----- page style: the site's look (default) or Plain (the earlier look: system fonts, black and gray controls) -----
+// Map colors are the same in both. Remembered on this browser for all the maps. Images follow the page's style.
+const STYLE_KEY = 'wiscons-map-style';
+function applyStyle(st, save) {
+  const plain = st === 'plain';
+  document.getElementById('app').classList.toggle('plain-style', plain); document.body.classList.toggle('plain-style', plain);
+  setPressed('style', plain ? 'plain' : 'site');
+  if (save) try { localStorage.setItem(STYLE_KEY, plain ? 'plain' : 'site'); } catch (e) {}
+  if (save) paint();
+}
+document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => applyStyle(b.dataset.style, true)));
+document.querySelectorAll('[data-goto-style]').forEach(b => b.addEventListener('click', () => { setTab('advanced'); const sb = document.querySelector('[data-style][aria-pressed="true"]'); if (sb) { sb.scrollIntoView({ block: 'center' }); sb.focus(); } }));
+let savedStyle = 'site';
+try { savedStyle = localStorage.getItem(STYLE_KEY) === 'plain' ? 'plain' : 'site'; } catch (e) {}
+applyStyle(savedStyle, false);
+const plainOn = () => document.getElementById('app').classList.contains('plain-style');
+// the site's fonts written into an image (an SVG drawn as an image cannot load fonts from the page)
+const SITE_FONT_FILES = [['Atkinson Hyperlegible', 400, '/fonts/atkinson-hyperlegible-latin-400-normal.woff2'], ['Atkinson Hyperlegible', 700, '/fonts/atkinson-hyperlegible-latin-700-normal.woff2'], ['Courier Prime', 700, '/fonts/courier-prime-latin-700-normal.woff2']];
+let SITE_FONT_CSS = null;
+async function siteFontCss() {
+  if (SITE_FONT_CSS) return SITE_FONT_CSS;
+  const toData = async u => { if (u.startsWith('data:')) return u; const b = await (await fetch(u)).blob(); return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); };
+  const rules = await Promise.all(SITE_FONT_FILES.map(async ([f, w, u]) => `@font-face{font-family:"${f}";font-weight:${w};font-style:normal;src:url(${await toData(u)}) format("woff2");}`));
+  await Promise.all([document.fonts.load('400 16px "Atkinson Hyperlegible"'), document.fonts.load('700 16px "Atkinson Hyperlegible"'), document.fonts.load('700 24px "Courier Prime"')]);
+  return (SITE_FONT_CSS = rules.join(''));
+}
+const TITLE_FONT = '"Courier Prime", "Courier New", Courier, monospace';
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
 if (ZM && S.zoomTo) zoomToState(S.zoomTo, true);
 </script>

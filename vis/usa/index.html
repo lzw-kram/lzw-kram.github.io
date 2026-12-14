@@ -335,9 +335,79 @@
   #app.mode-trend .nums-ctl, #app[data-tab="details"] .nums-ctl { display: none; }
   select.pick { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 210px; }
   .chart-add { margin: 0 0 10px; flex-wrap: wrap; }
+
+  /* ----- wiscons.me site style (the default) -----
+     Everything below that sets colors or fonts applies only without .plain-style (Plain style = the earlier look). */
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/courier-prime-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/courier-prime-latin-700-normal.woff2) format("woff2"); }
+  :root { --site-ink: #2B1740; --site-ground: #F5F1FA; --site-ground-dark: #150B20; --site-hl: #F2B63D; --site-on-dark: #EDE6F6; --site-on-dark-muted: #CFC2E2; --site-paren: #A893C7;
+    --site-mono: "Courier Prime", "Courier New", Courier, monospace; --site-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .viz-root:not(.plain-style) {
+    --surface-2: #F4EFFA; --text-primary: #2B1740; --text-secondary: #5E4E70; --border: #D9CFE6;
+    --focus: #2B1740; --accent: #5B2D91; --band: #F4EFFA; --grid: #E7E0EF; --axis: #C3B6D3;
+    font-family: var(--site-sans);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root:not(.plain-style) {
+      --surface-1: #1E1429; --surface-2: #2A1D38; --text-primary: #EDE6F6; --text-secondary: #B6A8CB; --border: #3F3052;
+      --county-line: #1E1429; --hatch: #1E1429; --focus: #EDE6F6; --accent: #C7A6F0; --band: #2A1D38; --grid: #33264A; --axis: #4F3F66;
+    }
+  }
+  :root[data-theme="dark"] .viz-root:not(.plain-style) {
+    --surface-1: #1E1429; --surface-2: #2A1D38; --text-primary: #EDE6F6; --text-secondary: #B6A8CB; --border: #3F3052;
+    --county-line: #1E1429; --hatch: #1E1429; --focus: #EDE6F6; --accent: #C7A6F0; --band: #2A1D38; --grid: #33264A; --axis: #4F3F66;
+  }
+  body:not(.plain-style) { background: var(--site-ground); }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) body:not(.plain-style) { background: var(--site-ground-dark); } }
+  :root[data-theme="dark"] body:not(.plain-style) { background: var(--site-ground-dark); }
+  /* the map on a white sheet, as on the site's pages; edge to edge on phones */
+  body:not(.plain-style) .viz-root { margin: 28px auto 44px; border: 1px solid var(--border); border-radius: 4px; }
+  @media (max-width: 760px) { body:not(.plain-style) .viz-root { margin: 0 auto; border: 0; border-radius: 0; } }
+  .viz-root:not(.plain-style) h1 { font-family: var(--site-mono); font-weight: 700; font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; margin: 14px 0 10px; }
+  .viz-root:not(.plain-style) .panel h4:not(.defh) { font-family: var(--site-mono); font-weight: 700; font-size: 13px; letter-spacing: .06em; }
+  @media (max-width: 600px) { .viz-root:not(.plain-style) h1 { font-size: 27px; } }
+  /* the site's header and footer */
+  .site-skip { position: absolute; left: -9999px; }
+  .site-skip:focus { left: 16px; top: 12px; background: var(--site-hl); color: var(--site-ink); padding: 8px 12px; z-index: 60; font-family: var(--site-sans); }
+  .site-header, .site-footer { background: var(--site-ink); }
+  .site-header .wrap, .site-footer .wrap { max-width: 1180px; margin: 0 auto; padding: 0 21px; }
+  .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; padding-top: 16px; padding-bottom: 16px; }
+  .site-header .wordmark { font-family: var(--site-mono); font-size: 24px; font-weight: 700; color: #fff; text-decoration: none; }
+  .site-header .wordmark .cursor { color: var(--site-hl); }
+  .site-header .nav { display: flex; flex-wrap: wrap; gap: 6px 22px; font-family: var(--site-mono); font-size: 18px; }
+  .site-header .nav a { color: var(--site-on-dark); text-decoration: none; }
+  .site-header .nav a::before, .site-header .nav a::after { display: inline-block; color: var(--site-paren); }
+  .site-header .nav a::before { content: "(("; content: "((" / ""; }
+  .site-header .nav a::after { content: "))"; content: "))" / ""; }
+  .site-header .nav a:hover span { color: #fff; text-decoration: underline; }
+  .site-header .nav a[aria-current="page"] span { background: var(--site-hl); color: var(--site-ink); padding: 0 3px; text-decoration: none; }
+  .site-header a:focus-visible, .site-footer a:focus-visible { outline: 3px solid var(--site-hl); outline-offset: 3px; }
+  .site-footer { color: var(--site-on-dark-muted); }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 28px; font-family: var(--site-mono); font-size: 15px; line-height: 1.5; }
+  .site-footer .end { color: var(--site-hl); }
+  .site-footer a { color: var(--site-on-dark); }
+  @media (max-width: 600px) { .site-header .wrap { padding-top: 12px; padding-bottom: 12px; gap: 6px 20px; } .site-header .wordmark { font-size: 21px; } .site-header .nav { font-size: 16px; gap: 4px 14px; } }
+  .img-note { font-size: 14px; color: var(--text-secondary); }
+  .img-note .linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .img-note .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 480px) { #lbl-style { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 </style>
 </head>
 <body>
+<a class="site-skip" href="#app">Skip to the map</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">wiscons.me<span class="cursor" aria-hidden="true">_</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/"><span>home</span></a>
+      <a href="/tools/"><span>tools</span></a>
+      <a href="/vis/" aria-current="page"><span>visualizations</span></a>
+      <a href="/ai/"><span>AI</span></a>
+    </nav>
+  </div>
+</header>
 <main class="viz-root" id="app" data-tab="main">
   <div class="topbar">
     <a class="back" href="/vis/">&larr; Visualizations</a>
@@ -349,6 +419,11 @@
         <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
         <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
         <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </div></div>
+      <div class="ctl"><span class="ctl-label" id="lbl-style">Page style</span>
+      <div class="seg seg-sm" role="group" aria-labelledby="lbl-style">
+        <button type="button" data-style="site" aria-pressed="true">wiscons.me</button>
+        <button type="button" data-style="plain" aria-pressed="false">Plain</button>
       </div></div>
     </div>
   </div>
@@ -422,7 +497,7 @@
       <p class="caveat" id="caveat"></p>
       <div class="tools">
         <button type="button" class="btn" id="dlMap">Download map image</button>
-        <label class="check img-opt"><input type="checkbox" id="imgHighlights"> Include highlighted places</label>
+        <label class="check img-opt"><input type="checkbox" id="imgHighlights"> Include highlighted places</label><span class="img-note">Images use this page's style. For plain images, choose Plain under <button type="button" class="linkbtn" data-goto-style>Page style</button> at the top of the page.</span>
         <span class="tool-msg" id="toolMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="savebox" id="saveBox" role="dialog" aria-modal="true" aria-labelledby="saveBoxTitle" hidden><div class="inner">
@@ -462,7 +537,7 @@
     <div class="chips" id="chips" tabindex="-1" aria-label="States on the chart"></div>
     <div class="chartwrap"><svg class="chart" id="chart" role="img" aria-labelledby="chartTitle"></svg><div class="tip" id="ctip"></div></div>
     <p class="caveat" id="chartNote"></p>
-    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
+    <div class="tools"><button type="button" class="btn" id="dlChart">Download chart image</button><span class="img-note">Images use this page's style. For plain images, choose Plain under <button type="button" class="linkbtn" data-goto-style>Page style</button> at the top of the page.</span><span class="tool-msg" id="chartMsg" role="status" aria-live="polite"></span></div>
   </section>
 
   <details class="read main-only" id="howto">
@@ -517,9 +592,11 @@
     <p class="postdates">Originally posted: <time datetime="2026-12-10">December 10, 2026</time> · Last updated: <time datetime="2026-12-14">December 14, 2026</time></p>
     <p class="feedback">To check these figures yourself, see <a href="/vis/methods/crime/">how to reproduce them</a>.</p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
-    <p class="feedback counted">Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</p>
   </footer>
 </main>
+<footer class="site-footer">
+  <div class="wrap"><span class="end">[end of extract]</span><span>&copy; 2026 Lucas Wiscons · Visits and downloads are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</span></div>
+</footer>
 
 <script>
 // Suggested citation: today's date as the retrieval date (the map is updated as new data comes out)
@@ -1610,11 +1687,11 @@ function inlineSvg(src) {   // a copy of an on-page SVG with its styles written 
 }
 const measureCtx = document.createElement('canvas').getContext('2d');
 let FONT = '', MUTEDC = '#666666';
-function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines of runs
+function wrapRuns(runs, size, maxW, fam = FONT) {   // runs: [[text, bold, muted]] -> lines of runs
   const words = []; runs.forEach(([t, b, m]) => t.split(/(\s+)/).forEach(w => { if (w) words.push([w, b, m]); }));
   const lines = []; let line = [], w = 0;
   words.forEach(([t, b, m]) => {
-    measureCtx.font = `${b ? 650 : 400} ${size}px ${FONT}`; const tw = measureCtx.measureText(t).width;
+    measureCtx.font = `${b ? 650 : 400} ${size}px ${fam}`; const tw = measureCtx.measureText(t).width;
     if (/^\s+$/.test(t)) { if (line.length) { line.push([' ', b, m]); w += tw; } return; }
     if (w + tw > maxW && line.length) { while (line.length && /^\s+$/.test(line[line.length - 1][0])) line.pop(); lines.push(line); line = []; w = 0; }
     line.push([t, b, m]); w += tw;
@@ -1623,9 +1700,9 @@ function wrapRuns(runs, size, maxW) {   // runs: [[text, bold, muted]] -> lines 
   return lines;
 }
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function textBlock(runs, x, y, size, maxW, color, lh = 1.4) {   // returns [svg, height]
-  const lines = wrapRuns(runs, size, maxW);
-  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}">${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
+function textBlock(runs, x, y, size, maxW, color, lh = 1.4, fam = null) {   // returns [svg, height]; fam: a font other than the image's own
+  const lines = wrapRuns(runs, size, maxW, fam || FONT);
+  const out = lines.map((ln, k) => `<text x="${x}" y="${(y + size + k * size * lh).toFixed(1)}" font-size="${size}" fill="${color}"${fam ? ` font-family="${esc(fam).replace(/"/g, "'")}"` : ''}>${ln.map(([t, b, m]) => `<tspan font-weight="${b ? 650 : 400}"${m ? ` fill="${MUTEDC}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`).join('');
   return [out, lines.length * size * lh];
 }
 function runsOf(node) {   // text of an HTML element as [text, bold, muted] runs
@@ -1732,6 +1809,7 @@ function highlightKeySvg(x, y, maxW, INK) {
 async function downloadImage(which) {
   const msgId = which === 'chart' ? 'chartMsg' : 'toolMsg';
   try {
+    const styled = !plainOn(), FONTCSS = styled ? await siteFontCss() : '';
     FONT = getComputedStyle(document.getElementById('app')).fontFamily;
     const BG = CSSV('--surface-1'), INK = CSSV('--text-primary'), MUTED = CSSV('--text-secondary'), LINE = CSSV('--border'); MUTEDC = MUTED;
     const pad = 32, parts = [];
@@ -1757,7 +1835,7 @@ async function downloadImage(which) {
       const base = matchMedia('(max-width: 600px)').matches ? 21 : 11;   // the letters' size on this screen (larger on phones)
       [...fig.querySelectorAll('text')].forEach((t, i) => { const o = labs[i]; if (o && o.classList.contains('st-label')) t.setAttribute('font-size', o.style.fontSize ? (parseFloat(o.style.fontSize) * 11 / base).toFixed(2) : 11); });
     }
-    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25); parts.push(tsvg); y += th + 6;
+    let [tsvg, th] = textBlock([[title, true]], pad, y, 24, E - 2 * pad, INK, 1.25, styled ? TITLE_FONT : null); parts.push(tsvg); y += th + 6;
     if (sub) { const [s2, h2] = textBlock([[sub, false]], pad, y, 16, E - 2 * pad, INK); parts.push(s2); y += h2 + 14; }
     const figY = y;
     fig.setAttribute('x', pad); fig.setAttribute('y', figY); fig.setAttribute('width', figW); fig.setAttribute('height', figH); fig.setAttribute('font-family', FONT);
@@ -1803,7 +1881,7 @@ async function downloadImage(which) {
     parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
     const [ss, sh] = textBlock([[srcLine, false]], pad, yb + 12, 13, E - 2 * pad, MUTED); parts.push(ss);
     const H = Math.ceil(yb + 12 + sh + pad * 0.75);
-    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">`
+    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${E}" height="${H}" viewBox="0 0 ${E} ${H}" font-family="${esc(FONT).replace(/"/g, "'")}">${FONTCSS ? `<defs><style>${FONTCSS}</style></defs>` : ''}`
       + `<rect width="${E}" height="${H}" fill="${BG}"/>${new XMLSerializer().serializeToString(fig)}${parts.join('')}</svg>`;
     // load the drawing as an image: a data: link first (allowed in more previews and embeds), a blob: link if that fails
     const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = u; });
@@ -1838,6 +1916,34 @@ let savedTheme = 'auto';
 try { savedTheme = localStorage.getItem('usmap-theme') || 'auto'; } catch (e) {}
 applyShared();
 syncSlider();
+
+// ----- page style: the site's look (default) or Plain (the earlier look: system fonts, black and gray controls) -----
+// Map colors are the same in both. Remembered on this browser for all the maps. Images follow the page's style.
+const STYLE_KEY = 'wiscons-map-style';
+function applyStyle(st, save) {
+  const plain = st === 'plain';
+  document.getElementById('app').classList.toggle('plain-style', plain); document.body.classList.toggle('plain-style', plain);
+  setPressed('style', plain ? 'plain' : 'site');
+  if (save) try { localStorage.setItem(STYLE_KEY, plain ? 'plain' : 'site'); } catch (e) {}
+  if (save) paint();
+}
+document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => applyStyle(b.dataset.style, true)));
+document.querySelectorAll('[data-goto-style]').forEach(b => b.addEventListener('click', () => { const sb = document.querySelector('[data-style][aria-pressed="true"]'); if (sb) { sb.scrollIntoView({ block: 'center' }); sb.focus(); } }));
+let savedStyle = 'site';
+try { savedStyle = localStorage.getItem(STYLE_KEY) === 'plain' ? 'plain' : 'site'; } catch (e) {}
+applyStyle(savedStyle, false);
+const plainOn = () => document.getElementById('app').classList.contains('plain-style');
+// the site's fonts written into an image (an SVG drawn as an image cannot load fonts from the page)
+const SITE_FONT_FILES = [['Atkinson Hyperlegible', 400, '/fonts/atkinson-hyperlegible-latin-400-normal.woff2'], ['Atkinson Hyperlegible', 700, '/fonts/atkinson-hyperlegible-latin-700-normal.woff2'], ['Courier Prime', 700, '/fonts/courier-prime-latin-700-normal.woff2']];
+let SITE_FONT_CSS = null;
+async function siteFontCss() {
+  if (SITE_FONT_CSS) return SITE_FONT_CSS;
+  const toData = async u => { if (u.startsWith('data:')) return u; const b = await (await fetch(u)).blob(); return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); };
+  const rules = await Promise.all(SITE_FONT_FILES.map(async ([f, w, u]) => `@font-face{font-family:"${f}";font-weight:${w};font-style:normal;src:url(${await toData(u)}) format("woff2");}`));
+  await Promise.all([document.fonts.load('400 16px "Atkinson Hyperlegible"'), document.fonts.load('700 16px "Atkinson Hyperlegible"'), document.fonts.load('700 24px "Courier Prime"')]);
+  return (SITE_FONT_CSS = rules.join(''));
+}
+const TITLE_FONT = '"Courier Prime", "Courier New", Courier, monospace';
 applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
 </script>
 <script>
