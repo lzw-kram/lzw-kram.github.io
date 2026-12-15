@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit counting in this browser | Lucas Wiscons</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2B1740">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css?v=9">
+<style>
+.state-box { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 24px; margin: 0 0 36px; }
+.state-line { margin: 0 0 22px; font-size: 22px; }
+.state-line mark { font-family: var(--mono); font-weight: 700; }
+.switch-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.switch {
+  position: relative; width: 76px; height: 40px; flex: none; padding: 0; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 999px; background: #D9CFE6;
+}
+.switch::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--ink); transition: left .15s;
+}
+.switch[aria-checked="true"] { background: var(--hl); }
+.switch[aria-checked="true"]::after { left: 40px; }
+.switch:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+.switch:disabled { opacity: .5; cursor: not-allowed; }
+.switch-label { font-family: var(--mono); font-size: 18px; font-weight: 700; cursor: pointer; }
+.msg { margin: 16px 0 0; color: var(--ink-2); }
+.msg:empty { display: none; }
+.notes li { margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">wiscons.me<span class="cursor" aria-hidden="true">_</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/"><span>home</span></a>
+      <a href="/tools/"><span>tools</span></a>
+      <a href="/vis/"><span>visualizations</span></a>
+      <a href="/ai/"><span>AI</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <h1>Visit counting in this browser</h1>
+    <p class="lede">wiscons.me counts visits with GoatCounter, without cookies. This page shows whether this browser is counted and lets you switch it.</p>
+
+    <div class="state-box">
+      <p class="state-line">Status: this browser is <mark id="state">checking…</mark></p>
+      <div class="switch-row">
+        <button class="switch" type="button" role="switch" id="switch" aria-checked="false" aria-labelledby="switch-label"></button>
+        <label class="switch-label" id="switch-label" for="switch">Count my visits</label>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <h2>Good to know</h2>
+    <ul class="notes">
+      <li>The choice is saved in this browser only. Each browser and device needs its own visit to this page.</li>
+      <li>Private windows forget it when they close.</li>
+      <li>If Firefox is set to delete cookies and site data when it closes, the choice is deleted too. Add an exception for wiscons.me to keep it.</li>
+      <li>Some tracking blockers stop GoatCounter from loading at all. In that browser, visits were not being counted anyway.</li>
+      <li>This page is never counted.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><span class="end">[end of extract]</span><span>&copy; 2026 Lucas Wiscons · Visits are counted without cookies via <a href="https://www.goatcounter.com">GoatCounter</a>.</span></div>
+</footer>
+
+<!-- No GoatCounter script on this page. GoatCounter's count.js skips any browser where localStorage "skipgc" is "t"; the switch sets that same value without GoatCounter's pop-up. -->
+<script>
+(function () {
+  var KEY = 'skipgc';
+  var sw = document.getElementById('switch');
+  var stateEl = document.getElementById('state');
+  var msgEl = document.getElementById('msg');
+
+  function counted() {
+    try { return localStorage.getItem(KEY) !== 't'; } catch (e) { return null; }
+  }
+  function render(note) {
+    var on = counted();
+    if (on === null) {
+      stateEl.textContent = 'unknown';
+      sw.disabled = true;
+      msgEl.textContent = 'This browser is blocking site storage for wiscons.me, so the choice cannot be saved. Allow cookies and site data for wiscons.me, then reload this page.';
+      return;
+    }
+    stateEl.textContent = on ? 'counted.' : 'not counted.';
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    msgEl.textContent = note || '';
+  }
+  sw.addEventListener('click', function () {
+    var on = counted();
+    if (on === null) { render(); return; }
+    try {
+      if (on) localStorage.setItem(KEY, 't'); else localStorage.removeItem(KEY);
+    } catch (e) { render(); return; }
+    render(on ? 'Saved. Visits from this browser are no longer counted.' : 'Saved. Visits from this browser are counted again.');
+  });
+  render();
+})();
+</script>
+</body>
+</html>
