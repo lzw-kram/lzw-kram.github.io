@@ -720,7 +720,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (crime counts and agency populations, retrieved December 13, 2026) and the U.S. Census Bureau (population estimates, American Community Survey 2020–2024, 2020 Census blocks, and TIGERweb boundaries, with county shapes via us-atlas).
-    <p class="postdates">Originally posted: <time datetime="2026-12-13">December 13, 2026</time> · Last updated: <time datetime="2026-12-14">December 14, 2026</time></p>
+    <p class="postdates">Originally posted: <time datetime="2026-12-13">December 13, 2026</time> · Last updated: <time datetime="2026-12-15">December 15, 2026</time></p>
     <p class="feedback">To check these figures yourself, see <a href="/vis/methods/crime/">how to reproduce them</a>.</p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
@@ -1971,6 +1971,21 @@ const dPlace = (id, s) => DEMOG && DEMOG.place[String(id)] ? dRec(DEMOG.place[St
 const dStateKey = (kind, id) => REGION ? (kind === 'county' ? COUNTY[id].st : (DATA.tribes.find(t => t.code === id) || {}).st) : CFG.abbr;
 const dState = (key, s) => DEMOG && DEMOG.states && DEMOG.states[key] ? dRec(DEMOG.states[key][s]) : null;
 const dUS = s => DEMOG && DEMOG.us ? dRec(DEMOG.us[s]) : null;
+const D_NOREG = new Set(['medAge', 'medInc', 'meanInc']);
+const D_REG_NOTE = 'The region adds up the seven states. Median age and household income are left out, since they can\'t be combined from state figures.';
+function dRegion(s) {
+  if (!DEMOG || !DEMOG.states) return null;
+  const flats = Object.values(DEMOG.states).map(r => r[s]);
+  if (!flats.length || flats.some(f => !f)) return null;
+  const pop = flats.reduce((a, f) => a + f[0], 0), out = [pop, null];
+  DEMOG.f.forEach((k, i) => {
+    if (!i) return;
+    if (D_NOREG.has(k) || flats.some(f => f[2 * i] == null)) { out.push(null, null); return; }
+    const noMoe = flats.some(f => f[2 * i + 1] == null);
+    out.push(flats.reduce((a, f) => a + f[2 * i] * f[0], 0) / pop, noMoe ? null : Math.sqrt(flats.reduce((a, f) => a + (f[2 * i + 1] * f[0]) ** 2, 0)) / pop);
+  });
+  return dRec(out);
+}
 const dPct = x => x == null ? '—' : `${x[1] ? '≈' : ''}${x[0] < 10 ? x[0].toFixed(1) : Math.round(x[0])}%`;   // one decimal under 10%, so small groups add up
 const dMoney = x => x == null ? '—' : `${x[1] ? '≈' : ''}$${(Math.round(x[0] / 100) * 100).toLocaleString('en-US')}`;
 const D_INC = `Household income (${DOLLAR_YEAR} dollars)`;
@@ -2015,18 +2030,19 @@ function dNearNote(y0, s) {
 }
 const dAsianLabel = srcs => srcs.every(s => s === 'c1990') ? 'Asian or Pacific Islander' : srcs.includes('c1990') ? 'Asian (1990: with Pacific Islander)' : 'Asian';
 // one Demographics section: columns [{head, rec, src}], arrows on column ai against column bi
-function dSection(summary, cols, ai, bi, than, lead, tail, compareOk = () => true) {
+function dSection(summary, cols, ai, bi, than, lead, tail, compareOk = () => true, skip = null) {
+  const rows = D_ROWS.filter(r => !(skip && r[2] && skip.has(r[2]))), noInc = !rows.some(r => r[0] === D_INC);
   const rough = cols.some(c => c.rec && D_ROWS.some(r => r[2] && c.rec[r[2]] && c.rec[r[2]][1]));
   const srcs = cols.map(c => c.src);
   const head = `<thead><tr><th><span class="sr">Measure</span></th>${cols.map(c => `<th class="num">${c.head}</th>`).join('')}</tr></thead>`;
   let g = '', body = '';
-  D_ROWS.forEach(([grp, label, key, kind]) => {
+  rows.forEach(([grp, label, key, kind]) => {
     if (grp !== g) { g = grp; body += `<tr class="grp"><th colspan="${cols.length + 1}">${grp}</th></tr>`; }
     if (kind === 'head') { body += `<tr><td colspan="${cols.length + 1}">${label}</td></tr>`; return; }
     const lab = key === 'asian' ? dAsianLabel(srcs) : label;
     body += `<tr${kind === 'sub' ? ' class="sub"' : ''}><td>${lab}</td>${cols.map((c, i) => { const x = c.rec ? c.rec[key] : null; return `<td class="num">${dCell(x, kind)}${i === ai && bi != null && compareOk(key) ? dArrow(x, cols[bi].rec && cols[bi].rec[key], kind, than) : ''}</td>`; }).join('')}</tr>`;
   });
-  const note = [...lead, rough ? '≈ = rough estimate: the margin of error is large next to the figure.' : '', `Percent of residents. Incomes are in ${DOLLAR_YEAR} dollars.`, D_INCOME_NOTE, ...tail].filter(Boolean).join(' ');
+  const note = [...lead, rough ? '≈ = rough estimate: the margin of error is large next to the figure.' : '', noInc ? 'Percent of residents.' : `Percent of residents. Incomes are in ${DOLLAR_YEAR} dollars.`, noInc ? '' : D_INCOME_NOTE, ...tail].filter(Boolean).join(' ');
   return `<details class="yrs demo-sec"${demogOpen()}><summary>Demographics<span class="muted">: ${summary}</span></summary>
       <table class="demo">${head}<tbody>${body}</tbody></table><p class="tnote">${note}</p></details>`;
 }
@@ -2036,8 +2052,13 @@ function demogSections(kind, id) {
   if (!DEMOG_HAS) return '';
   const s = dSrc(S.win), summary = dLabel(s);
   if (!DEMOG) return dLoading(summary);
+  if (kind === 'state' && REGION) {
+    const a = dRegion(s), b = dUS(s);
+    if (!a) return '';
+    return dSection(summary, [{ head: CFG.name, rec: a, src: s }, { head: 'United States', rec: b, src: s }], 0, 1, 'the U.S.',
+      ['▲ ▼ = higher or lower than the U.S. by more than the margin of error, and by at least 1 percentage point.'], [D_REG_NOTE, dNearNote(S.win, s), dSourceNote(s)], undefined, D_NOREG);
+  }
   if (kind === 'state') {
-    if (REGION) return '';
     const a = dState(CFG.abbr, s), b = dUS(s);
     if (!a) return '';
     return dSection(summary, [{ head: CFG.name, rec: a, src: s }, { head: 'United States', rec: b, src: s }], 0, 1, 'the U.S.',
@@ -2051,24 +2072,25 @@ function demogSections(kind, id) {
 }
 // Change over time: the place (or the state) in the earlier period next to the later one
 function demogTrendSection(kind, id) {
-  if (!DEMOG_HAS || (kind === 'state' && REGION)) return '';
+  if (!DEMOG_HAS) return '';
+  const regSkip = kind === 'state' && REGION ? D_NOREG : null;
   const a = dSrc(S.start), b = dSrc(S.end);
   const summary = a === b ? dLabel(a) : `${dShort(a)} and ${dShort(b)}`;
   if (!DEMOG) return dLoading(summary);
-  const get = s => kind === 'state' ? dState(CFG.abbr, s) : dPlace(id, s);
+  const get = s => kind === 'state' ? (REGION ? dRegion(s) : dState(CFG.abbr, s)) : dPlace(id, s);
   const ra = get(a), rb = get(b);
   if (!ra && !rb) return '';
   if (a === b) return dSection(summary, [{ head: `${winLabel(S.start)} and ${winLabel(S.end)}`, rec: ra, src: a }], null, null, '',
-    [`Both periods use the same Census figures, the ${dLabel(a)}.`], [dSourceNote(a)]);
+    [`Both periods use the same Census figures, the ${dLabel(a)}.`], [regSkip ? D_REG_NOTE : '', dSourceNote(a)], undefined, regSkip);
   const overlap = a[0] === 'a' && b[0] === 'a' && Math.abs(+b.slice(1) - +a.slice(1)) < 5;
   const across90 = (dEra(a) === 0) !== (dEra(b) === 0), across20 = (dEra(a) === 2) !== (dEra(b) === 2);
   const RACE = ['white', 'black', 'aian', 'asian', 'nhpi', 'other', 'two'];
   const ok = key => !overlap && !((across90 || across20) && RACE.includes(key)) && !(across20 && key === 'hisp');
-  const notes = [overlap ? 'The two sets of estimates share some of the same years, so they are not tested against each other.' : `▲ ▼ = higher or lower in ${winLabel(S.end)} than in ${winLabel(S.start)} by more than the margin of error, and by at least ${D_MIN_NOTE}.`];
+  const notes = [overlap ? 'The two sets of estimates share some of the same years, so they are not tested against each other.' : `▲ ▼ = higher or lower in ${winLabel(S.end)} than in ${winLabel(S.start)} by more than the margin of error, and by at least ${regSkip ? '1 percentage point' : D_MIN_NOTE}.`];
   if (!overlap && across90) notes.push('Race is not compared with 1990, when each person had one race.');
   if (!overlap && across20) notes.push('Race and Hispanic origin are not compared across 2020, when the Census Bureau changed those questions and how it codes the answers.');
-  const tail = [dNearNote(S.start, a), dNearNote(S.end, b), dSourceNote(a), dSourceNote(b)];
-  return dSection(summary, [{ head: `${winLabel(S.start)}<br><span class="muted">${dShort(a)}</span>`, rec: ra, src: a }, { head: `${winLabel(S.end)}<br><span class="muted">${dShort(b)}</span>`, rec: rb, src: b }], 1, 0, `in ${winLabel(S.start)}`, notes, tail, ok);
+  const tail = [regSkip ? D_REG_NOTE : '', dNearNote(S.start, a), dNearNote(S.end, b), dSourceNote(a), dSourceNote(b)];
+  return dSection(summary, [{ head: `${winLabel(S.start)}<br><span class="muted">${dShort(a)}</span>`, rec: ra, src: a }, { head: `${winLabel(S.end)}<br><span class="muted">${dShort(b)}</span>`, rec: rb, src: b }], 1, 0, `in ${winLabel(S.start)}`, notes, tail, ok, regSkip);
 }
 // Demographic columns for the table and its CSV: [field, short header, CSV header, money?]
 const DCOLS = [
