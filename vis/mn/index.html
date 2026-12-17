@@ -719,7 +719,7 @@
 
   <footer>
     Built by Dr. Lucas Wiscons, with help from AI coding tools for building and testing (see <a href="https://wiscons.me/ai">wiscons.me/ai</a>). Data from the FBI Crime Data Explorer (crime counts and agency populations, retrieved December 12, 2026) and the U.S. Census Bureau (population estimates, American Community Survey 2020–2024, 2020 Census blocks, and TIGERweb boundaries, with county shapes via us-atlas).
-    <p class="postdates">Originally posted: <time datetime="2026-12-12">December 12, 2026</time> · Last updated: <time datetime="2026-12-15">December 15, 2026</time></p>
+    <p class="postdates">Originally posted: <time datetime="2026-12-12">December 12, 2026</time> · Last updated: <time datetime="2026-12-17">December 17, 2026</time></p>
     <p class="feedback">To check these figures yourself, see <a href="/vis/methods/crime/">how to reproduce them</a>.</p>
     <p class="feedback">Please send suggestions, and report bugs and errors, to <a href="mailto:lucas.wiscons@northern.edu">lucas.wiscons@northern.edu</a>.</p>
   </footer>
@@ -2784,9 +2784,14 @@ async function downloadImage(which) {
       const note = document.getElementById('chartNote').textContent.trim();
       const [ns, nh] = textBlock([[note, false]], pad, yb, 13.5, E - 2 * pad, MUTED); parts.push(ns); yb += nh + 10;
     }
-    // the page's "Use responsibly" statement goes with every image
+    // the page's "Use responsibly" statement goes with every image, without its bold "Use responsibly." label
     const resp = document.querySelector('.responsible');
-    if (resp) { const [rs, rh] = textBlock(runsOf(resp), pad, yb + 2, 14.5, E - 2 * pad, INK, 1.45); parts.push(rs); yb += rh + 14; }
+    const respRuns = resp ? runsOf(resp) : [];
+    if (respRuns.length && respRuns[0][1] && /^\s*Use responsibly\.?\s*$/.test(respRuns[0][0])) {
+      respRuns.shift();
+      if (respRuns.length) respRuns[0] = [respRuns[0][0].replace(/^\s+/, ''), ...respRuns[0].slice(1)];
+    }
+    if (resp) { const [rs, rh] = textBlock(respRuns, pad, yb + 2, 14.5, E - 2 * pad, INK, 1.45); parts.push(rs); yb += rh + 14; }
     const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const srcLine = `${which === 'chart' ? 'Chart' : 'Map'}: Lucas Wiscons, ${CFG.url.replace(/^https?:\/\//, '')} · Data: FBI Crime Data Explorer and U.S. Census Bureau · Downloaded ${day}`;
     parts.push(`<line x1="${pad}" x2="${E - pad}" y1="${yb + 4}" y2="${yb + 4}" stroke="${LINE}"/>`);
