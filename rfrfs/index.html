@@ -55,14 +55,14 @@ h1 .flag {
 .plate::after { content: ""; position: absolute; inset: 13% 11% 17%; border-radius: 50%; border: 3px solid #E9DCBD; }
 
 /* The roll button is the sandwich */
-.actions { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.actions { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
 #roll {
   width: min(78vw, 310px); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 26px;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
 }
 #roll svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; transition: transform .12s; }
 #roll:active svg { transform: scale(1.04, .84); }
-#roll text { font-family: var(--big); font-size: 47px; fill: var(--onion); text-anchor: middle; }
+#roll text { font-family: var(--big); font-size: 44px; fill: var(--onion); text-anchor: middle; }
 #roll:focus-visible, .yt:focus-visible, .plain:focus-visible, #ended button:focus-visible, a:focus-visible { outline: 4px solid var(--onion); outline-offset: 4px; }
 .layer { stroke: var(--onion); stroke-width: 5; stroke-linejoin: round; }
 .layer .bare { stroke: none; }
@@ -134,15 +134,17 @@ footer a { color: inherit; }
     <div class="actions">
       <a class="yt" id="yt" target="_blank" rel="noopener">Open in YouTube</a>
       <button type="button" id="roll" aria-label="Roll">
-        <svg viewBox="0 0 340 190" aria-hidden="true">
-          <g class="layer" style="--i:0"><rect x="22" y="150" width="296" height="36" rx="15" fill="#EFAE5B"/></g>
-          <g class="layer" style="--i:1"><path fill="#F59A94" d="M18 141q14-13 32-6t36 0 36 0 36 0 36 0 36 0 36 0 34 0 22 6-10 15H28q-18-2-10-15z"/></g>
-          <g class="layer" style="--i:2"><path fill="#FFDF5C" d="M14 120h312l-34 11-22 17-26-17h-64l-30 21-30-21H62z"/></g>
-          <g class="layer" style="--i:3"><rect x="32" y="103" width="88" height="19" rx="9" fill="#E8392C"/><rect x="126" y="103" width="88" height="19" rx="9" fill="#E8392C"/><rect x="220" y="103" width="88" height="19" rx="9" fill="#E8392C"/></g>
-          <g class="layer" style="--i:4"><path fill="#6CBF3A" d="M10 95Q10 84 22 84H318Q330 84 330 95q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1Q10 100 10 95z"/></g>
-          <g class="layer" style="--i:5"><path fill="#EFAE5B" d="M24 82C24 32 84 4 170 4s146 28 146 78q0 10-12 10H36q-12 0-12-10z"/>
-            <g class="bare" fill="#FFF3D6"><ellipse class="bare" cx="104" cy="25" rx="7" ry="4" transform="rotate(-24 104 25)"/><ellipse class="bare" cx="170" cy="16" rx="7" ry="4"/><ellipse class="bare" cx="236" cy="25" rx="7" ry="4" transform="rotate(24 236 25)"/><ellipse class="bare" cx="56" cy="50" rx="7" ry="4" transform="rotate(-48 56 50)"/><ellipse class="bare" cx="284" cy="50" rx="7" ry="4" transform="rotate(48 284 50)"/></g>
-            <text class="bare" x="170" y="75" id="label">Roll!</text></g>
+        <svg viewBox="0 0 340 196" aria-hidden="true">
+          <g class="layer" style="--i:0"><rect x="24" y="164" width="292" height="28" rx="7" fill="#D98F42"/></g>
+          <g class="layer" style="--i:1"><path fill="#F59A94" d="M20 156q12-13 30-6t36 0 36 0 36 0 36 0 36 0 36 0 34 0 20 6-10 13H30q-18-1-10-13z"/></g>
+          <g class="layer" style="--i:2"><path fill="#FFDF5C" d="M16 137h308l-36 11-22 15-26-15h-60l-30 19-30-19H64z"/></g>
+          <g class="layer" style="--i:3"><rect x="32" y="121" width="88" height="18" rx="8" fill="#E8392C"/><rect x="126" y="121" width="88" height="18" rx="8" fill="#E8392C"/><rect x="220" y="121" width="88" height="18" rx="8" fill="#E8392C"/></g>
+          <g class="layer" style="--i:4"><path fill="#6CBF3A" d="M10 112Q10 102 22 102H318Q330 102 330 112q-20 28-40 5q-20 19-40-1q-20 28-40 5q-20 19-40-1q-20 28-40 5q-20 19-40-1q-20 28-40 5q-20 19-40-1Q10 117 10 112z"/></g>
+          <g class="layer" style="--i:5">
+            <path fill="#D98F42" d="M22 88v18q0 7 8 7h280q8 0 8-7V88z"/>
+            <path fill="#D98F42" d="M22 90L43 48C20 38 24 5 64 4H276C316 5 320 38 297 48L318 90Q320 96 312 96H28Q20 96 22 90z"/>
+            <path class="bare" fill="#FFE8BF" d="M36 86L56 46C37 37 40 15 68 14H272C300 15 303 37 284 46L304 86z"/>
+            <text class="bare" x="170" y="69" id="label">Roll!</text></g>
         </svg>
       </button>
     </div>
@@ -403,10 +405,10 @@ async function roll() {
     window.scrollTo(0, 0);
     await tumble(back);
     setState('landed');
-    $('label').textContent = 'Roll again';
+    $('label').textContent = 'Roll again'; $('label').style.fontSize = '39px';
     await Promise.all([wait(750), animate(function () { return !bits.length; })]);
   }
-  $('label').textContent = 'Roll again'; rollBtn.setAttribute('aria-label', 'Roll again');
+  $('label').textContent = 'Roll again'; $('label').style.fontSize = '39px'; rollBtn.setAttribute('aria-label', 'Roll again');
   describe(current); showCount();
   $('screen').className = 'screen' + (current.v ? ' tall' : '');
   setState('result');
