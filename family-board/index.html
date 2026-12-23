@@ -245,8 +245,8 @@ const clapboard = (wall, dk, W) => ({ siding: (x0, x1, y0, y1) => { let q = rect
 /* a long, low ranch: front gable on the left, wooden deck at the door, garage on the right */
 function ranch(x, base, w, h, wall, t, o) {
   const l = x - w / 2, r = x + w / 2, b = base, rf = '#978d81', rd = '#857b70', dk = mix(wall, '#6b5a30', .16), W = '#fbfaf4', wood = '#8a5a3c', wd = '#6d4530', { siding, gable } = clapboard(wall, dk, W); let s = '', i;
-  s += poly(`${l + 18},${b - 48} ${r - 15},${b - 48} ${r + 5},${b - 29} ${l + 34},${b - 29}`, rf); for (i = 1; i < 4; i++) s += rect(l + 24, b - 48 + i * 4.8, w - 39 + i * 4.8, .9, rd);
-  if (t.snow) s += poly(`${l + 18},${b - 50} ${r - 15},${b - 50} ${r + 1},${b - 34} ${r - 12},${b - 37} ${r - 30},${b - 34} ${l + 52},${b - 37} ${l + 34},${b - 34}`, '#fff');
+  s += poly(`${l + 18},${b - 48} ${r - 3},${b - 48} ${r + 4},${b - 29} ${l + 34},${b - 29}`, rf); for (i = 1; i < 4; i++) s += rect(l + 24, b - 48 + i * 4.8, w - 27 + i * 1.7, .9, rd);
+  if (t.snow) s += poly(`${l + 18},${b - 50} ${r - 3},${b - 50} ${r + 2.4},${b - 34} ${r - 12},${b - 37} ${r - 30},${b - 34} ${l + 52},${b - 37} ${l + 34},${b - 34}`, '#fff');
   /* entry, set back: front window, door with side glass */
   s += siding(l + 37, l + 70, b - 29, b) + rect(l + 37, b - 29, 33, 3.5, 'rgba(60,45,20,.22)') + rect(l + 42, b - 24.6, 14, 14.6, W) + pane(l + 43.4, b - 23.2, 5, 11.8) + pane(l + 49.6, b - 23.2, 5, 11.8) + rect(l + 56.8, b - 26.6, 13, 26.6, W) + rect(l + 58, b - 25.4, 10, 25.4, o.door || '#7a2f2a') + rect(l + 60.2, b - 22.6, 5.6, 8, '#cfdcd9') + circ(l + 59.8, b - 11, .9, '#ffd84d');
   /* garage */
@@ -290,26 +290,50 @@ function cape(x, base, w, h, wall, t, o) {
   if (t.deco === 'hearts') s += heart(l + 14, b - 96, 8, '#ffdbe4') + heart(l + 24, b - 110, 6, '#ffdbe4');
   return s;
 }
-/* a bungalow: windowed front porch, gray roof sweeping down over it, wide dormer, side gable, round boxwoods */
-function bungalow(x, base, w, h, wall, t, o) {
-  const l = x - w / 2, b = base, rf = '#8b9196', rd = '#7a8085', dk = '#cdd4d8', W = '#fdfdfd', side = mix(wall, '#8a97a3', .22), { siding } = clapboard(wall, dk, W); let s = '', i;
-  const win = (X, Y, ww, hh) => rect(l + X - 1.4, b - Y - 1.4, ww + 2.8, hh + 2.8, W) + pane(l + X, b - Y, ww, hh) + rect(l + X, b - Y + hh / 2 - .5, ww, 1, W);
-  /* side wall and its gable */
-  s += poly(`${l + 71},${b} ${l + 71},${b - 36} ${l + 85},${b - 74} ${l + 95},${b - 38} ${l + 95},${b}`, side); for (i = 1; i < 9; i++) s += rect(l + 71, b - i * 4, 24, .9, mix(side, '#6d7a86', .2)); s += win(81.6, 58, 3.6, 10) + win(80, 31, 4.6, 14) + win(89.4, 31, 2.8, 12);
-  /* front wall, porch windows, door */
-  s += siding(l + 5, l + 72, b - 37, b) + rect(l + 5, b - 36, 67, 17.6, W); for (i = 0; i < 7; i++) s += pane(l + 7 + i * 7.6, b - 34, 6, 13.6) + rect(l + 7 + i * 7.6, b - 28, 6, .9, W); s += rect(l + 4, b - 19, 57, 1.8, '#c3cbd0');
-  s += rect(l + 60.6, b - 28.4, 12.8, 28.4, W) + rect(l + 62, b - 27, 10, 27, o.door || '#7c8b96') + pane(l + 64, b - 24.6, 6, 11) + circ(l + 63.6, b - 11, .9, '#ffd84d') + rect(l + 59, b - 3.6, 16, 3.6, '#bdbab2') + rect(l + 57.6, b - 1.4, 19, 2.6, '#a9a69e');
-  /* main roof, then the dormer */
-  s += poly(`${l - 1},${b - 34.6} ${l + 19},${b - 70} ${l + 85},${b - 75} ${l + 72.6},${b - 35.4}`, rf); for (i = 1; i < 8; i++) { const k = i / 8; s += `<path d="M${n1(l + 19 - 20 * k)} ${n1(b - 70 + 35.4 * k)}L${n1(l + 85 - 12.4 * k)} ${n1(b - 75 + 39.6 * k)}" stroke="${rd}" stroke-width=".8"/>`; }
-  if (t.snow) s += poly(`${l + 6},${b - 48} ${l + 18},${b - 72} ${l + 85},${b - 77} ${l + 78},${b - 52} ${l + 66},${b - 46} ${l + 50},${b - 49} ${l + 34},${b - 45} ${l + 20},${b - 49}`, '#fff');
-  s += rect(l + 24, b - 63, 46, 13.4, wall) + [0, 1, 2].map(k => rect(l + 24, b - 60 + k * 4, 46, .8, dk)).join('') + win(35, 60.6, 6.4, 9) + win(48, 60.6, 6.4, 9) + poly(`${l + 20},${b - 62} ${l + 26},${b - 71.4} ${l + 80},${b - 75} ${l + 74},${b - 63.4}`, t.snow ? '#fff' : rf) + `<path d="M${l + 20} ${b - 61.6}L${l + 74} ${b - 63}" stroke="${W}" stroke-width="1.8"/>`;
-  s += `<path d="M${l - 1} ${b - 34.6}L${l + 72.6} ${b - 35.4}" stroke="${W}" stroke-width="2.2"/><path d="M${l + 72} ${b - 34.4}L${l + 85} ${b - 75.6}L${l + 97} ${b - 36}" stroke="${W}" stroke-width="2.8" fill="none" stroke-linejoin="round"/>`;
-  /* blue birdbath and the boxwoods */
-  s += rect(l - .6, b - 9, 2, 8, '#2f6da8') + `<ellipse cx="${l + .4}" cy="${b - 9.6}" rx="4.4" ry="1.7" fill="#4b8fd0"/>`;
-  s += [[52, 6.4, 8], [80, 7, 9.4], [89, 6.4, 8.6], [97, 5.8, 7.6]].map(q => `<ellipse cx="${l + q[0]}" cy="${b - q[2] + 2}" rx="${q[1]}" ry="${q[2]}" fill="${t.snow ? '#3f5f45' : '#3e6a35'}"/><ellipse cx="${l + q[0] - 1.4}" cy="${b - q[2] - (t.snow ? 3 : 0)}" rx="${q[1] * .72}" ry="${q[2] * (t.snow ? .4 : .62)}" fill="${t.snow ? '#fff' : '#548545'}"/>`).join('');
+/* a tall farmhouse: steep front gable, porch on wooden posts, two flags, a barn-red wing, iron fence and garden arch */
+function farmhouse(x, base, w, h, wall, t, o) {
+  const l = x - w / 2, b = base, rf = '#4f5957', rd = '#434c4b', dk = mix(wall, '#4a4238', .2), W = '#f4f3ee', post = '#7d4632', red = '#8f2b2b', iron = '#23262b', { siding, gable } = clapboard(wall, dk, W), c = l + 32; let s = '', i;
+  const win = (X, Y, ww, hh) => rect(l + X - 1.5, b - Y - 1.5, ww + 3, hh + 3, W) + pane(l + X, b - Y, ww, hh) + rect(l + X, b - Y + hh / 2 - .5, ww, 1, W), snowcap = (x0, x1, y, k) => t.snow ? `<path d="M${x0} ${y}H${x1}" stroke="#fff" stroke-width="${k}" stroke-linecap="round"/>` : '';
+  /* the roof that crosses behind, and the wall under it */
+  s += rect(l + 2, b - 62, 62, 30, mix(wall, '#ffffff', .4)) + rect(l - 1, b - 82, 66, 22, rf); for (i = 1; i < 5; i++) s += rect(l - 1, b - 82 + i * 4.4, 66, .8, rd); s += (t.snow ? rect(l - 1, b - 84, 66, 13, '#fff') : '') + [l, l + 64].map(X => rect(X - 1, b - 86, 2, 4.5, W) + circ(X, b - 87, 1.5, W)).join('');
+  /* red wing */
+  s += rect(l + 60, b - 32, 36, 32, red); for (i = 0; i < 9; i++) s += rect(l + 63 + i * 4, b - 32, .9, 32, '#752121'); s += rect(l + 60, b - 4.4, 36, 1.6, W) + rect(l + 60, b - 2.8, 36, 2.8, '#a08c78') + poly(`${l + 60},${b - 31} ${l + 60},${b - 40} ${l + 95},${b - 40} ${l + 99},${b - 31}`, rf) + rect(l + 60, b - 36, 37, .8, rd) + rect(l + 60, b - 32, 39, 1.8, W) + snowcap(l + 62, l + 94, b - 39.6, 4.4);
+  s += poly(`${l + 75},${b - 26} ${l + 82.5},${b - 30} ${l + 90},${b - 26}`, W) + win(77.4, 24.4, 10.2, 13.6) + rect(l + 82, b - 24.4, 1, 13.6, W);
+  /* main house: gable with its small window, strip of roof, three tall windows */
+  s += siding(l + 4, l + 60, b - 61, b) + gable(c, 29, b - 100, b - 63, 0.1) + `<path d="M${c - 33.4} ${b - 60.6}L${c} ${b - 101}L${c + 33.4} ${b - 60.6}" stroke="${rf}" stroke-width="4.4" fill="none" stroke-linejoin="round"/><path d="M${c - 30.6} ${b - 61}L${c} ${b - 97.4}L${c + 30.6} ${b - 61}" stroke="${W}" stroke-width="1.5" fill="none"/>` + (t.snow ? `<path d="M${c - 33.8} ${b - 62.4}L${c} ${b - 103}L${c + 33.8} ${b - 62.4}" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` : '') + rect(c - .9, b - 107, 1.8, 6, '#6b6f6d');
+  s += win(26.2, 82, 5.2, 7) + win(33, 82, 5.2, 7) + poly(`${l + 1},${b - 58.6} ${l + 5},${b - 64.4} ${l + 59},${b - 64.4} ${l + 63},${b - 58.6}`, rf) + rect(l + 1, b - 59, 62, 1.5, W) + snowcap(l + 6, l + 58, b - 63.6, 3) + win(19.6, 55, 6.6, 14.4) + win(28.7, 55, 6.6, 14.4) + win(37.8, 55, 6.6, 14.4);
+  /* porch: windows, front door, wooden steps, posts, roof */
+  s += rect(l + 4, b - 33, 56, 4, 'rgba(30,25,20,.25)') + win(8, 28.4, 4.4, 17) + win(17.4, 28.4, 7.2, 17) + win(31, 28.4, 7.2, 17) + rect(l + 44, b - 31, 14, 31, W) + rect(l + 46, b - 28, 10, 28, o.door || '#252f55') + pane(l + 46, b - 30.4, 10, 1.6) + rect(l + 48, b - 25.4, 6, 9, '#45507a') + circ(l + 47.6, b - 12, .9, '#ffd84d');
+  s += rect(l + 42, b - 4.4, 18, 4.4, '#c0a273') + rect(l + 42, b - 2.6, 18, .8, '#9c8055') + rect(l - 1, b - 1.6, 42, 1.6, '#b9b2a8') + [0, 27.6, 59.4].map(k => rect(l + k, b - 33, 2.4, 33, post)).join('');
+  s += poly(`${l - 4},${b - 33} ${l + 4},${b - 40} ${l + 60},${b - 40} ${l + 66},${b - 33}`, rf) + rect(l + 1, b - 36.6, 62, .8, rd) + rect(l - 4, b - 34, 70, 2.4, W) + snowcap(l + 4, l + 60, b - 39.4, 4);
+  /* the two flags on the posts: the Stars and Stripes, and a white one */
+  for (i = 0; i < 6; i++) s += rect(l + 2.4, b - 30.4 + i * 1.7, 15, 1.75, i % 2 ? '#fff' : '#c8323c'); s += rect(l + 2.4, b - 30.4, 6.4, 5.1, '#2f4a8f') + `<path d="M${l + 61.8} ${b - 31}h9.4v13q-4.7 2.4-9.4 0z" fill="#fff" stroke="#d9b84a" stroke-width=".8"/>` + rect(l + 64.2, b - 27.4, 4.6, 5, '#3a5ba8') + rect(l + 63.6, b - 21.4, 5.8, 1.3, '#c8323c');
+  /* iron fence, arch and urns */
+  [[-5, 13], [66, 99]].forEach(q => { s += `<path d="M${l + q[0]} ${b - 7}H${l + q[1]}M${l + q[0]} ${b - 2}H${l + q[1]}" stroke="${iron}" stroke-width=".9"/>`; for (i = q[0]; i < q[1] - 1; i += 3.6) s += `<path d="M${n1(l + i)} ${b}V${b - 8}a1.8 1.8 0 0 1 3.6 0V${b}" stroke="${iron}" stroke-width=".7" fill="none"/>`; });
+  s += `<path d="M${l + 13} ${b}V${b - 17}a6.8 7.4 0 0 1 13.6 0V${b}M${l + 14.8} ${b}V${b - 17}a5 5.6 0 0 1 10 0V${b}" stroke="${iron}" stroke-width="1" fill="none"/>` + [10.4, 29.4].map(k => `<path d="M${l + k - 2.4} ${b - 6.4}h4.8l-1.3 3.4h-2.2zM${l + k - 1.6} ${b - 1}h3.2l-.8-2h-1.6z" fill="#efebe0"/>`).join('');
   const bulb = (X, Y, k) => circ(X, Y, 2.6, ['#e8443f', '#ffd84d', '#4fb3e8'][k % 3]);
-  if (t.deco === 'christmas') { s += `<circle cx="${l + 67}" cy="${b - 19}" r="4" fill="none" stroke="#2f8a4f" stroke-width="2.8"/>`; for (i = 0; i < 8; i++) s += bulb(l + 1 + i * 9.4, b - 34.4, i); [[75.6, 46], [80, 60], [85, 75], [89.6, 61], [94, 47]].forEach((q, k) => { s += bulb(l + q[0], b - q[1], k + 2); }); }
-  if (t.deco === 'flags') s += [[0, '#d8343f'], [3, '#fff'], [6, '#d8343f'], [9, '#fff']].map(q => rect(l + 6, b - 17 + q[0], 16, 3, q[1])).join('') + rect(l + 6, b - 17, 7, 6, '#3c62c4');
+  if (t.deco === 'christmas') { s += `<circle cx="${l + 51}" cy="${b - 20.6}" r="3.9" fill="none" stroke="#2f8a4f" stroke-width="2.8"/>`; for (i = 0; i <= 8; i++) { const k = i / 8, a = k < .5 ? k * 2 : 2 - k * 2; s += bulb(c - 33 + 66 * k, b - 61 - 40 * a, i); } for (i = 0; i < 8; i++) s += bulb(l - 2 + i * 9.4, b - 33, i + 1); for (i = 0; i < 4; i++) s += bulb(l + 71 + i * 8.8, b - 31.4, i); }
+  if (t.deco === 'hearts') s += heart(l + 74, b - 78, 8, '#ffdbe4') + heart(l + 85, b - 91, 6, '#ffdbe4');
+  return s;
+}
+/* a bungalow: windowed front porch, gray roof sweeping down over it, wide dormer, round boxwoods */
+function bungalow(x, base, w, h, wall, t, o) {
+  const l = x - w / 2, b = base, rf = '#8b9196', rd = '#7a8085', dk = '#cdd4d8', W = '#fdfdfd', { siding } = clapboard(wall, dk, W); let s = '', i;
+  const win = (X, Y, ww, hh) => rect(l + X - 1.4, b - Y - 1.4, ww + 2.8, hh + 2.8, W) + pane(l + X, b - Y, ww, hh) + rect(l + X, b - Y + hh / 2 - .5, ww, 1, W);
+  /* front wall, seven porch windows, door */
+  s += siding(l + 4, l + 92, b - 36, b) + rect(l + 4, b - 35, 88, 1.6, 'rgba(40,50,60,.16)') + rect(l + 5, b - 34.6, 63, 16.4, W); for (i = 0; i < 7; i++) s += pane(l + 7 + i * 8.6, b - 32.8, 7, 12.8) + rect(l + 7 + i * 8.6, b - 27, 7, .9, W); s += rect(l + 4, b - 18.6, 65, 1.8, '#c3cbd0');
+  s += rect(l + 70.6, b - 28.4, 12.8, 28.4, W) + rect(l + 72, b - 27, 10, 27, o.door || '#7c8b96') + pane(l + 74, b - 24.6, 6, 11) + circ(l + 73.6, b - 11, .9, '#ffd84d') + rect(l + 69, b - 3.6, 16, 3.6, '#bdbab2');
+  /* roof, then the dormer in the middle of it */
+  s += poly(`${l - 2},${b - 34} ${l + 4},${b - 72} ${l + 92},${b - 72} ${l + 98},${b - 34}`, rf); for (i = 1; i < 8; i++) s += rect(l + 4 - i * .75, b - 72 + i * 4.75, 88 + i * 1.5, .8, rd);
+  if (t.snow) s += poly(`${l + 1.4},${b - 52} ${l + 4},${b - 74} ${l + 92},${b - 74} ${l + 94.6},${b - 52} ${l + 84},${b - 48} ${l + 70},${b - 45} ${l + 56},${b - 48} ${l + 40},${b - 45} ${l + 26},${b - 48} ${l + 12},${b - 45}`, '#fff');
+  s += rect(l + 24, b - 61, 48, 12, wall) + [0, 1, 2].map(k => rect(l + 24, b - 58 + k * 4, 48, .8, dk)).join('') + win(36.6, 59, 7, 8.4) + win(52.4, 59, 7, 8.4) + poly(`${l + 20},${b - 61} ${l + 23.4},${b - 70} ${l + 72.6},${b - 70} ${l + 76},${b - 61}`, t.snow ? '#fff' : '#7f858a') + rect(l + 20, b - 62, 56, 1.8, W);
+  s += rect(l - 2.6, b - 35.4, 101.2, 2.6, W) + `<path d="M${l - 2} ${b - 34.4}L${l + 4} ${b - 72}M${l + 98} ${b - 34.4}L${l + 92} ${b - 72}" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/>`;
+  /* blue birdbath and the boxwoods */
+  s += rect(l + 1.4, b - 9, 2, 9, '#2f6da8') + `<ellipse cx="${l + 2.4}" cy="${b - 9.6}" rx="4.4" ry="1.7" fill="#4b8fd0"/>`;
+  s += [[62.6, 5.6, 7.4], [90, 6, 8.6], [98, 5.4, 7.4]].map(q => `<ellipse cx="${l + q[0]}" cy="${b - q[2] + 2}" rx="${q[1]}" ry="${q[2]}" fill="${t.snow ? '#3f5f45' : '#3e6a35'}"/><ellipse cx="${l + q[0] - 1.2}" cy="${b - q[2] - (t.snow ? 3 : 0)}" rx="${q[1] * .72}" ry="${q[2] * (t.snow ? .4 : .62)}" fill="${t.snow ? '#fff' : '#548545'}"/>`).join('');
+  const bulb = (X, Y, k) => circ(X, Y, 2.6, ['#e8443f', '#ffd84d', '#4fb3e8'][k % 3]);
+  if (t.deco === 'christmas') { s += `<circle cx="${l + 77}" cy="${b - 19}" r="4" fill="none" stroke="#2f8a4f" stroke-width="2.8"/>`; for (i = 0; i < 11; i++) s += bulb(l + i * 9.6, b - 34, i); for (i = 0; i < 6; i++) s += bulb(l + 23 + i * 10, b - 61, i + 1); }
+  if (t.deco === 'flags') s += [[0, '#d8343f'], [3, '#fff'], [6, '#d8343f'], [9, '#fff']].map(q => rect(l + 9, b - 16 + q[0], 16, 3, q[1])).join('') + rect(l + 9, b - 16, 7, 6, '#3c62c4');
   if (t.deco === 'hearts') s += heart(l + 30, b - 92, 8, '#ffdbe4') + heart(l + 41, b - 104, 6, '#ffdbe4');
   return s;
 }
@@ -318,24 +342,24 @@ function victorian(x, base, w, h, wall, t, o) {
   const l = x - w / 2, b = base, rf = '#7b4d40', rd = '#6a4136', dk = '#dedfd8', W = '#fdfdfb', red = '#6b2c2c', shingle = '#6f463b', { siding, gable } = clapboard(wall, dk, W); let s = '', i;
   const win = (X, Y, ww, hh, f) => rect(l + X - 1.4, b - Y - 1.4, ww + 2.8, hh + 2.8, f) + pane(l + X, b - Y, ww, hh) + rect(l + X, b - Y + hh / 2 - .5, ww, 1, f);
   /* side wing and chimney */
-  s += siding(l, l + 19, b - 51, b) + `<path d="M${l - 2} ${b - 50}Q${l + 6} ${b - 57} ${l + 20} ${b - 58}V${b - 51}Q${l + 8} ${b - 52} ${l - 2} ${b - 47}Z" fill="${rf}"/>` + win(8, 30, 5.6, 13, red) + rect(l + 16.4, b - 100, 5.4, 66, '#9a5545') + rect(l + 15.6, b - 101.5, 7, 2.6, '#7f4337'); for (i = 0; i < 9; i++) s += rect(l + 16.4, b - 95 + i * 6, 5.4, .8, '#c08d7c');
+  s += siding(l, l + 19, b - 51, b) + poly(`${l - 2},${b - 49} ${l + 2},${b - 57} ${l + 19},${b - 57} ${l + 19},${b - 49}`, rf) + win(8, 30, 5.6, 13, red) + rect(l + 16.4, b - 100, 5.4, 66, '#9a5545') + rect(l + 15.6, b - 101.5, 7, 2.6, '#7f4337'); for (i = 0; i < 9; i++) s += rect(l + 16.4, b - 95 + i * 6, 5.4, .8, '#c08d7c');
   /* first floor behind the porch */
   s += siding(l + 19, l + 88, b - 40, b) + rect(l + 19, b - 38, 69, 5, 'rgba(50,45,40,.2)') + win(31.6, 31, 6.4, 17, red) + win(41, 31, 6.4, 17, red) + win(77, 31, 5.6, 17, red);
   s += rect(l + 59.4, b - 29.6, 13.2, 29.6, '#8a4a40') + rect(l + 61, b - 28, 10, 28, o.door || '#4b2320') + rect(l + 63, b - 25.4, 6, 11, '#a7b6b4') + circ(l + 62.6, b - 12, .9, '#ffd84d');
   /* the long steep roof */
-  s += poly(`${l + 21.6},${b - 97} ${l + 78},${b - 91} ${l + 94},${b - 37} ${l + 16.6},${b - 39}`, rf); for (i = 1; i < 11; i++) { const k = i / 11; s += `<path d="M${n1(l + 21.6 - 5 * k)} ${n1(b - 97 + 58 * k)}L${n1(l + 78 + 16 * k)} ${n1(b - 91 + 54 * k)}" stroke="${rd}" stroke-width=".9"/>`; } s += `<path d="M${l + 21.6} ${b - 97}L${l + 16.6} ${b - 39}" stroke="${W}" stroke-width="1.4"/>`;
-  if (t.snow) s += poly(`${l + 21.4},${b - 99} ${l + 78},${b - 93} ${l + 86},${b - 66} ${l + 74},${b - 71} ${l + 62},${b - 65} ${l + 50},${b - 72} ${l + 36},${b - 67} ${l + 19},${b - 73}`, '#fff');
+  s += rect(l + 18.4, b - 95, 74, 56.5, rf); for (i = 1; i < 11; i++) s += rect(l + 18.4, b - 95 + i * 5.2, 74, .9, rd); s += rect(l + 17.4, b - 96, 1.8, 57, W);
+  if (t.snow) s += poly(`${l + 17.4},${b - 97.5} ${l + 92},${b - 97.5} ${l + 92},${b - 70} ${l + 80},${b - 73} ${l + 66},${b - 67} ${l + 52},${b - 73} ${l + 38},${b - 68} ${l + 26},${b - 73} ${l + 17.4},${b - 69}`, '#fff');
   /* two dormers */
   [[41, 83, 16, 12.6], [28, 65, 20, 13.6]].forEach(q => { s += poly(`${l + q[0] - 2},${b - q[1]} ${l + q[0] + 2},${b - q[1] - 6} ${l + q[0] + q[2] - 2},${b - q[1] - 6} ${l + q[0] + q[2] + 2},${b - q[1]}`, t.snow ? '#fff' : '#865648') + rect(l + q[0], b - q[1], q[2], q[3], wall) + rect(l + q[0] - 1.6, b - q[1] - .6, q[2] + 3.2, 1.8, W) + [.12, .54].map(k => rect(l + q[0] + q[2] * k - .9, b - q[1] + 2.8, q[2] * .34 + 1.8, q[3] - 4.4, '#b9beb8') + pane(l + q[0] + q[2] * k, b - q[1] + 3.6, q[2] * .34, q[3] - 6)).join(''); });
   /* turret: white below, brown shingles above, white cornice, pointed roof */
-  s += siding(l + 85, l + 103, b - 46, b) + win(90, 32, 5.6, 17, '#c3c8c3') + win(98.6, 32, 3, 17, '#c3c8c3') + rect(l + 75.6, b - 70, 27.4, 25, shingle); for (i = 1; i < 6; i++) s += rect(l + 75.6, b - 70 + i * 4.2, 27.4, .9, '#5b382f'); s += poly(`${l + 94},${b - 70} ${l + 103},${b - 70} ${l + 103},${b} ${l + 97.4},${b}`, 'rgba(40,30,25,.1)') + win(87.6, 65, 6.4, 16, W) + win(98, 65, 3.2, 16, W) + rect(l + 84, b - 47, 19.6, 2.4, W);
-  s += poly(`${l + 74},${b - 78} ${l + 87},${b - 110} ${l + 104.4},${b - 78}`, rf) + poly(`${l + 87},${b - 110} ${l + 104.4},${b - 78} ${l + 94},${b - 78}`, rd) + (t.snow ? poly(`${l + 79.6},${b - 93} ${l + 87},${b - 112} ${l + 96.4},${b - 93} ${l + 91},${b - 96} ${l + 85},${b - 92}`, '#fff') : '') + rect(l + 79, b - 87, 7, 9, W) + pane(l + 80.6, b - 85.4, 3.8, 6) + poly(`${l + 77.6},${b - 86.6} ${l + 82.5},${b - 91.6} ${l + 87.4},${b - 86.6}`, t.snow ? '#fff' : rf);
-  s += rect(l + 72.6, b - 79, 32.8, 3, W) + rect(l + 74, b - 76, 30, 4.6, '#eceae2') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => rect(l + 75.4 + k * 3.2, b - 75, 1.5, 2.6, '#a58f7f')).join('') + rect(l + 75, b - 71.6, 28.4, 1.8, W);
+  const c = l + 89.4; s += siding(l + 76, l + 102.8, b - 46, b) + win(96, 32, 4.6, 17, '#c3c8c3') + rect(l + 76, b - 70, 26.8, 25, shingle); for (i = 1; i < 6; i++) s += rect(l + 76, b - 70 + i * 4.2, 26.8, .9, '#5b382f'); s += rect(l + 76, b - 70, 5.6, 24, 'rgba(30,20,15,.16)') + rect(l + 97.2, b - 70, 5.6, 24, 'rgba(30,20,15,.16)') + win(86.4, 65, 6, 16, W) + win(78, 65, 2, 16, W) + win(98.8, 65, 2, 16, W) + rect(l + 74.8, b - 47, 29.2, 2.4, W);
+  s += poly(`${c - 15.4},${b - 78} ${c},${b - 111} ${c + 15.4},${b - 78}`, rf) + poly(`${c},${b - 111} ${c + 15.4},${b - 78} ${c + 5.4},${b - 78}`, rd) + poly(`${c},${b - 111} ${c - 15.4},${b - 78} ${c - 5.4},${b - 78}`, rd) + (t.snow ? poly(`${c - 7.6},${b - 95} ${c},${b - 113} ${c + 7.6},${b - 95} ${c + 3},${b - 98} ${c},${b - 94.6} ${c - 3},${b - 98}`, '#fff') : '') + rect(c - 3.6, b - 87, 7.2, 9, W) + pane(c - 2, b - 85.4, 4, 6) + poly(`${c - 5},${b - 86.6} ${c},${b - 91.6} ${c + 5},${b - 86.6}`, t.snow ? '#fff' : rf);
+  s += rect(c - 16.4, b - 79, 32.8, 3, W) + rect(c - 15, b - 76, 30, 4.6, '#eceae2') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => rect(c - 13.55 + k * 3.2, b - 75, 1.5, 2.6, '#a58f7f')).join('') + rect(c - 14.2, b - 71.6, 28.4, 1.8, W);
   /* porch: gable over the steps, posts, railing */
   s += rect(l + 17, b - 40, 77, 3, W) + poly(`${l + 56},${b - 38} ${l + 72},${b - 57} ${l + 89},${b - 38}`, rf) + gable(l + 72.4, 13.6, b - 54, b - 39, 2) + (t.snow ? `<path d="M${l + 56} ${b - 39.6}L${l + 72.2} ${b - 58}L${l + 89} ${b - 39.6}" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>` : '') + [20, 56.6, 74.4, 91].map(k => rect(l + k, b - 37, 2.2, 37, W)).join('');
   [[21, 57], [76, 91]].forEach(q => { s += rect(l + q[0], b - 12.4, q[1] - q[0], 1.6, '#a3937c') + rect(l + q[0], b - 5, q[1] - q[0], 1.2, '#a3937c'); for (i = q[0] + 1; i < q[1]; i += 3) s += rect(l + i, b - 12, 1.2, 9, '#b7a78f'); }); s += rect(l + 59, b - 3.4, 15, 3.4, '#b9b4aa');
   const bulb = (X, Y, k) => circ(X, Y, 2.5, ['#e8443f', '#ffd84d', '#4fb3e8'][k % 3]);
-  if (t.deco === 'christmas') { s += `<circle cx="${l + 66}" cy="${b - 20}" r="4" fill="none" stroke="#2f8a4f" stroke-width="2.8"/>`; for (i = 0; i < 5; i++) s += bulb(l + 19 + i * 9, b - 38, i); for (i = 0; i <= 6; i++) { const k = i / 6, a = k < .5 ? k * 2 : 2 - k * 2; s += bulb(l + 57 + 31 * k, b - 40 - 16 * a, i + 2); } for (i = 0; i <= 6; i++) { const k = i / 6, a = k < .5 ? k * 2 : 2 - k * 2; s += bulb(l + 73 + 32 * k, b - 79 - 30 * a, i); } }
+  if (t.deco === 'christmas') { s += `<circle cx="${l + 66}" cy="${b - 20}" r="4" fill="none" stroke="#2f8a4f" stroke-width="2.8"/>`; for (i = 0; i < 5; i++) s += bulb(l + 19 + i * 9, b - 38, i); for (i = 0; i <= 6; i++) { const k = i / 6, a = k < .5 ? k * 2 : 2 - k * 2; s += bulb(l + 57 + 31 * k, b - 40 - 16 * a, i + 2); } for (i = 0; i <= 6; i++) { const k = i / 6, a = k < .5 ? k * 2 : 2 - k * 2; s += bulb(l + 74 + 30.8 * k, b - 79 - 31 * a, i); } }
   if (t.deco === 'flags') s += [[0, '#d8343f'], [3, '#fff'], [6, '#d8343f'], [9, '#fff']].map(q => rect(l + 23, b - 35 + q[0], 15, 3, q[1])).join('') + rect(l + 23, b - 35, 6.5, 6, '#3c62c4');
   if (t.deco === 'hearts') s += heart(l + 26, b - 116, 8, '#ffdbe4') + heart(l + 37, b - 128, 6, '#ffdbe4');
   return s;
@@ -377,8 +401,8 @@ const SIGHTS = {
   Hayfield: { x: 520, draw(t) {
     const m = '#e9eef2', d = '#c4ced6'; let s = '<g stroke="#8b99a6" stroke-width="3.5" fill="none"><path d="M402 208L409 134M446 208L439 134M424 208V134"/><path stroke-width="1.5" d="M404 184H444M407 158H441M404 184L441 158M444 184L407 158"/></g>';
     s += `<path d="M392 112q0-4 4-5L424 90l28 17q4 1 4 5v20q-14 12-32 12t-32-12z" fill="${m}"/><path d="M392 112q0-4 4-5L424 90l28 17q4 1 4 5z" fill="${t.snow ? '#fff' : d}"/>` + rect(392, 126, 64, 4, '#e0b02f') + `<text x="424" y="123" text-anchor="middle" font-family="Atkinson,Verdana,sans-serif" font-weight="750" font-size="12" textLength="56" lengthAdjust="spacingAndGlyphs" fill="#27478f">HAYFIELD</text>`;
-    s += rect(556, 104, 30, 102, '#d6dbdf') + rect(576, 104, 10, 102, '#bcc4ca') + poly('552,106 571,88 590,106', t.roof) + rect(586, 136, 22, 70, '#c9d0d5') + poly('586,136 608,136 608,142 586,128', t.roof) + '<path d="M571 112V200M560 122h22M560 140h22M560 158h22M560 176h22" stroke="#aab4bc" stroke-width="1.5"/>';
-    return s;
+    s += '<g transform="translate(11 0)">' + rect(556, 104, 30, 102, '#d6dbdf') + rect(576, 104, 10, 102, '#bcc4ca') + poly('552,106 571,88 590,106', t.roof) + rect(586, 136, 22, 70, '#c9d0d5') + poly('586,136 608,136 608,142 586,128', t.roof) + '<path d="M571 112V200M560 122h22M560 140h22M560 158h22M560 176h22" stroke="#aab4bc" stroke-width="1.5"/>';
+    s += '</g>'; return s;
   } },
   /* Richland Center: Frank Lloyd Wright's warehouse and the natural bridge at Rockbridge */
   'Richland Center': { x: 815, draw(t) {
@@ -410,11 +434,11 @@ function land(t, party) {
   [[1074, 74, 24], [1152, 82, 22]].forEach(b => { s += rect(b[0], 182 - b[1], b[2], b[1], '#53657d'); for (i = 0; i < 6; i++) s += rect(b[0] + 5 + (i % 2) * 9, 190 - b[1] + Math.floor(i / 2) * 16, 5, 8, '#ffe09a'); });
   s += sights('back', t) + `<path d="M0 196C140 184 300 192 430 190S640 178 760 174S960 186 1070 188Q1120 188 1160 200T1280 214V330H0Z" fill="${t.g[1]}"/>`;
   const back = s; s = '';
-  s += (HOMES.filter(h => !h.slot).length > 1 ? (t.deco === 'christmas' ? [] : [[362, 50], [382, 72]]) : [[262, 78], [340, 56], [366, 72]]).concat([[632, 56], [690, 70], [714, 50]]).map(p => tree(p[0], 206, p[1], t)).join('') + sights('draw', t);
+  s += (HOMES.filter(h => !h.slot).length > 1 ? (t.deco === 'christmas' ? [] : [[362, 50], [382, 72]]) : [[262, 78], [340, 56], [366, 72]]).concat([[644, 54], [690, 70], [714, 50]]).map(p => tree(p[0], 206, p[1], t)).join('') + sights('draw', t);
   const pair = HOMES.filter(h => !h.slot).length > 1; 
-  HOMES.forEach(h => { s += (h.kind === 'bungalow' ? bungalow : h.kind === 'victorian' ? victorian : h.kind === 'cape' ? cape : h.kind === 'ranch' ? ranch : house)(h.x, h.y, h.w, h.h, h.wall, t, { door: h.door }); });
+  HOMES.forEach(h => { s += (h.kind === 'farmhouse' ? farmhouse : h.kind === 'bungalow' ? bungalow : h.kind === 'victorian' ? victorian : h.kind === 'cape' ? cape : h.kind === 'ranch' ? ranch : house)(h.x, h.y, h.w, h.h, h.wall, t, { door: h.door }); });
   if (t.air === 'fog') s += '<defs><linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#e4e9ec" stop-opacity="0"/><stop offset=".62" stop-color="#e4e9ec" stop-opacity=".62"/></linearGradient></defs><rect width="1280" height="330" fill="url(#haze)"/>';
-  s += `<path d="M0 214C200 200 420 212 640 206S1060 200 1280 210V330H0Z" fill="${t.g[2]}"/>` + HOMES.filter(h => h.kind === 'ranch').map(h => `<path d="M${h.x + 23} 206H${h.x + 46.5}L${h.x + 47} 219H${h.x + 17}Z" fill="${mix(t.g[2], '#8b8f96', t.snow ? .22 : .42)}"/>`).join('') + sights('front', t);
+  s += `<path d="M0 209C50 205.5 90 205.5 130 205.5H1180C1220 205.5 1250 206 1280 208V330H0Z" fill="${t.g[2]}"/>` + HOMES.filter(h => h.kind === 'ranch').map(h => `<path d="M${h.x + 23} 205H${h.x + 46.5}L${h.x + 50} 217H${h.x + 19.5}Z" fill="${mix(t.g[2], '#8b8f96', t.snow ? .22 : .42)}"/>`).join('') + sights('front', t);
   if (t.deco === 'christmas') s += (pair ? '<g transform="translate(366 214) scale(.8)">' : '<g transform="translate(272 214)">') + tree(0, 0, 104, Object.assign({}, t, { snow: 0 })) + [[0, -92, 0], [-10, -68, 1], [12, -58, 2], [-18, -38, 2], [4, -30, 0], [20, -24, 1]].map(p => circ(p[0], p[1], 4.5, ['#e8443f', '#ffd84d', '#4fb3e8'][p[2]])).join('') + poly('0,-116 4,-106 15,-106 6,-100 10,-89 0,-96 -10,-89 -6,-100 -15,-106 -4,-106', '#ffd84d') + '</g>';
   if (/pumpkins|harvest/.test(t.deco || '')) s += pumpkin(pair ? 152 : 274, 215, pair ? 8 : 15) + pumpkin(pair ? 165 : 300, 216, pair ? 6 : 11) + pumpkin(pair ? 797 : 892, 214, pair ? 9 : 13);
   if (t.deco === 'halloween') s += pumpkin(pair ? 154 : 276, 217, pair ? 11 : 19, 1) + pumpkin(574, 216, 14, 1) + pumpkin(pair ? 797 : 892, 214, pair ? 11 : 15, 1) + pumpkin(pair ? 1090 : 1172, 215, 10, 1);
@@ -725,9 +749,9 @@ const flagDay = () => { const d = now(), m = d.getMonth(), n = d.getDate(); retu
 
 /* Where people stand in each town: the open ground, and the edges of the drawing. Houses come from the family's sheet. */
 const YARD = [{ s: [352, 243], l: 130, r: 456 }, { s: [654, 243], l: 470, r: 748 }, { s: [972, 243], l: 816, r: 1050 }, { s: [1202, 243], l: 1090, r: 1280 }];
-const LOTS = [[{ x: 192, w: 112, h: 74, y: 210, wall: '#f7f5ee', door: '#a83232' }], [{ x: 496, w: 84, h: 60, y: 206, wall: '#f3ead2' }], [{ x: 842, w: 84, h: 62, y: 206, wall: '#c98d56' }], [{ x: 1122, w: 84, h: 60, y: 208, wall: '#b5614a', door: '#2c3f55' }]];
-const PAIR = [{ x: 172, w: 80, h: 58, y: 210, wall: '#f3ead2', door: '#8f3b2e' }, { x: 284, w: 80, h: 58, y: 210, wall: '#dfe3e6', door: '#5b2f2a' }], TURN = [[256, 215], [592, 213], [908, 215], [1174, 215]];
-const KINDS = { bungalow: { w: 96, h: 37, up: 78, dx: { 3: 0 }, d: [19, 10, 26], door: '#7c8b96' }, victorian: { w: 104, h: 40, up: 112, dx: { 2: 0 }, d: [14, 10, 27], door: '#4b2320' }, ranch: { w: 98, h: 30, up: 62, dx: { 0: 6 }, d: [14, 10, 25], door: '#7a2f2a' }, cape: { w: 98, h: 32, up: 76, dx: { 0: 1 }, d: [-9, 10, 25], door: '#2f3b3b' } };
+const LOTS = [[{ x: 192, w: 112, h: 74, y: 206, wall: '#f7f5ee', door: '#a83232' }], [{ x: 496, w: 84, h: 60, y: 206, wall: '#f3ead2' }], [{ x: 842, w: 84, h: 62, y: 206, wall: '#c98d56' }], [{ x: 1122, w: 84, h: 60, y: 206, wall: '#b5614a', door: '#2c3f55' }]];
+const PAIR = [{ x: 172, w: 80, h: 58, y: 206, wall: '#f3ead2', door: '#8f3b2e' }, { x: 284, w: 80, h: 58, y: 206, wall: '#dfe3e6', door: '#5b2f2a' }], TURN = [[256, 215], [592, 213], [908, 215], [1174, 215]];
+const KINDS = { farmhouse: { w: 98, h: 62, up: 104, dx: { 1: 7 }, d: [2, 10, 27], door: '#252f55' }, bungalow: { w: 96, h: 37, up: 78, dx: { 3: 0 }, d: [29, 10, 26], door: '#7c8b96' }, victorian: { w: 104, h: 40, up: 112, dx: { 2: 0 }, d: [14, 10, 27], door: '#4b2320' }, ranch: { w: 98, h: 30, up: 62, dx: { 0: 6 }, d: [14, 10, 25], door: '#7a2f2a' }, cape: { w: 98, h: 32, up: 76, dx: { 0: 1 }, d: [-9, 10, 25], door: '#2f3b3b' } };
 function homes() { /* the houses on this frame; without a list, one house per town and passers-by */
   const list = Array.isArray(data().houses) ? data().houses : [], out = [];
   TOWNS.slice(0, 4).forEach((t, i) => {
