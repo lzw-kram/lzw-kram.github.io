@@ -1,0 +1,28 @@
+name: Update Roll for Roll for Sandwich
+# Looks for new episodes twice a week and republishes the site when there are any.
+on:
+  schedule:
+    - cron: "17 9 * * 2,6"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: update-rfrfs
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/update_rfrfs.py
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- rfrfs/episodes.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Roll for Roll for Sandwich: refresh episode list" -- rfrfs/episodes.json
+          git pull --rebase --quiet
+          git push
+          # Commits made by a workflow don't start a Pages build on their own, so ask for one.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roll for Roll for Sandwich</title>
+<meta name="description" content="Roll the die, get a random episode of Roll For Sandwich.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFC62E">
+<meta name="apple-mobile-web-app-title" content="Sandwich">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face { font-family: "Titan One"; font-weight: 400; font-display: swap; src: url(/fonts/titan-one-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+:root {
+  --mustard: #FFC62E;
+  --onion: #3A0F4A;      /* text and outlines */
+  --onion-mid: #7B2D92;  /* the die */
+  --tomato: #E8392C;
+  --lettuce: #6CBF3A;
+  --bread: #EFAE5B;
+  --plate: #FFF9EA;
+  --big: "Titan One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--mustard); }
+body { margin: 0; font: 18px/1.45 var(--text); color: var(--onion); background: var(--mustard); }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+#app { position: relative; overflow: hidden; }
+#fx { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; }
+main {
+  max-width: 560px; min-height: 100vh; min-height: 100svh; margin: 0 auto;
+  padding: 20px 16px calc(14px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* Title: the show's name sits inside ours, on a sandwich-pick flag */
+h1 { margin: 0; font: 400 clamp(28px, 10vw, 52px)/1 var(--big); text-align: center; }
+h1 .flag {
+  display: block; width: fit-content; margin: 8px auto 0; padding: .24em .95em .3em .55em; font-size: .84em; white-space: nowrap; background: var(--plate);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%);
+  transform: rotate(-2deg);
+}
+
+.stage { flex: 1 1 auto; width: 100%; min-height: 250px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plate {
+  position: absolute; left: 50%; bottom: 6%; width: min(94%, 400px); aspect-ratio: 2.7; transform: translateX(-50%);
+  border-radius: 50%; background: var(--plate); border: 4px solid var(--onion);
+}
+.plate::after { content: ""; position: absolute; inset: 13% 11% 17%; border-radius: 50%; border: 3px solid #E9DCBD; }
+
+/* The roll button is the sandwich */
+.actions { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+#roll {
+  width: min(78vw, 310px); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 26px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+#roll svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; transition: transform .12s; }
+#roll:active svg { transform: scale(1.04, .84); }
+#roll text { font-family: var(--big); font-size: 47px; fill: var(--onion); text-anchor: middle; }
+#roll:focus-visible, .yt:focus-visible, .plain:focus-visible, #ended button:focus-visible, a:focus-visible { outline: 4px solid var(--onion); outline-offset: 4px; }
+.layer { stroke: var(--onion); stroke-width: 5; stroke-linejoin: round; }
+.layer .bare { stroke: none; }
+[data-state="rolling"] .layer { opacity: 0; }
+[data-state="result"] .layer, [data-state="landed"] .layer { animation: stack .34s cubic-bezier(.3, 0, .5, 1.5) backwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes stack { from { transform: translateY(-70px); opacity: 0; } 40% { opacity: 1; } }
+
+/* Result */
+.result { width: 100%; display: none; }
+[data-state="result"] .result { display: block; }
+[data-state="result"] .stage { display: none; }
+[data-state="result"] main { justify-content: center; }
+[data-state="result"] h1 { position: absolute; left: -9999px; }
+.info { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+#slot { flex: none; width: 92px; height: 92px; }
+.info h2 { margin: 0; font: 400 25px/1.12 var(--big); overflow-wrap: anywhere; text-wrap: balance; }
+.info h2.long { font-size: 20px; }
+.info p { margin: 4px 0 0; }
+.screen {
+  position: relative; margin: 0 auto 14px; overflow: hidden; background: var(--onion);
+  border: 4px solid var(--onion); border-radius: 18px;
+  aspect-ratio: 16 / 9; width: 100%;
+}
+.screen.tall { aspect-ratio: 9 / 16; width: auto; max-width: 100%; height: clamp(310px, calc(100vh - 292px), 780px); height: clamp(310px, calc(100svh - 292px), 780px); }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.cover {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 16px; text-align: center; color: #fff; background: var(--onion);
+}
+.cover p { margin: 0; max-width: 24ch; }
+.cover .big { font: 400 28px/1.15 var(--big); }
+#ended button { padding: 10px 20px; border: 0; border-radius: 12px; background: var(--mustard); color: var(--onion); font-weight: 700; cursor: pointer; }
+.yt { display: none; flex: 0 1 auto; padding: 12px 14px; border: 3px solid var(--onion); border-radius: 14px; color: var(--onion); font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
+[data-state="result"] .yt { display: block; }
+.yt.main { background: var(--onion); color: #fff; }
+[data-state="result"] #roll { width: min(46vw, 200px); }
+
+.count { margin: 12px 0 0; text-align: center; min-height: 26px; }
+.plain { padding: 4px 6px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+footer { max-width: 560px; margin: 0 auto; padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); font-size: 15px; text-align: center; }
+footer a { color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .layer { animation: none !important; } #roll svg { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app" data-state="ready">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <main>
+    <h1>Roll for <span class="flag">Roll for Sandwich</span></h1>
+
+    <div class="stage" id="stage"><div class="plate"></div></div>
+
+    <section class="result" aria-label="Your episode">
+      <div class="info">
+        <div id="slot"></div>
+        <div><h2 id="name"></h2><p id="meta"></p></div>
+      </div>
+      <div class="screen" id="screen">
+        <div id="player"></div>
+        <div class="cover" id="ended" hidden>
+          <p class="big">The end!</p>
+          <button type="button" id="replay">Watch it again</button>
+        </div>
+        <div class="cover" id="stuck" hidden><p>This one won't play here. Tap Open in YouTube to watch it there.</p></div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <a class="yt" id="yt" target="_blank" rel="noopener">Open in YouTube</a>
+      <button type="button" id="roll" aria-label="Roll">
+        <svg viewBox="0 0 340 190" aria-hidden="true">
+          <g class="layer" style="--i:0"><rect x="22" y="150" width="296" height="36" rx="15" fill="#EFAE5B"/></g>
+          <g class="layer" style="--i:1"><path fill="#F59A94" d="M18 141q14-13 32-6t36 0 36 0 36 0 36 0 36 0 36 0 34 0 22 6-10 15H28q-18-2-10-15z"/></g>
+          <g class="layer" style="--i:2"><path fill="#FFDF5C" d="M14 120h312l-34 11-22 17-26-17h-64l-30 21-30-21H62z"/></g>
+          <g class="layer" style="--i:3"><rect x="32" y="103" width="88" height="19" rx="9" fill="#E8392C"/><rect x="126" y="103" width="88" height="19" rx="9" fill="#E8392C"/><rect x="220" y="103" width="88" height="19" rx="9" fill="#E8392C"/></g>
+          <g class="layer" style="--i:4"><path fill="#6CBF3A" d="M10 95Q10 84 22 84H318Q330 84 330 95q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1q-20 30-40 5q-20 21-40-1Q10 100 10 95z"/></g>
+          <g class="layer" style="--i:5"><path fill="#EFAE5B" d="M24 82C24 32 84 4 170 4s146 28 146 78q0 10-12 10H36q-12 0-12-10z"/>
+            <g class="bare" fill="#FFF3D6"><ellipse class="bare" cx="104" cy="25" rx="7" ry="4" transform="rotate(-24 104 25)"/><ellipse class="bare" cx="170" cy="16" rx="7" ry="4"/><ellipse class="bare" cx="236" cy="25" rx="7" ry="4" transform="rotate(24 236 25)"/><ellipse class="bare" cx="56" cy="50" rx="7" ry="4" transform="rotate(-48 56 50)"/><ellipse class="bare" cx="284" cy="50" rx="7" ry="4" transform="rotate(48 284 50)"/></g>
+            <text class="bare" x="170" y="75" id="label">Roll!</text></g>
+        </svg>
+      </button>
+    </div>
+    <p class="count"><span id="count">Getting the episodes…</span> <button type="button" class="plain" id="reset" hidden>Start over</button></p>
+    <p class="sr" role="status" aria-live="polite" id="say"></p>
+  </main>
+  <footer>Roll For Sandwich is made by <a href="https://www.youtube.com/@adventuresinaardia" target="_blank" rel="noopener">Adventures in Aardia</a>. This is a fan page, not part of the show. Visits are counted without cookies via <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>.</footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var app = $('app'), cv = $('fx'), cx = cv.getContext('2d'), stage = $('stage'), rollBtn = $('roll');
+var INK = '#3A0F4A';
+var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Episodes and the memory of past rolls ---------- */
+var KEY = 'rfs-rolled', episodes = [], rolled = [], current = null, busy = true;
+try { rolled = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+if (!Array.isArray(rolled)) rolled = [];
+function remember() { try { localStorage.setItem(KEY, JSON.stringify(rolled)); } catch (e) {} }
+
+function pick() {
+  var done = new Set(rolled);
+  var pool = episodes.filter(function (e) { return !done.has(e.id); });
+  if (!pool.length) {                       // every episode rolled: begin again
+    rolled = [];
+    pool = episodes.filter(function (e) { return !current || e.id !== current.id; });
+  }
+  var e = pool[Math.floor(Math.random() * pool.length)];
+  rolled.push(e.id); remember();
+  return e;
+}
+function showCount() {
+  var ids = new Set(episodes.map(function (e) { return e.id; }));
+  var n = rolled.filter(function (id) { return ids.has(id); }).length;
+  $('count').textContent = n ? n + ' rolled, ' + (episodes.length - n) + ' to go.' : episodes.length + ' sandwiches to discover.';
+  $('reset').hidden = !n;
+  $('reset').textContent = 'Start over'; armed = false;
+}
+var armed = false;
+$('reset').addEventListener('click', function () {
+  if (!armed) { armed = true; this.textContent = 'Forget all past rolls?'; return; }
+  rolled = []; remember(); showCount();
+});
+function label(e) { return e.n == null ? '?' : String(e.n); }
+function when(e) {
+  if (!e.d) return '';
+  var p = e.d.split('-');
+  return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+function describe(e) {
+  var ep = 'Episode ' + label(e) + (e.p ? ', part ' + e.p : '');
+  $('name').textContent = e.t || ep;
+  $('name').className = (e.t || '').length > 34 ? 'long' : '';
+  $('meta').textContent = (e.t ? [ep, when(e)] : [when(e)]).filter(Boolean).join(', ');
+  $('yt').href = 'https://www.youtube.com/watch?v=' + e.id;
+  $('say').textContent = 'You rolled ' + ep + (e.t ? ', ' + e.t : '') + '.';
+}
+
+/* ---------- The die: a 20-sided solid drawn on canvas ---------- */
+var P = (1 + Math.sqrt(5)) / 2, V = [], F = [];
+[[-1, P, 0], [1, P, 0], [-1, -P, 0], [1, -P, 0], [0, -1, P], [0, 1, P], [0, -1, -P], [0, 1, -P], [P, 0, -1], [P, 0, 1], [-P, 0, -1], [-P, 0, 1]]
+  .forEach(function (v) { V.push(scale(v, 1 / Math.hypot(1, P))); });
+[[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+  .forEach(function (ix) {
+    var c = scale(add(add(V[ix[0]], V[ix[1]]), V[ix[2]]), 1 / 3), n = norm(c), up = norm(sub(V[ix[0]], c));
+    F.push({ ix: ix, c: c, n: n, up: up, right: cross(up, n), text: '' });
+  });
+function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function scale(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { return scale(a, 1 / Math.hypot(a[0], a[1], a[2])); }
+/* quaternions: [w, x, y, z] */
+function qmul(a, b) {
+  return [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+          a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+}
+function qaxis(ax, t) { var s = Math.sin(t / 2); return [Math.cos(t / 2), ax[0] * s, ax[1] * s, ax[2] * s]; }
+function qinv(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+function qrot(q, v) {
+  var u = [q[1], q[2], q[3]], t = scale(cross(u, v), 2);
+  return add(add(v, scale(t, q[0])), cross(u, t));
+}
+/* the turn that brings face f square to the viewer with its number upright, tipped back a touch */
+function facing(f) {
+  var r = f.right, u = f.up, n = f.n;                      // matrix rows: right->x, up->y, normal->z
+  var tr = r[0] + u[1] + n[2], q, s;
+  if (tr > 0) { s = 2 * Math.sqrt(1 + tr); q = [s / 4, (n[1] - u[2]) / s, (r[2] - n[0]) / s, (u[0] - r[1]) / s]; }
+  else if (r[0] > u[1] && r[0] > n[2]) { s = 2 * Math.sqrt(1 + r[0] - u[1] - n[2]); q = [(n[1] - u[2]) / s, s / 4, (r[1] + u[0]) / s, (r[2] + n[0]) / s]; }
+  else if (u[1] > n[2]) { s = 2 * Math.sqrt(1 + u[1] - r[0] - n[2]); q = [(r[2] - n[0]) / s, (r[1] + u[0]) / s, s / 4, (u[2] + n[1]) / s]; }
+  else { s = 2 * Math.sqrt(1 + n[2] - r[0] - u[1]); q = [(u[0] - r[1]) / s, (r[2] + n[0]) / s, (u[2] + n[1]) / s, s / 4]; }
+  return qmul(qaxis([1, 0, 0], -0.09), q);
+}
+var LIGHT = norm([-0.45, 0.8, 0.65]), SHADES = ['#4F1763', '#642078', '#7B2D92', '#9440AB', '#AF5BC4'];
+var die = { q: facing(F[0]), x: 0, y: 0, r: 80, lift: 0, squash: 0, shadow: 1 };
+F.forEach(function (f, i) { f.text = i ? String(1 + (i * 137) % 547) : '20'; });
+
+function drawDie() {
+  var r = die.r, x = die.x, y = die.y - die.lift, CAM = 5;
+  if (die.shadow > 0) {
+    var k = Math.max(0.35, 1 - die.lift / (r * 6));
+    cx.fillStyle = 'rgba(58,15,74,' + 0.28 * k * die.shadow + ')';
+    cx.beginPath(); cx.ellipse(die.x, die.y + r * 0.9, r * 0.86 * k, r * 0.2 * k, 0, 0, 7); cx.fill();
+  }
+  cx.save();
+  cx.translate(x, y + r); cx.scale(1 + die.squash * 0.5, 1 - die.squash); cx.translate(0, -r);
+  function flat(p) { var k = r * CAM / (CAM - p[2]) * 0.97; return [p[0] * k, -p[1] * k]; }
+  var pts = V.map(function (v) { return flat(qrot(die.q, v)); });
+  var seen = F.filter(function (f) { f.rn = qrot(die.q, f.n); f.rc = qrot(die.q, f.c); return dot(f.rn, sub([0, 0, CAM], f.rc)) > 0; });
+  function path(f) { cx.beginPath(); f.ix.forEach(function (i, j) { cx[j ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]); }); cx.closePath(); }
+  cx.lineJoin = 'round';
+  cx.strokeStyle = INK; cx.lineWidth = r * 0.17; seen.forEach(function (f) { path(f); cx.stroke(); });
+  seen.forEach(function (f) {
+    var l = dot(f.rn, LIGHT), c = SHADES[Math.max(0, Math.min(4, Math.round(1.6 + l * 2.7)))];
+    path(f); cx.fillStyle = c; cx.fill(); cx.strokeStyle = c; cx.lineWidth = r * 0.05; cx.stroke();
+  });
+  cx.strokeStyle = '#D79BE6'; cx.lineWidth = r * 0.028; seen.forEach(function (f) { path(f); cx.stroke(); });
+  cx.fillStyle = '#FFF9EA'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  seen.forEach(function (f) {
+    if (f.rn[2] < 0.12) return;
+    var c = f.rc, o = flat(c), e = 0.01, a = flat(add(c, scale(qrot(die.q, f.right), e))), b = flat(add(c, scale(qrot(die.q, f.up), e)));
+    cx.save();
+    cx.transform((a[0] - o[0]) / e / 100, (a[1] - o[1]) / e / 100, -(b[0] - o[0]) / e / 100, -(b[1] - o[1]) / e / 100, o[0], o[1]);
+    cx.font = (f.text.length > 2 ? 37 : f.text.length > 1 ? 46 : 54) + 'px "Titan One", sans-serif';
+    cx.fillText(f.text, 0, 6);
+    cx.restore();
+  });
+  cx.restore();
+}
+
+/* ---------- Sandwich bits ---------- */
+var bits = [];
+function blob(n, r, wob) {
+  cx.beginPath();
+  for (var i = 0; i <= n * 6; i++) { var a = i / (n * 6) * Math.PI * 2, q = r * (1 + wob * Math.cos(a * n)); cx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+  cx.closePath();
+}
+function ink(fill) { cx.fillStyle = fill; cx.fill(); cx.stroke(); }
+function disc(x, y, r, fill) { cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = fill; cx.fill(); }
+var DRAW = {
+  tomato: function (s) { blob(1, s, 0); ink('#E8392C'); for (var i = 0; i < 5; i++) { var a = i * 1.257; disc(Math.cos(a) * s * 0.55, Math.sin(a) * s * 0.55, s * 0.23, '#FFB08A'); } },
+  cheese: function (s) { cx.beginPath(); cx.rect(-s * 0.9, -s * 0.9, s * 1.8, s * 1.8); ink('#FFE676'); disc(-s * 0.35, -s * 0.3, s * 0.24, '#F2B63D'); disc(s * 0.4, s * 0.2, s * 0.3, '#F2B63D'); disc(-s * 0.3, s * 0.5, s * 0.15, '#F2B63D'); },
+  lettuce: function (s) { blob(9, s * 1.05, 0.12); ink('#6CBF3A'); cx.beginPath(); cx.moveTo(-s * 0.6, s * 0.2); cx.quadraticCurveTo(0, -s * 0.2, s * 0.65, -s * 0.15); cx.save(); cx.strokeStyle = '#C5EB9E'; cx.stroke(); cx.restore(); },
+  pickle: function (s) { blob(12, s * 0.75, 0.05); ink('#4E8F2C'); disc(0, 0, s * 0.54, '#B9DB6A'); disc(-s * 0.2, 0, s * 0.09, '#6E9A32'); disc(s * 0.2, s * 0.12, s * 0.09, '#6E9A32'); disc(0.05 * s, -s * 0.24, s * 0.09, '#6E9A32'); },
+  onion: function (s) { cx.beginPath(); cx.arc(0, 0, s * 0.9, 0, 7); cx.moveTo(s * 0.55, 0); cx.arc(0, 0, s * 0.55, 0, 7, true); cx.fillStyle = '#EBC3F3'; cx.fill('evenodd'); cx.stroke(); },
+  bread: function (s) {
+    cx.beginPath(); cx.moveTo(-s, s * 1.05); cx.lineTo(-s, -s * 0.1); cx.bezierCurveTo(-s * 1.55, -s * 0.5, -s * 1.1, -s * 1.15, -s * 0.5, -s * 1.1); cx.lineTo(s * 0.5, -s * 1.1);
+    cx.bezierCurveTo(s * 1.1, -s * 1.15, s * 1.55, -s * 0.5, s, -s * 0.1); cx.lineTo(s, s * 1.05); cx.closePath(); ink('#FFE3B0');
+    cx.save(); cx.strokeStyle = '#CF8434'; cx.lineWidth *= 1.4; cx.scale(0.88, 0.88); cx.stroke(); cx.restore();
+  }
+};
+function burst() {
+  var b = at(rollBtn), kinds = ['bread', 'lettuce', 'tomato', 'cheese', 'pickle', 'onion', 'lettuce', 'tomato', 'bread', 'pickle', 'cheese', 'onion', 'tomato', 'lettuce'];
+  var rise = Math.min(b.y, 640);
+  kinds.forEach(function (k, i) {
+    var spread = (i / (kinds.length - 1) - 0.5) * 2;
+    bits.push({
+      k: k, x: b.x + spread * b.w * 0.3, y: b.y, s: (k === 'bread' ? 27 : 21) * (0.9 + Math.random() * 0.3),
+      vx: spread * 230 + (Math.random() - 0.5) * 120, vy: -Math.sqrt(2 * 1500 * rise * (0.55 + Math.random() * 0.5)),
+      a: Math.random() * 6, va: (Math.random() - 0.5) * 11, f: Math.random() * 6, vf: 5 + Math.random() * 5
+    });
+  });
+}
+function moveBits(dt) {
+  bits.forEach(function (b) { b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; b.f += b.vf * dt; });
+  bits = bits.filter(function (b) { return b.vy < 0 || b.y < H + 60; });
+}
+function drawBits() {
+  bits.forEach(function (b) {
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(b.f)));
+    cx.strokeStyle = INK; cx.lineWidth = 3.5; cx.lineJoin = 'round'; cx.lineCap = 'round'; DRAW[b.k](b.s); cx.restore();
+  });
+}
+
+/* ---------- Canvas and layout ---------- */
+var W = 0, H = 0;
+function fit() {
+  var w = app.clientWidth, h = app.offsetHeight, d = Math.min(window.devicePixelRatio || 1, 3);
+  if (w !== W || h !== H || cv.width !== Math.round(w * d)) {
+    W = w; H = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  }
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+function at(el) { var a = app.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2, w: r.width, h: r.height, top: r.top - a.top }; }
+function home() {                                          // where the die rests in the current layout
+  if (app.dataset.state === 'result') { var s = at($('slot')); return { x: s.x, y: s.y, r: s.w * 0.45, shadow: 0 }; }
+  var g = at(stage), p = at(stage.firstElementChild), r = Math.min(g.w * 0.29, g.h * 0.36, 132);
+  return { x: p.x, y: p.y + p.h * 0.1 - r * 0.9, r: r, shadow: 1 };
+}
+function draw() { cx.clearRect(0, 0, W, H); drawDie(); drawBits(); }
+function rest() { fit(); if (!busy || !episodes.length) Object.assign(die, home()); draw(); }
+function setState(s) { app.dataset.state = s; fit(); }
+
+/* ---------- The roll ---------- */
+function animate(step) {                                   // step(seconds, dt) returns true when finished
+  return new Promise(function (done) {
+    var t0 = null, last = 0;
+    requestAnimationFrame(function tick(now) {
+      if (t0 === null) t0 = now;
+      var t = (now - t0) / 1000, dt = Math.min(t - last, 0.05); last = t;
+      moveBits(dt);
+      var end = step(t, dt); draw();
+      if (end) done(); else requestAnimationFrame(tick);
+    });
+  });
+}
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function randomAxis() { return norm([Math.random() - 0.5 + 0.9, Math.random() - 0.5, (Math.random() - 0.5) * 0.8]); }
+
+function tumble(face) {
+  var hops = [{ d: 0.74, h: 1 }, { d: 0.46, h: 0.34, a: 4.6 }, { d: 0.3, h: 0.12, a: 2.3 }, { d: 0.18, h: 0.03, a: 0.8 }];
+  var end = facing(face), from = Object.assign({}, die), to = home();
+  for (var i = 3; i > 0; i--) { hops[i].ax = randomAxis(); hops[i].end = end; end = qmul(qaxis(hops[i].ax, -hops[i].a), end); }
+  /* first hop: shortest turn from where the die is now, plus two full spins */
+  var rel = qmul(end, qinv(die.q)); if (rel[0] < 0) rel = scale4(rel, -1);
+  var half = Math.acos(Math.min(1, rel[0])), s = Math.sin(half);
+  hops[0].ax = s > 1e-4 ? [rel[1] / s, rel[2] / s, rel[3] / s] : [1, 0, 0];
+  hops[0].a = 2 * half + 4 * Math.PI; hops[0].end = end;
+  var top = Math.max(60, Math.min(to.y - to.r * 0.4, 430));
+  var hop = 0, start = 0;
+  return animate(function (t) {
+    while (hop < 4 && t - start >= hops[hop].d) { start += hops[hop].d; hop++; if (hop < 4) die.squash = 0.16 / hop; }
+    if (hop >= 4) { die.q = facing(face); die.lift = 0; die.squash = 0; Object.assign(die, to); return true; }
+    var h = hops[hop], u = (t - start) / h.d;
+    die.q = qmul(qaxis(h.ax, -h.a * (1 - u)), h.end);
+    die.lift = 4 * u * (1 - u) * h.h * top;
+    die.squash *= 0.8;
+    if (!hop) { var k = u * u * (3 - 2 * u); die.x = from.x + (to.x - from.x) * k; die.y = from.y + (to.y - from.y) * k; die.r = from.r + (to.r - from.r) * k; die.shadow = from.shadow + (1 - from.shadow) * k; }
+  });
+}
+function scale4(q, k) { return q.map(function (v) { return v * k; }); }
+function glide() {                                         // die slides from the plate to its place beside the title
+  var a = Object.assign({}, die), b = home();
+  return animate(function (t) {
+    var u = Math.min(1, t / 0.42), k = 1 - Math.pow(1 - u, 3);
+    die.x = a.x + (b.x - a.x) * k; die.y = a.y + (b.y - a.y) * k; die.r = a.r + (b.r - a.r) * k; die.shadow = 1 - k;
+    return u >= 1 && !bits.length;
+  });
+}
+
+async function roll() {
+  if (busy) return;
+  busy = true;
+  loadYouTube();
+  closePlayer();
+  current = pick();
+  var back = F.map(function (f) { return { f: f, z: qrot(die.q, f.n)[2] }; }).sort(function (a, b) { return a.z - b.z; })[0].f;
+  back.text = label(current);                              // the number is set on the hidden side before the toss
+  rollBtn.setAttribute('aria-disabled', 'true');
+  if (calm.matches) { die.q = facing(back); }
+  else {
+    burst();
+    setState('rolling');
+    window.scrollTo(0, 0);
+    await tumble(back);
+    setState('landed');
+    $('label').textContent = 'Roll again';
+    await Promise.all([wait(750), animate(function () { return !bits.length; })]);
+  }
+  $('label').textContent = 'Roll again'; rollBtn.setAttribute('aria-label', 'Roll again');
+  describe(current); showCount();
+  $('screen').className = 'screen' + (current.v ? ' tall' : '');
+  setState('result');
+  openPlayer(current);
+  if (calm.matches) { Object.assign(die, home()); draw(); } else await glide();
+  rollBtn.removeAttribute('aria-disabled');
+  busy = false; rest();
+}
+rollBtn.addEventListener('click', roll);
+stage.addEventListener('click', roll);                     // small fingers go for the die
+
+/* ---------- YouTube player ---------- */
+var player = null, ytReady = null, turn = 0;
+function loadYouTube() {
+  if (ytReady) return ytReady;
+  ytReady = new Promise(function (ok, no) {
+    window.onYouTubeIframeAPIReady = ok;
+    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { ytReady = null; no(); };
+    document.head.appendChild(s);
+  });
+  ytReady.catch(function () {});
+  return ytReady;
+}
+function closePlayer() {
+  turn++;
+  if (player) { try { player.destroy(); } catch (e) {} player = null; }
+  $('screen').querySelectorAll('iframe, #player').forEach(function (n) { n.remove(); });
+  $('ended').hidden = true; $('stuck').hidden = true; $('yt').classList.remove('main');
+}
+function stuck() { $('stuck').hidden = false; $('yt').classList.add('main'); }
+function openPlayer(e) {
+  var mine = turn, ready = false;
+  var spot = document.createElement('div'); spot.id = 'player'; $('screen').prepend(spot);
+  setTimeout(function () { if (mine === turn && !ready) stuck(); }, 9000);
+  loadYouTube().then(function () {
+    if (mine !== turn) return;
+    player = new YT.Player('player', {
+      videoId: e.id, width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: function () { ready = true; if (mine === turn) { $('stuck').hidden = true; $('yt').classList.remove('main'); } },
+        onError: function () { ready = true; if (mine === turn) stuck(); },
+        /* cover YouTube's end-screen suggestions as soon as the episode finishes */
+        onStateChange: function (ev) { if (mine === turn) $('ended').hidden = ev.data !== 0; }
+      }
+    });
+  }, function () { if (mine === turn) stuck(); });
+}
+$('replay').addEventListener('click', function () { if (player) { $('ended').hidden = true; player.seekTo(0); player.playVideo(); } });
+
+/* ---------- Start ---------- */
+new ResizeObserver(function () { rest(); }).observe(app);
+document.fonts.load('40px "Titan One"').then(rest, rest);
+(window.RFS_EPISODES ? Promise.resolve(window.RFS_EPISODES) : fetch('episodes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }))
+  .then(function (d) { episodes = d.episodes; busy = false; showCount(); rest(); })
+  .catch(function () { $('count').textContent = "The episode list didn't load. Check your connection, then reload the page."; });
+})();
+</script>
+<script data-goatcounter="https://wiscons.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
