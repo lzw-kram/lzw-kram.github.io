@@ -40,7 +40,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #keep svg,#cast svg{position:absolute;pointer-events:none}
 #keep svg{left:0;top:470px;width:1280px;height:330px}
 #cast svg{top:555px;height:180px;will-change:transform}
-#feteb,#fete,#fetec{display:none;will-change:transform;z-index:1;position:absolute;left:0;top:536px;width:1280px;height:200px;pointer-events:none}
+#feted,#fetew,#feteb,#fete,#fetec{display:none;will-change:transform;z-index:1;position:absolute;left:0;top:536px;width:1280px;height:200px;pointer-events:none}
 #behind,#eggs{position:absolute;left:0;width:1280px;height:330px;overflow:hidden;pointer-events:none}
 #behind{top:0}
 #eggs{top:470px;z-index:1}
@@ -81,7 +81,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <div id="towns"></div>
 <div id="keep" aria-hidden="true"><svg id="kept0"></svg><svg id="kept1"></svg><svg id="kept2"></svg><svg id="kept3"></svg></div>
 <div id="cast" aria-hidden="true"><svg id="cast0" style="left:130px;width:326px" viewBox="130 85 326 180"></svg><svg id="cast1" style="left:470px;width:278px" viewBox="470 85 278 180"></svg><svg id="cast2" style="left:816px;width:234px" viewBox="816 85 234 180"></svg><svg id="cast3" style="left:1090px;width:190px" viewBox="1090 85 190 180"></svg></div>
-<svg id="feteb" viewBox="0 66 1280 200" aria-hidden="true"></svg><svg id="fete" viewBox="0 66 1280 200" aria-hidden="true"></svg><canvas id="fetec" width="1280" height="200" aria-hidden="true"></canvas>
+<svg id="feted" viewBox="0 66 1280 200" aria-hidden="true"></svg><canvas id="fetew" width="1280" height="200" aria-hidden="true"></canvas><svg id="feteb" viewBox="0 66 1280 200" aria-hidden="true"></svg><svg id="fete" viewBox="0 66 1280 200" aria-hidden="true"></svg><canvas id="fetec" width="1280" height="200" aria-hidden="true"></canvas>
 <div id="eggs" aria-hidden="true"></div>
 <div id="high" aria-hidden="true"></div>
 <div id="rail" aria-hidden="true"></div>
@@ -910,7 +910,6 @@ const ACTS = {
     E.forEach((e, j) => { if (!got[j]) s += egg(e, j % 2 * 3, ['#e8443f', '#ffd84d', '#b56bd6', '#4fb3e8'][j], pop(cl(t, .1 * j, .1 * j + .5))); }); got.forEach((q, j) => { if (q) b = egg(-3.6 + j * 2.4, 1, ['#e8443f', '#ffd84d', '#b56bd6', '#4fb3e8'][j], .7) + b; });
     const x = out ? go2(45, 0, cl(t, 11.4, 14)) : go2(i > 0 ? E[i - 1] - 11 : 0, E[Math.max(0, i)] - 11, cl(v, 0, .9)), bend = !out && v > .9 ? arc(cl(v, .9, 1.8)) : 0;
     s += person(c.k[0], { x, dir: t > 11.4 ? -1 : out ? -1 : 1, step: (v < .9 && !out) || t > 11.4 ? t * 9 : null, sy: 1 - .24 * bend, ra: 14 + bend * 40, la: -28, holdL: b, mouth: t > 9 && t < 11 });
-    if (t > 8) { const u = cl(t, 8, 13), h = u * 9 % 1; s += bunny(62 - 100 * u, 6 - arc(h) * 9, -1); }
     return s;
   } },
   jig: { name: 'Dancing a jig', len: 11, wear: 'green', at: [-4, 34], draw(t, c) {
@@ -1073,7 +1072,7 @@ function sendOut(j, id) { /* j: which house, id: which act */
   const A = ACTS[id], who = castFor(H, id); if (!who) return false; const seed = Math.random() * 999, wear = A.wear || (t.t.snow || t.name === 'newyear' ? 'snow' : t.name === 'summer' || t.name === 'july4' ? 'tee' : 'warm'), base = Math.floor(Math.random() * 6);
   const k = who.k.map((p, n) => look(p, wear === 'costume' ? dressUp(p) : wear, n, base)), by = (who.by || []).map((p, n) => look(p, wear === 'costume' ? dressUp(p) : wear === 'swim' ? 'tee' : wear, n + k.length, base)), byFrom = (id === 'sled' ? -62 : id === 'pool' ? -50 : -44) - (who.baby ? 25 : 4); if (t.name === 'newyear' && id === 'sparklers') k.concat(by).forEach(p => { p.hat = 'party'; p.top = null; });
   const b = who.baby ? look(who.baby, wear === 'costume' ? 'pumpkin' : wear === 'swim' ? 'tee' : wear, 2, base + 1) : null; if (b) b.arm = b.wear === 'tee' ? b.skin : b.wear === 'pumpkin' ? '#ee7f22' : b.coat;
-  lastAct = id; lastYard = j; keepIt(i, ''); cast[i] = { i, id, act: A, k, by, byAt: by.map((p, n) => byFrom - n * 21), b, wear, home: H, at: spots(A, k.length), name: t.name, r: n => { const v = Math.sin(n * 127.1 + seed) * 43758.5; return v - Math.floor(v); }, t0: performance.now() }; if (!castTimer) castTimer = setInterval(step, 83); return true;
+  lastAct = id; lastYard = j; keepIt(i, ''); if (id === 'eggs') hopBy(YARD[i].s[0], (OUT + 9.6) * 1000); cast[i] = { i, id, act: A, k, by, byAt: by.map((p, n) => byFrom - n * 21), b, wear, home: H, at: spots(A, k.length), name: t.name, r: n => { const v = Math.sin(n * 127.1 + seed) * 43758.5; return v - Math.floor(v); }, t0: performance.now() }; if (!castTimer) castTimer = setInterval(step, 83); return true;
 }
 const quietNow = () => !fete && !Object.keys(cast).length && !$('flight').firstChild;
 function tapHouse(j) { if (covered() || waitTrain(() => tapHouse(j)) || !quietNow()) return false; /* with a train in the way, they come out once it has gone */ const H = HOMES[j], kind = kindNow(), ok = H && (H.people || []).some(q => q.who === 'grandparent') && (kind === 'birthday' || (kind && lastAct !== 'fete')) && sendFete() || sendOut(j); if (ok) castNext = Date.now() + 6e4; return ok; }
@@ -1117,9 +1116,11 @@ function planFete() { /* who, where and when; nothing moves yet */
 }
 function sendFete() {
   if (fete || Object.keys(cast).length || !kindNow()) return false; if (!plan || plan.sig !== feteSig()) plan = planFete(); if (!plan) return false;
-  fete = plan; plan = null; if (!pumping) pump(); feteWait = performance.now(); lastAct = 'fete'; for (let i = 0; i < 4; i++) keepIt(i, ''); ['feteb', 'fete', 'fetec'].forEach(k => { $(k).style.display = 'block'; }); clearInterval(castTimer); castTimer = setInterval(step, 62); return true;
+  fete = plan; plan = null; if (!pumping) pump(); feteWait = performance.now(); lastAct = 'fete'; for (let i = 0; i < 4; i++) keepIt(i, ''); LAYERS.forEach(k => { $(k).style.display = 'block'; }); clearInterval(castTimer); castTimer = setInterval(step, 62); return true;
 }
-function endFete() { if (!fete) return; fete.pics = {}; fete.jobs = []; fete = null; $('fete').innerHTML = $('feteb').innerHTML = ''; const c = $('fetec'); c.width = c.width; ['feteb', 'fete', 'fetec'].forEach(k => { $(k).style.display = 'none'; }); if (!Object.keys(cast).length) { clearInterval(castTimer); castTimer = 0; } }
+/* From the back: lit doors, people walking, the banner, the tree or pot or egg, people standing. */
+const LAYERS = ['feted', 'fetew', 'feteb', 'fete', 'fetec'];
+function endFete() { if (!fete) return; fete.pics = {}; fete.jobs = []; fete = null; $('fete').innerHTML = $('feteb').innerHTML = $('feted').innerHTML = ''; ['fetec', 'fetew'].forEach(k => { const c = $(k); c.width = c.width; }); LAYERS.forEach(k => { $(k).style.display = 'none'; }); if (!Object.keys(cast).length) { clearInterval(castTimer); castTimer = 0; } }
 function banner(F, u, up) { /* u: how much is unrolled, up: how far the poles have come up */
   const X0 = 226, X1 = 1054, w = X1 - X0, top = 93, h = 60, sag = 20, y = v => top + 4 * sag / 2 * v * (1 - v), text = F.text;
   if (!F.size) { const c = document.createElement('canvas').getContext('2d'); c.font = '600 100px Zilla'; F.size = Math.min(52, Math.floor((w - 70) / c.measureText(text).width * 100)); }
@@ -1164,21 +1165,23 @@ const ties = (x, k, a, Y, foot) => [-1, 1].map(q => { const H = swing(q * 7 * k.
 function feteAt(F, t) {
   const up = !F.text ? 0 : Math.min(pop(cl(t, F.b0 - .7, F.b0 - .1)), 1 - cl(t, F.end + 1.2, F.end + 1.6)), u = !F.text ? 0 : Math.min(ez(cl(t, F.b0, F.b0 + (F.P.open ? 1 : 1.8))), 1 - ez(cl(t, F.end, F.end + 1.2))), key = n1(up * 50) + '/' + n1(u * 200); if (key !== F.drawn) { F.drawn = key; $('feteb').innerHTML = up > 0 ? banner(F, u, up) : ''; }
   /* Behind the crowd: drawings that seldom change. The crowd and whatever flies about: ready-made pictures on a canvas. */
-  if (!F.el) { const box = $('fete'), e = () => box.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')), c = $('fetec'), r = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); box.innerHTML = ''; F.el = { door: e(), back: e(), prop: e(), live: e() }; F.was = {}; F.tick = 0; c.width = 1280 * r; c.height = 200 * r; F.g = c.getContext('2d'); F.g.r = r; }
+  if (!F.el) { const box = $('fete'), e = () => box.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')), c = $('fetec'), r = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); box.innerHTML = ''; F.el = { door: $('feted'), back: e(), prop: e(), live: e() }; F.was = {}; F.tick = 0; [F.g, F.w] = [c, $('fetew')].map(v => { v.width = 1280 * r; v.height = 200 * r; const q = v.getContext('2d'); q.r = r; return q; }); }
   const gapMs = performance.now() - (F.last || performance.now()); F.last = performance.now(); F.lag = (F.lag || 62) * .9 + Math.min(400, gapMs || 62) * .1; F.slow = F.lag > 105; F.tick++; if (F.slow && F.tick % 2) return;
   const g = F.g, put = (id, key, html, move) => { const w = F.was[id] || (F.was[id] = {}), e = F.el[id]; if (w.key !== key) { w.key = key; e.innerHTML = key !== '' && html ? html() : ''; } if (move && w.move !== move) { w.move = move; e.setAttribute('transform', move); } }, at = (x, y, z) => `translate(${n1(x)} ${n1(y)}) scale(${Math.round(z * 100) / 100})`;
-  F.ops = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); const P = F.P, q0 = t - F.T2, gone = 1 - ez(cl(t, F.end, F.end + .8)); if (P.draw) P.draw(F, t < F.end + .9 ? q0 : 99, put, at, t, gone);
+  F.ops = []; const gw = F.w; [g, gw].forEach(v => { if (v === gw && !F.wet) return; v.setTransform(1, 0, 0, 1, 0, 0); v.clearRect(0, 0, v.canvas.width, v.canvas.height); }); F.wet = 0; const P = F.P, q0 = t - F.T2, gone = 1 - ez(cl(t, F.end, F.end + .8)); if (P.draw) P.draw(F, t < F.end + .9 ? q0 : 99, put, at, t, gone);
   const doors = {}, foot = X => 93 + 60 + 40 * ((X - 226) / 828) * (1 - (X - 226) / 828);
   F.who.forEach(x => { const o = Math.min(cl(t, x.t0 - .3, x.t0), 1 - cl(t, x.t0 + 1, x.t0 + 1.5)) + Math.min(cl(t, x.t1 + x.dur - 1.4, x.t1 + x.dur - .9), 1 - cl(t, x.t1 + x.dur - .2, x.t1 + x.dur + .2)); if (o > 0) doors[x.hi] = n1(Math.min(1, Math.max(doors[x.hi] || 0, o))); });
   put('door', JSON.stringify(doors), () => Object.keys(doors).map(i => { const d = HOMES[i].d; return `<g opacity="${doors[i]}">` + rect(d[0] - d[2] / 2, d[1] - d[3], d[2], d[3], '#ffe2a0') + '</g>'; }).join(''));
   const TAU = Math.PI * 2, pose = (x, i, m, X, Y) => { const p = snap(F, i, m) || x.lastPose || x.oldw; if (p) { x.lastPose = p; blit(g, p, X, Y, Z, Z); } };
-  const wag = (x, i, p, side, rope) => { const s1 = side < 0 ? 1 : -1, q = crib(F, i, (F.tick >> 2) + i & 3, s1, rope ? 1 : 0) || x.oldb; if (q) { x.oldb = q; blit(g, q, p.x + side * 27 * p.z, p.y + 2, p.z, p.z); } };
+  const wag = (x, i, p, side, rope, to) => { const s1 = side < 0 ? 1 : -1, q = crib(F, i, (F.tick >> 2) + i & 3, s1, rope ? 1 : 0) || x.oldb; if (q) { x.oldb = q; blit(to || g, q, p.x + side * 27 * p.z, p.y + 2, p.z, p.z); } };
   const tie = (x, a, X, Y) => [-1, 1].forEach((q, j) => { const k = x.k, H = swing(q * 7 * k.W, -30 - k.up, q * a, 14 + k.B * .8), hx_ = X + H[0] * k.size * Z; g.setTransform(g.r, 0, 0, g.r, 0, -66 * g.r); g.globalAlpha = 1; g.strokeStyle = LINEN[(x.n + j) % 5]; g.lineWidth = 2; g.beginPath(); g.moveTo(hx_, Y + H[1] * k.size * Z); g.lineTo(hx_, foot(hx_) + 3); g.stroke(); });
-  F.who.forEach((x, i) => {
-    const back = t > x.t1, u1 = back ? 1 - (t - x.t1) / x.dur : (t - x.t0) / x.dur; if (u1 <= 0) return;
+  /* Whoever is nearer the houses is drawn first, so people walking out or home pass behind those already standing. */
+  const deep_ = F.who.map((x, i) => { const v = t > x.t1 ? 1 - (t - x.t1) / x.dur : (t - x.t0) / x.dur; return [v <= 0 ? 0 : v < 1 ? Math.min(along(x.y, v, 0).y, GY - 1) : x.y.s[1], i]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); F.order = deep_.map(q => q[1]);
+  F.order.forEach(i => {
+    const x = F.who[i], back = t > x.t1, u1 = back ? 1 - (t - x.t1) / x.dur : (t - x.t0) / x.dur; if (u1 <= 0) return;
     if (u1 < 1) { /* walking: six pictures to a step, turned around for the other direction */
-      const p = along(x.y, u1, 0), d = back ? -p.dir : p.dir, v = back ? ez(cl(1 - u1, 0, .2)) : 1, rope = x.b && v === 1, f = Math.floor(((p.q / 6.2) % TAU) / TAU * 6) % 6; if (x.b) wag(x, i, p, back ? p.dir * (2 * v - 1) : -p.dir, rope);
-      const w = stride(F, i, f, rope ? 1 : 0) || x.oldw; if (w) { x.oldw = w; blit(g, w, p.x, p.y, d < 0 ? -p.z : p.z, p.z, 0, cl(u1, 0, .05)); } return; }
+      const p = along(x.y, u1, 0), d = back ? -p.dir : p.dir, v = back ? ez(cl(1 - u1, 0, .2)) : 1, rope = x.b && v === 1, f = Math.floor(((p.q / 6.2) % TAU) / TAU * 6) % 6; F.wet = 1; if (x.b) wag(x, i, p, back ? p.dir * (2 * v - 1) : -p.dir, rope, gw);
+      const w = stride(F, i, f, rope ? 1 : 0) || x.oldw; if (w) { x.oldw = w; blit(gw, w, p.x, p.y, d < 0 ? -p.z : p.z, p.z, 0, cl(u1, 0, .05)); } return; }
     const Y = x.y.s[1], side0 = x.b ? -along(x.y, 1, 0).dir : 0, m = posture(F, x, t, u), y1 = Y + (P.lift || 0) - m.y, X = x.x + m.dx;
     if (m.tie) tie(x, m.o.ra, X, y1); if (x.b) wag(x, i, { x: x.x, y: Y - (P.up || 0), z: Z }, side0, 0); pose(x, i, m, X, y1);
     if (x.hero) { const q = t - x.at; if (q > 2.4 && t < F.end) for (let j = 0; j < 5; j++) { const w = (q - 2.4) * .22 - j * .2, f = w % 1; if (w > 0) love(F, j % 2 ? '#ff5f86' : '#ff8fb0', x.x + (j % 2 ? 1 : -1) * (22 + 6 * Math.sin(f * 7 + j)), Y - 34 - f * 45, 9, Math.sin(f * Math.PI)); } }
@@ -1229,7 +1232,7 @@ const PARTY = {
       const k = pop(cl(t, .8, 1.7)) * gone, open = q > 7 && q < 90, w = q > 0 && q < 7 ? Math.sin(q * (5 + q)) * (1 + q * 1.1) : 0, crack = q > 5.2 ? 2 : q > 3 ? 1 : 0, base = `translate(${BX} ${GY + 5}) rotate(${n1(w)}) scale(${n1(k * 100) / 100 || .001})`, up = open ? pop(cl(q, 7.2, 8.4)) : 0, bob = Math.abs(Math.sin(q * 4)) * 4;
       put('back', open ? 'c' + (LOOSE(q, 4, 0) % 2) + (q % 4 < .2) : '', () => { const f = LOOSE(q, 4, 0) % 2 ? -34 : 14; return `<g transform="translate(-24 -34) rotate(${-f - 20})">${oval(-9, 0, 15, 8, '#ffcb2e')}</g><g transform="translate(24 -34) rotate(${f + 20})">${oval(9, 0, 15, 8, '#ffcb2e')}</g>` + oval(0, -22, 29, 27, '#ffd84d') + dot(0, -54, 22, '#ffd84d') + '<path d="M-4 -75Q-7 -84 -1 -85M1 -75Q3 -87 8 -84" stroke="#ffcb2e" stroke-width="4" fill="none" stroke-linecap="round"/>' + (q % 4 < .2 ? line(-11, -56, -5, -56, 2, '#2a201c') + line(5, -56, 11, -56, 2, '#2a201c') : dot(-8, -56, 3.2, '#2a201c') + dot(8, -56, 3.2, '#2a201c') + dot(-7, -57, 1, '#fff') + dot(9, -57, 1, '#fff')) + (f > 0 ? poly('-6,-50 6,-50 0,-42', '#f08a2a') : poly('-6,-51 6,-51 0,-46', '#f08a2a') + poly('-5,-44 5,-44 0,-40', '#d9731a')) + dot(-15, -48, 3.6, '#ff9f7a', .6) + dot(15, -48, 3.6, '#ff9f7a', .6); }, `translate(${BX} ${n1(GY + 4 - 34 * up - bob * up)}) scale(${n1(k * 100) / 100 || .001})`);
       put('prop', 'low' + (k > 0) + crack, () => k > 0 ? this.shell(0) + (crack ? '<path d="M-37 -46L-26 -54L-15 -44L-4 -55' + (crack > 1 ? 'L8 -44L19 -54L28 -45L37 -50' : '') + '" stroke="#5b3f8f" stroke-width="2.4" fill="none"/>' : '') : '', base); const a = cl(q, 7, 8.6); put('live', 'top' + (k > 0) + (a < 1), () => k > 0 && a < 1 ? this.shell(1) : '', a > 0 && a < 1 ? `translate(${n1(BX - 90 * a)} ${n1(GY + 5 - arc(a) * 74 + 30 * a)}) rotate(${Math.round(-150 * a)} 0 -70)` : base);
-      if (q > 11 && q < 25) [0, 1].forEach(i => { const u = cl(q, 11 + i * 1.4, 21 + i * 2), h = u * 17 % 1; if (u > 0 && u < 1) stamp(F, 'bunny', () => bunny(0, 0, 1), BX + (i ? 1 : -1) * (430 - 860 * u), GY + 14 - arc(h) * 12, 1, { sx: i ? -1 : 1 }, [-24, -36, 48, 42]); }); if (q > 8.6 && q < 25) for (let i = 0; i < 4; i++) { const u = (q * .3 + i / 4) % 1; ink(F, 'note', BX + (i % 2 ? 1 : -1) * (30 + u * 22), GY - 104 - u * 40, 1, { a: arc(u) * 1.6 }); }
+      if (q > 9.4 && q < 26.6) [0, 1].forEach(i => { /* in from one edge of the screen, out at the other */ const u = cl(q, 9.4 + i * 1.6, 22.8 + i * 1.9), h = u * 26 % 1; if (u > 0 && u < 1) stamp(F, 'bunny', () => bunny(0, 0, 1), BX + (i ? 1 : -1) * (670 - 1340 * u), GY + 14 - arc(h) * 12, 1, { sx: i ? -1 : 1 }, [-24, -36, 48, 42]); }); if (q > 8.6 && q < 25) for (let i = 0; i < 4; i++) { const u = (q * .3 + i / 4) % 1; ink(F, 'note', BX + (i % 2 ? 1 : -1) * (30 + u * 22), GY - 104 - u * 40, 1, { a: arc(u) * 1.6 }); }
     },
     pose(x, q) { const E = ['#e8443f', '#ffd84d', '#b56bd6', '#4fb3e8'], b = '<path d="M-6.5 0Q0 -13 6.5 0" stroke="#a87b3f" stroke-width="1.8" fill="none"/>' + egg(-3, 1, E[x.n % 4], .8) + egg(3, 1, E[(x.n + 1) % 4], .8) + '<path d="M-7 0H7L5 8H-5Z" fill="#c99a5b"/>'; if (q > 7 && q < 25) { const c = cheerUp(x, q, 146); c.o.la = -24; c.o.holdL = b; c.key = 'c' + c.o.mouth; return c; } const g = q > 3 && q < 7; return { key: 'w' + g, o: { la: -24, ra: 20, holdL: b, mouth: g, lean: g ? (x.x < BX ? 5 : -5) : 0 } }; } },
   july4: { name: 'Flag and fireworks', hold: 27, gap: 54, wear: 'tee', bits: false,
@@ -1284,8 +1287,8 @@ function nextScene() { /* one thing at a time, with a quiet minute or so between
 }
 
 /* ---------- the wardrobe. Clothes are dealt like cards, so nothing comes up twice until the deck runs out. ---------- */
-let decks = {};
-const freshDecks = () => { decks = {}; };
+let decks = {}, worn = {}; /* worn: every color and pattern already out in this group */
+const freshDecks = () => { decks = {}; worn = {}; };
 const deal = (name, list, ok) => { let d = decks[name]; if (!d || !d.length) d = decks[name] = list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); let i = ok ? d.findIndex(ok) : 0; if (i < 0) { const more = list.filter(ok); return more.length ? pick(more) : d.shift(); } return d.splice(i, 1)[0]; };
 const WOOLS = BRIGHT.concat(['#1f8a8f', '#2b4a7a', '#8e2a43', '#e0703a', '#8f7fd0', '#5a9a45', '#5b6475', '#c4577f', '#3f6550', '#a8642c']), TRIMS = ['#d8343f', '#2f7fc1', '#e0a126', '#7b4fb0', '#2f8a5b', '#e0669a', '#f4f1ea', '#2b4a7a', '#1f8a8f', '#e0703a'], GREENS = ['#2f8a4a', '#1f6b3a', '#57a64e', '#0f7a5c', '#7ab648', '#3f7f5f', '#4c9a2a'];
 const apart = (a, b) => Math.abs(lum(a) - lum(b)) > .14, accent = c => { const l = ['#ffffff', '#ffd84d', '#27324f', '#f3b6c8', '#9fd3ee'].filter(x => apart(x, c)); return pick(l.length ? l : ['#ffffff']); };
@@ -1359,7 +1362,7 @@ function outfit(k, p, wear, name) {
   if (wear === 'rain') { k.coat = k.arm = deal('slick', ['#f2c230', '#f2c230', '#d8343f', '#2f7fc1', '#4fa04a', '#e8703a']); return; }
   k.c3 = accent(k.coat); k.c4 = pick(['#ffffff', '#ffffff', k.c3]);
   if (wear === 'snow' || wear === 'warm') k.leg = deal('leg', ['#33425a', '#4a4f5c', '#5a4636', '#2b4a7a', '#6a3346', '#3f5a48', '#4a6a91']);
-  k.print = deal('print' + wear, wear === 'snow' ? COZY : wear === 'tee' ? LIGHT : MILD); if (k.print === 'overalls') { if (wear === 'tee') k.shorts = '#4a6a91'; else k.leg = '#4a6a91'; }
+  k.print = deal('print' + wear, wear === 'snow' ? COZY : wear === 'tee' ? LIGHT : MILD, x => !worn[k.coat + x]); worn[k.coat + k.print] = 1; if (k.print === 'overalls') { if (wear === 'tee') k.shorts = '#4a6a91'; else k.leg = '#4a6a91'; }
   if (wear === 'tee' && p.who !== 'grandparent' && k.print !== 'overalls') k.shorts = deal('shorts', ['#3d5a80', '#8a7a5c', '#5b6475', '#c8573a', '#2f8a5b', '#27324f', '#a8436a']);
   if (girl && k.print !== 'overalls' && Math.random() < (wear === 'snow' ? .2 : .45)) k.skirt = wear === 'tee' || Math.random() < .5 ? k.coat : k.c3 === '#ffffff' ? k.trim : k.c3;
   const list = wear === 'green' ? ['tall', 'tall', 'bowler', 'bowler', 'clovers', 'clovers', 'cap'] : wear === 'snow' ? ['pom', 'pom', 'striped', 'beanie', 'trapper', 'beret', 'muffs', 'band'].concat(name === 'christmas' ? ['santa', 'santa', 'antlers'] : []) : wear === 'tee' ? ['', '', '', 'cap', 'cap', 'straw', 'bow'] : ['', '', '', 'cap', 'beanie', 'beret', 'bow', 'band'];
@@ -1568,6 +1571,13 @@ function hatch(k, tapped) {
 function endEgg(k) { const m = playing[k]; if (!m) return; delete playing[k]; m.waits.forEach(clearTimeout); m.ends.forEach(f => f()); m.boxes.forEach(e => e.remove()); }
 const endEggs = () => Object.keys(playing).forEach(endEgg);
 function drawEggs() { eggList().forEach(k => { const a = EGGS[k].at, b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', EGGS[k].says); b.dataset.egg = k; b.style.cssText = `left:${a[0] + eggAt(k)}px;top:${470 + a[1]}px;width:${a[2]}px;height:${a[3]}px`; b.onclick = () => hatch(k, 1); $('doors').append(b); }); }
+/* A bunny hops across the whole screen, in from the nearer edge, and passes x after so many milliseconds. */
+function hopBy(x, ms) {
+  endEgg('bunny'); const d = x < 640 ? 1 : -1, from = d > 0 ? -40 : 1320, V = 105, all = 1360 / V * 1000, start = Math.max(0, ms - Math.abs(x - from) / V * 1000), hop = all / 27, box = document.createElement('div'), me = { waits: [], ends: [], boxes: [box] }; box.className = 'egg'; box.style.left = 0; $('eggs').append(box); playing.bunny = me;
+  me.waits.push(setTimeout(() => { const e = document.createElement('div'); e.className = 'bit'; e.style.cssText = 'left:-28px;top:213px;width:56px;height:46px'; e.innerHTML = `<div class="bit" style="left:0;top:0;width:56px;height:46px"><svg width="56" height="46" viewBox="-28 -40 56 46">${g_(0, 0, 1.12, bunny(0, 0, d))}</svg></div>`; box.append(e);
+    e.firstChild.animate([{ transform: 'translate3d(0,0,0) rotate(0deg)', easing: 'cubic-bezier(.3,.7,.6,1)' }, { transform: `translate3d(0,-13px,0) rotate(${-4 * d}deg)`, easing: 'cubic-bezier(.4,0,.7,.3)' }, { transform: 'translate3d(0,0,0) rotate(0deg)' }], { duration: hop, iterations: 27 });
+    e.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: `translate3d(${from + d * 1360}px,0,0)` }], { duration: all, fill: 'both' }).onfinish = () => { if (playing.bunny === me) endEgg('bunny'); }; }, start));
+}
 
 /* ---------- weather ---------- */
 const WX = c => c === 0 ? ['Clear', 'sun'] : c <= 2 ? ['Partly cloudy', 'part'] : c === 3 ? ['Cloudy', 'cloud'] : c <= 48 ? ['Foggy', 'fog'] : c <= 57 ? ['Drizzle', 'rain'] : c <= 67 ? [c >= 66 ? 'Freezing rain' : 'Rain', 'rain'] : c <= 77 ? [c === 75 ? 'Heavy snow' : c === 73 ? 'Snow' : 'Light snow', 'snow'] : c <= 82 ? ['Showers', 'rain'] : c <= 86 ? ['Snow showers', 'snow'] : ['Thunderstorms', 'storm'];
@@ -1827,7 +1837,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + 'fe05aa6fdf'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + '21c3c32bb1'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -2253,7 +2263,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'fe05aa6fdf' && !idle && !busyT()) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '21c3c32bb1' && !idle && !busyT()) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); const again = () => { if (busyT()) setTimeout(again, 10 * MIN); else location.reload(); }; setTimeout(again, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
