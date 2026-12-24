@@ -242,6 +242,8 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #fields button{flex:1 1 0;min-width:0;height:88px;border:3px solid currentColor;padding:6px 20px;margin-right:12px;overflow:hidden}
 #fields button:last-child{margin-right:0}
 #fields small{display:block;font-size:21px;line-height:26px;font-weight:600}
+#fields.four button{padding:6px 14px}
+#fields.four b{font-size:27px}
 #fields b{display:block;font-size:31px;line-height:40px;font-weight:650;white-space:nowrap}
 #fields button.on{background:#fff;color:#1c2836;border-color:#fff}
 #pad,#tpad{position:absolute;left:36px;top:372px;width:1208px;height:412px}
@@ -253,6 +255,13 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #pad .r button:last-child,#tpad .r button:last-child{margin-right:0}
 #pad h3{margin:0 0 8px;font-size:26px;line-height:32px;font-weight:650}
 #pad .g{display:grid;grid-gap:8px}
+#pad button.in{background:rgba(255,255,255,.42)}
+#pad button:disabled{opacity:.3}
+#pad .lead{position:absolute;left:0;width:120px;font-size:32px;line-height:72px;font-weight:650}
+#pad .num{background:#fff;color:#1c2836;font-size:38px;line-height:72px;font-weight:700;text-align:center}
+#pad .pm{font-size:42px;line-height:60px}
+#pad .says{position:absolute;left:0;right:0;margin:0;font-weight:600}
+#pad .tip{margin:0;font-size:30px;line-height:44px;font-weight:600}
 #pad .half{position:absolute;top:0}
 </style>
 <section id="month" class="over" hidden>
@@ -1348,7 +1357,8 @@ function occurrences(d) {
     if (e.day) { const s = parseDay(e.day), z = e.end ? parseDay(e.end) : new Date(+s + DAY); if (z > mid(d)) list.push({ t: Math.max(+s, +mid(d)), title: e.title, sub: days(s, z) > 1 ? 'through ' + new Date(+z - DAY / 2).toLocaleDateString('en-US', { weekday: 'short' }) : '' }); }
     else if ((e.stop || e.start + 36e5) > +d) list.push({ t: e.start, title: e.title, sub: time(new Date(e.start)) });
   });
-  return list.sort((a, b) => a.t - b.t);
+  /* something that happens again and again (the same name at the same time) shows once here, for its next time */
+  const had = {}; return list.sort((a, b) => a.t - b.t).filter(x => { const k = x.title + '|' + new Date(x.t).getHours() + ':' + new Date(x.t).getMinutes() + '|' + /^\d/.test(x.sub); if (had[k]) return false; had[k] = 1; return true; });
 }
 const when = (d, x) => { const n = days(d, x); return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : x.toLocaleDateString('en-US', n < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' }).replace('Wednesday', 'Wed.').replace('Thursday', 'Thurs.'); };
 /* The next birthday sits under its own line, with a cake: a candle for each year up to ten, three when the age is older or not known. */
@@ -1510,7 +1520,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + 'f7e25721fa'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + 'a047182a46'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -1524,7 +1534,40 @@ const tiny = d => time(d).replace(':00', '').replace(' ', '').toLowerCase();
 const say2 = (d, o) => d.toLocaleDateString('en-US', o), longDay = d => say2(d, { weekday: 'long', month: 'long', day: 'numeric' });
 const ymOf = d => key(d).slice(0, 7);
 let view = 'month', calAt = null, calDay = null, draft = null, lit = '', more = {}, asking = {}, sayT = 0, posting = false;
-const canAdd = () => DEMO || !!data().adds;
+const canAdd = () => DEMO || !!data().adds, canRep = () => DEMO || data().adds >= 2; /* 2: the script knows repeating events */
+/* Repeats: every n of day, week, month (same date), nth (a month, by weekday, like the 2nd Tuesday) or year. on: the days of a weekly repeat, 0 for Sunday. */
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const UNITS = { day: 'day', week: 'week', month: 'month', nth: 'month', year: 'year' }, MOST = 30;
+const three = on => on.map(n => WEEK[n].slice(0, 3)).join(', '), group = on => ({ '12345': 'weekday', '06': 'weekend' })[on.join('')] || '', nthOf = d => ordinal(Math.ceil(d.getDate() / 7)) + ' ' + WEEK[d.getDay()];
+const everyN = (every, n) => 'Every ' + (n > 1 ? n + ' ' + UNITS[every] + 's' : UNITS[every]), and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+function repText(r) {
+  if (!UNITS[r.every]) return 'Repeats'; const on = r.on || [], n = r.n || 1, t = everyN(r.every, n);
+  if (r.every === 'nth') return t + (r.from ? ' on the ' + nthOf(parseDay(r.from)) : ''); if (on.length < 2) return t;
+  return n > 1 ? t + ' on ' + three(on) : on.length > 6 ? 'Every day' : 'Every ' + (group(on) || three(on));
+}
+const repBox = D => !D.rep ? 'No' : D.rep !== 'week' || D.n > 1 || D.on.length < 2 ? everyN(D.rep, D.n) : D.on.length > 6 ? 'Every day' : group(D.on) ? group(D.on) === 'weekday' ? 'Weekdays' : 'Weekends' : D.on.length < 5 ? three(D.on) : D.on.map(n => ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa'][n]).join(' ');
+/* The whole choice as a sentence, under the buttons. */
+function repSays(D) {
+  const d = D.day, far = D.n > 1, from = ', starting ' + longDay(d) + (d.getFullYear() === now().getFullYear() ? '' : ', ' + d.getFullYear()), end = D.until ? ', until ' + say2(D.until, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  if (D.rep === 'week') return (far ? everyN('week', D.n) + ' on ' : 'Every ') + (D.on.length > 6 ? (far ? 'every day' : 'day') : and(D.on.map(n => WEEK[n]))) + from + end + '.';
+  if (D.rep === 'month') return everyN('month', D.n) + ' on the ' + ordinal(d.getDate()) + from + end + '.' + (d.getDate() > 28 ? ' Months without one are skipped.' : '');
+  return everyN(D.rep, D.n) + (D.rep === 'nth' ? ' on the ' + nthOf(d) : D.rep === 'year' ? ' on ' + say2(d, { month: 'long', day: 'numeric' }) : '') + from + end + '.';
+}
+/* With several days, it starts on the first of them on or after the day that was picked. */
+function settle(D) { for (let i = 0; i < 7; i++) { const x = plus(D.base, i); if (D.on.indexOf(x.getDay()) >= 0) { D.day = x; break; } } if (D.until && D.until < D.day) D.until = null; }
+function step2(a, every, k) { /* k days, weeks, months or years after a, or null when that month or year has no such day */
+  const y = a.getFullYear(), m = a.getMonth(), d = a.getDate(); if (every === 'day' || every === 'week') return plus(a, k * (every === 'day' ? 1 : 7));
+  if (every === 'nth') { const f = at(y, m + k, 1); return at(y, m + k, 1 + (a.getDay() - f.getDay() + 7) % 7 + (Math.ceil(d / 7) - 1) * 7); }
+  const x = every === 'year' ? at(y + k, m, d) : at(y, m + k, d); return x.getDate() === d ? x : null;
+}
+/* Every time a repeating event happens, as far as the feed reaches. Only until the next sync brings Google's own list. */
+function spread2(e) {
+  if (!e.rep || !UNITS[e.rep.every]) return [e]; const a = e.day ? parseDay(e.day) : mid(new Date(e.start)), z = plus(now(), 125), u = e.rep.until ? parseDay(e.rep.until) : null, out = [];
+  const on = e.rep.every === 'week' && e.rep.on && e.rep.on.length > 1 ? e.rep.on : null, gap = e.rep.n || 1;
+  for (let k = 0; k < 800; k++) { const x = on ? plus(a, k) : step2(a, e.rep.every, k * gap); if (!x || (on && (on.indexOf(x.getDay()) < 0 || Math.floor((a.getDay() + k) / 7) % gap))) continue; if (x > z && k || (u && x > u)) break; const n = days(a, x), t = e.day ? 0 : +at(x.getFullYear(), x.getMonth(), x.getDate()) + (new Date(e.start).getHours() * 60 + new Date(e.start).getMinutes()) * 6e4; out.push(Object.assign({}, e, e.day ? { day: key(x), end: key(plus(parseDay(e.end), n)) } : { start: t, stop: t + e.stop - e.start })); }
+  return out;
+}
+const dayOf = e => e.day || key(new Date(e.start));
 
 /* The feed holds this month and the next four. Other months are fetched when someone turns to them, and kept for this visit. */
 function inFeed(a, b) { const f = data(), n = now(); return DEMO || !f.adds || (f.from ? parseDay(f.from) <= a && parseDay(f.to) >= b : a >= at(n.getFullYear(), n.getMonth(), 1)); }
@@ -1543,7 +1586,7 @@ function byDay(a, b) {
   const out = {}, add = (d, x) => { if (d >= a && d <= b) (out[key(d)] = out[key(d)] || []).push(x); };
   data().birthdays.forEach(p => { for (let y = a.getFullYear(); y <= b.getFullYear(); y++) add(at(y, p.m - 1, p.d), { t: -2, text: p.name + (p.y && y > p.y ? ' turns ' + (y - p.y) : '’s birthday'), b: p }); });
   calEvents(a, b).forEach(e => {
-    if (e.day) { const s = parseDay(e.day), n = e.end ? Math.max(1, days(s, parseDay(e.end))) : 1; for (let i = 0; i < Math.min(n, 60); i++) add(plus(s, i), { t: -1, text: e.title, e, n }); }
+    if (e.day) { const s = parseDay(e.day), n = e.end ? Math.max(1, days(s, parseDay(e.end))) : 1; for (let i = 0; i < Math.min(n, 130); i++) add(plus(s, i), { t: -1, text: e.title, e, n }); }
     else { const s = new Date(e.start), z = new Date((e.stop || e.start) - 1), n = Math.min(Math.max(0, days(s, z)), 30); for (let i = 0; i <= n; i++) add(plus(mid(s), i), { t: i ? 0 : +s, tm: i ? 'until ' + tiny(new Date(e.stop)) : tiny(s), text: e.title, e, n: n + 1 }); }
   });
   Object.keys(out).forEach(k => out[k].sort((x, y) => x.t - y.t)); return out;
@@ -1578,11 +1621,11 @@ function openDay(d) {
   if (!on.length) box.innerHTML = '<p class="none">Nothing on the calendar for this day.</p>';
   on.forEach(x => {
     const r = document.createElement('div'), e = x.e, mine = canAdd() && (e ? !!e.id : !!x.b.mine); r.className = 'ev';
-    const tm = !e ? 'Birthday' : e.day ? 'All day' : x.n > 1 ? x.tm : time(new Date(e.start)), sub = !e ? '' : [e.day ? (x.n > 1 ? 'Through ' + longDay(plus(parseDay(e.end), -1)) : '') : e.stop > e.start + 6e4 && x.n === 1 ? 'Until ' + time(new Date(e.stop)) : '', e.where || ''].filter(Boolean).join('. ');
+    const tm = !e ? 'Birthday' : e.day ? 'All day' : x.n > 1 ? x.tm : time(new Date(e.start)), sub = !e ? '' : [e.day ? (x.n > 1 ? 'Through ' + longDay(plus(parseDay(e.end), -1)) : '') : e.stop > e.start + 6e4 && x.n === 1 ? 'Until ' + time(new Date(e.stop)) : '', e.rep ? repText(e.rep) + (e.rep.until ? ' through ' + say2(parseDay(e.rep.until), { month: 'short', day: 'numeric', year: 'numeric' }) : '') : '', e.where || ''].filter(Boolean).join('. ');
     const rest = () => {
       r.innerHTML = `<span class="tm">${esc(tm)}</span><span class="tt">${esc(x.text)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`; if (!mine) return;
-      if (e) r.append(btn('Change', () => openForm({ change: e }))); r.append(btn('Remove', sure));
-    }, sure = () => { r.innerHTML = `<span class="ask">Remove ${esc(what(x))}?</span>`; r.append(btn('Keep it', rest), btn('Yes, remove', () => takeOff(x, r), 'red')); wake(12e4); };
+      if (e && !(e.rep && !UNITS[e.rep.every])) r.append(btn('Change', () => openForm({ change: e }))); r.append(btn('Remove', sure));
+    }, sure = () => { r.innerHTML = `<span class="ask">Remove ${esc(what(x))}?</span>`; if (e && e.rep) r.append(btn('Keep', rest), btn('Just this day', () => takeOff(x, r, dayOf(e)), 'red'), btn('Every one', () => takeOff(x, r, 'all'), 'red')); else r.append(btn('Keep it', rest), btn('Yes, remove', () => takeOff(x, r), 'red')); wake(12e4); };
     rest(); box.append(r);
   });
   box.scrollTop = 0; $('day').hidden = false; wake(12e4);
@@ -1591,14 +1634,14 @@ function btn(t, fn, c) { const b = document.createElement('button'); b.type = 'b
 
 /* add or change */
 const QUICK = ['Dinner', 'Lunch', 'Doctor', 'Dentist', 'Haircut', 'Church', 'School', 'Visit', 'Game', 'Kids here'];
-const LONG = [30, 60, 90, 120, 180, 240, 360, 480], SPAN = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21];
+const LONG = [30, 60, 90, 120, 180, 240, 360, 480], FAR = () => canRep() ? 120 : 31;
 const lasts = n => n < 60 ? n + ' minutes' : n === 60 ? '1 hour' : n % 60 ? Math.floor(n / 60) + '½ hours' : n / 60 + ' hours';
 const once = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
 const clock12 = t => { const h = +t.slice(0, 2); return (h % 12 || 12) + t.slice(2) + (h < 12 ? ' AM' : ' PM'); };
 function openForm(o) {
-  const e = o.change, d = o.day || now(); draft = { kind: 'event', name: '', day: mid(d), time: '', mins: 60, days: 1, m: d.getMonth() + 1, d: d.getDate(), y: '', pick: 'name', up: true, once: once() };
-  if (e) { draft.id = e.id; draft.name = e.title; draft.up = false; if (e.day) { draft.day = parseDay(e.day); draft.days = e.end ? Math.max(1, days(draft.day, parseDay(e.end))) : 1; } else { const s = new Date(e.start); draft.day = mid(s); draft.time = ('0' + s.getHours()).slice(-2) + ':' + ('0' + s.getMinutes()).slice(-2); draft.mins = Math.max(5, Math.round((e.stop - e.start) / 6e4)); } }
-  $('fkind').hidden = !!e; $('ftitle').hidden = !e; $('fname').value = draft.name; $('form').hidden = false; $('fsave').textContent = 'Save'; $('fsave').disabled = false; posting = false; hush2(); drawForm();
+  const e = o.change, d = o.day || now(); draft = { kind: 'event', name: '', day: mid(d), time: '', mins: 60, days: 1, m: d.getMonth() + 1, d: d.getDate(), y: '', rep: '', n: 1, on: [], base: mid(d), until: null, pick: 'name', up: true, once: once() };
+  if (e) { draft.id = e.id; draft.name = e.title; draft.up = false; if (e.day) { draft.day = parseDay(e.day); draft.days = e.end ? Math.max(1, days(draft.day, parseDay(e.end))) : 1; } else { const s = new Date(e.start); draft.day = mid(s); draft.time = ('0' + s.getHours()).slice(-2) + ':' + ('0' + s.getMinutes()).slice(-2); draft.mins = Math.max(5, Math.round((e.stop - e.start) / 6e4)); } if (e.rep) { draft.rep = e.rep.every; draft.n = e.rep.n || 1; draft.until = e.rep.until ? parseDay(e.rep.until) : null; draft.all = 1; if (e.rep.from) draft.day = parseDay(e.rep.from); if (draft.rep === 'week') draft.on = e.rep.on && e.rep.on.length ? e.rep.on.slice() : [draft.day.getDay()]; } draft.base = draft.day; }
+  $('fkind').hidden = !!e; $('ftitle').hidden = !e; $('ftitle').textContent = draft.all ? 'Change every one of these' : 'Change this event'; $('fname').value = draft.name; $('form').hidden = false; $('fsave').textContent = 'Save'; $('fsave').disabled = false; posting = false; hush2(); drawForm();
 }
 function drawForm() {
   const D = draft, b = D.kind === 'birthday', f = $('fields'), ks = $('fkind').children; ks[0].className = b ? '' : 'on'; ks[1].className = b ? 'on' : '';
@@ -1606,11 +1649,18 @@ function drawForm() {
   const q = $('quick'); q.style.visibility = !b && !D.name && D.pick === 'name' ? '' : 'hidden';
   if (!q.children.length) QUICK.forEach(t => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = () => { setName(t + (/^(Lunch|Dinner|Visit)$/.test(t) ? ' ' : '')); wake(3e5); }; q.append(x); });
   const cells = b ? [['bday', 'Birthday', MONTHS[D.m - 1] + ' ' + D.d], ['year', 'Year born, if you know it', D.y || 'Not set']]
-    : [['day', 'Day', say2(D.day, { weekday: 'short', month: 'short', day: 'numeric' }) + (D.day.getFullYear() === now().getFullYear() ? '' : ', ' + D.day.getFullYear())], ['time', 'Time', D.time ? clock12(D.time) : 'All day'], ['long', 'How long', D.time ? lasts(D.mins) : D.days + (D.days > 1 ? ' days' : ' day')]];
-  f.textContent = ''; cells.forEach(c => { const x = document.createElement('button'), s = document.createElement('small'), v = document.createElement('b'); x.type = 'button'; s.textContent = c[1]; v.textContent = c[2]; x.append(s, v); x.className = D.pick === c[0] ? 'on' : ''; x.onclick = () => choose(c[0]); f.append(x); });
+    : [['day', D.time ? 'Day' : 'Starts', short2(D.day)], ['time', 'Time', D.time ? clock12(D.time) : 'All day'], D.time ? ['long', 'How long', lasts(D.mins)] : ['end', 'Ends', short2(plus(D.day, D.days - 1))]].concat(canRep() ? [['rep', D.rep && D.until ? 'Repeats until ' + say2(D.until, { month: 'short', day: 'numeric' }) : 'Repeats', repBox(D)]] : []);
+  f.className = cells.length > 3 ? 'four' : ''; f.textContent = ''; cells.forEach(c => { const x = document.createElement('button'), s = document.createElement('small'), v = document.createElement('b'); x.type = 'button'; s.textContent = c[1]; v.textContent = c[2]; x.append(s, v); x.className = D.pick === c[0] || (c[0] === 'rep' && D.pick === 'until') ? 'on' : ''; x.onclick = () => choose(c[0]); f.append(x); });
   drawPad(); if (D.pick === 'name') $('fname').focus({ preventScroll: true }); else $('fname').blur(); wake(3e5);
 }
-function choose(p) { draft.pick = p; if (p === 'day') draft.look = at(draft.day.getFullYear(), draft.day.getMonth(), 1); drawForm(); }
+const short2 = d => say2(d, { weekday: 'short', month: 'short', day: 'numeric' }) + (d.getFullYear() === now().getFullYear() ? '' : ', ' + d.getFullYear());
+/* The three boxes that open a calendar: what is picked now, the first day that can be, the last, and what a tap does. */
+const DATES = {
+  day: { get: D => D.day, set: (D, c) => { D.base = D.day = c; if (D.rep === 'week') { if (D.on.length > 1) settle(D); else D.on = [c.getDay()]; } if (D.until && D.until < c) D.until = null; if (D.rep === 'nth' && c.getDate() > 28) D.rep = 'month'; } },
+  end: { get: D => plus(D.day, D.days - 1), from: D => D.day, to: D => plus(D.day, FAR() - 1), set: (D, c) => { D.days = days(D.day, c) + 1; if (D.days > 1 && D.rep) { D.rep = ''; D.on = []; D.until = null; tell('Only one-day events can repeat, so this one won’t.'); } } },
+  until: { get: D => D.until || D.day, from: D => D.day, set: (D, c) => { D.until = c; D.pick = 'rep'; } }
+};
+function choose(p) { draft.pick = p; if (DATES[p]) { const x = DATES[p].get(draft); draft.look = at(x.getFullYear(), x.getMonth(), 1); } drawForm(); }
 function setName(t) { draft.name = t; const i = $('fname'); i.value = t; i.setSelectionRange(t.length, t.length); i.scrollLeft = 1e6; draft.up = !t || / $/.test(t) && draft.kind === 'birthday'; drawForm(); }
 function type(c) {
   const i = $('fname'), max = i.maxLength, a = i.selectionStart === null ? i.value.length : i.selectionStart, z = i.selectionEnd === null ? a : i.selectionEnd; let v = i.value, to = a;
@@ -1622,28 +1672,43 @@ function type(c) {
 function drawPad() {
   const D = draft, p = $('pad'); p.textContent = ''; p.className = D.pick;
   const row = list => { const r = document.createElement('div'); r.className = 'r'; list.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; if (k[2]) b.style.flexGrow = k[2]; if (k[3]) b.className = 'on'; if (k[4]) b.setAttribute('aria-label', k[4]); b.onmousedown = e => e.preventDefault(); b.onclick = k[1]; r.append(b); }); p.append(r); };
-  const grid = (box, cols, h, list) => { const g = document.createElement('div'); g.className = 'g'; g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; g.style.gridAutoRows = h + 'px'; list.forEach(k => { const b = document.createElement(k ? 'button' : 'div'); if (k) { b.type = 'button'; b.textContent = k[0]; if (k[2]) b.className = 'on'; b.onclick = () => { k[1](); drawForm(); }; } g.append(b); }); box.append(g); return g; };
+  const grid = (box, cols, h, list) => { const g = document.createElement('div'); g.className = 'g'; g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; g.style.gridAutoRows = h + 'px'; list.forEach(k => { const b = document.createElement(k ? 'button' : 'div'); if (k) { b.type = 'button'; b.textContent = k[0]; if (k[2]) b.className = 'on'; else if (k[3]) b.className = k[3]; if (k[4]) b.disabled = true; b.onclick = () => { k[1](); drawForm(); }; } g.append(b); }); box.append(g); return g; };
   const half = (x, w, t) => { const s = document.createElement('div'); s.className = 'half'; s.style.left = x + 'px'; s.style.width = w + 'px'; if (t) { const h = document.createElement('h3'); h.textContent = t; s.append(h); } p.append(s); return s; };
   if (D.pick === 'name') {
     const L = s => s.split('').map(c => [D.up ? c.toUpperCase() : c, () => type(draft.up ? c.toUpperCase() : c)]), S = s => s.split('').map(c => [c, () => type(c)]);
     row(S('1234567890')); row(L('qwertyuiop')); row(L('asdfghjkl').concat(S('’')));
     row([['Shift', () => { D.up = !D.up; drawForm(); }, 1.5, D.up]].concat(L('zxcvbnm'), [['Delete', () => type('back'), 1.5]]));
     row(S(',-&').concat([['Space', () => type(' '), 4.4]], S('.!?'), [['Next', () => choose(D.kind === 'birthday' ? 'bday' : 'time'), 1.6]]));
-  } else if (D.pick === 'day') {
+  } else if (DATES[D.pick]) {
+    const W = DATES[D.pick], lo = W.from && W.from(D), hi = W.to && W.to(D), sel = D.pick === 'until' && !D.until ? null : W.get(D), a0 = D.day, z0 = plus(D.day, D.days - 1), wide = !D.time && D.days > 1 && D.pick !== 'until';
     const f = D.look, n = at(f.getFullYear(), f.getMonth() + 1, 0).getDate(), side = half(0, 300), main = half(330, 878), y0 = now().getFullYear(), go = k => () => { const x = at(f.getFullYear(), f.getMonth() + k, 1); if (x.getFullYear() >= y0 - 1 && x.getFullYear() <= y0 + 3) D.look = x; };
-    side.innerHTML = `<h3 class="slab" style="font-size:38px;line-height:46px;margin:4px 0 14px">${say2(f, { month: 'long' })}<br>${f.getFullYear()}</h3>`; grid(side, 1, 70, [['Later month', go(1)], ['Earlier month', go(-1)]]);
+    side.innerHTML = `<h3 class="slab" style="font-size:38px;line-height:46px;margin:4px 0 14px">${say2(f, { month: 'long' })}<br>${f.getFullYear()}</h3>`; grid(side, 1, 70, [['Later month', go(1)], ['Earlier month', go(-1)]].concat(D.pick === 'until' ? [['Forever', () => { D.until = null; D.pick = 'rep'; }, !D.until]] : []));
     const top = document.createElement('div'); top.style.cssText = 'display:grid;grid-template-columns:repeat(7,1fr);font-size:22px;line-height:30px;text-align:center'; top.innerHTML = WEEK.map(x => `<span>${x.slice(0, 3)}</span>`).join(''); main.append(top);
-    const list = []; for (let i = 0; i < f.getDay(); i++) list.push(null); for (let i = 1; i <= n; i++) { const c = at(f.getFullYear(), f.getMonth(), i); list.push([i, () => { D.day = c; }, days(c, D.day) === 0]); }
+    const list = []; for (let i = 0; i < f.getDay(); i++) list.push(null); for (let i = 1; i <= n; i++) { const c = at(f.getFullYear(), f.getMonth(), i); list.push([i, () => W.set(D, c), sel && days(c, sel) === 0, wide && c >= a0 && c <= z0 ? 'in' : '', (lo && c < lo) || (hi && c > hi)]); }
     grid(main, 7, list.length > 35 ? 56 : 68, list);
+  } else if (D.pick === 'rep') {
+    if (!D.time && D.days > 1) { const t = document.createElement('p'); t.className = 'tip'; t.textContent = 'Only one-day events can repeat. This one runs ' + D.days + ' days.'; p.append(t); grid(half(0, 420), 1, 90, [['Make it one day', () => { D.days = 1; }]]).style.marginTop = '70px'; return; }
+    /* Happens once, or: every (how many) (what), on (which), until (when). Rows keep their places whatever is picked. */
+    const put = (y, cols, list, label) => { const g = grid(p, 1, 72, list); g.style.cssText += `;position:absolute;top:${y}px;left:${label ? 130 : 0}px;right:0;grid-template-columns:${cols}`; if (label) { const s = document.createElement('span'); s.className = 'lead'; s.style.top = y + 'px'; s.textContent = label; p.append(s); } return g; };
+    const say = (t, css) => { const s = document.createElement('p'); s.className = 'says'; s.style.cssText = css; s.textContent = t; p.append(s); };
+    const unit = u => { const was = D.rep; D.rep = u; if (u === 'week') { if (!D.on.length) D.on = [D.day.getDay()]; } else { D.on = []; if (was === 'week') D.day = D.base; } };
+    put(0, '1fr 1fr', [['Happens once', () => { if (D.rep) D.was = [D.rep, D.n, D.on]; D.rep = ''; D.n = 1; D.on = []; D.day = D.base; D.until = null; }, !D.rep], ['Repeats', () => { if (D.rep) return; const w = D.was; if (w && w[0] !== 'nth') { D.n = w[1]; D.on = w[2]; } unit(w && w[0] !== 'nth' ? w[0] : 'week'); if (D.on.length > 1) settle(D); }, !!D.rep]]);
+    if (!D.rep) { say('Just on ' + longDay(D.day) + '.', 'top:96px;font-size:32px;line-height:44px'); return; }
+    const many = D.n > 1 ? 's' : '', e = put(84, '80px 80px 80px repeat(4,minmax(0,1fr))', [['−', () => { D.n--; }, false, 'pm', D.n < 2], ['' + D.n, () => {}, true, ''], ['+', () => { D.n++; }, false, 'pm', D.n >= MOST]].concat(['day', 'week', 'month', 'year'].map(u => [u + many, () => { if (UNITS[D.rep] !== u) unit(u); }, UNITS[D.rep] === u])), 'Every');
+    e.children[0].setAttribute('aria-label', 'Less often'); e.children[2].setAttribute('aria-label', 'More time between'); const shown1 = document.createElement('span'); shown1.className = 'num'; shown1.textContent = D.n; e.replaceChild(shown1, e.children[1]);
+    if (D.rep === 'week') put(168, 'repeat(7,minmax(0,1fr))', WEEK.map((x, i) => [x.slice(0, 3), () => { const on = D.on.filter(n => n !== i); if (on.length === D.on.length) on.push(i); if (!on.length) return; D.on = on.sort(); settle(D); }, D.on.indexOf(i) >= 0]), 'On');
+    else if (UNITS[D.rep] === 'month') put(168, '1fr 1fr', [['the ' + ordinal(D.day.getDate()), () => { D.rep = 'month'; }, D.rep === 'month']].concat(D.day.getDate() > 28 ? [] : [['the ' + nthOf(D.day), () => { D.rep = 'nth'; }, D.rep === 'nth']]), 'On');
+    else { put(168, '1fr', [], D.rep === 'year' ? 'On' : 'From'); say(D.rep === 'year' ? say2(D.day, { month: 'long', day: 'numeric' }) : longDay(D.day), 'top:168px;left:134px;font-size:32px;line-height:72px'); }
+    put(252, '1fr 1fr', [['Forever', () => { D.until = null; }, !D.until], [D.until ? say2(D.until, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Pick a last day', () => { D.pick = 'until'; const x = D.until || D.day; D.look = at(x.getFullYear(), x.getMonth(), 1); }, !!D.until]], 'Until');
+    say(repSays(D), 'top:340px;font-size:27px;line-height:36px');
   } else if (D.pick === 'time') {
     const h = D.time ? +D.time.slice(0, 2) : -1, m = D.time ? D.time.slice(3) : '', pm = h < 0 ? null : h >= 12, set = (h2, m2) => { if (!D.time) D.mins = 60; D.time = ('0' + h2).slice(-2) + ':' + m2; };
-    grid(half(0, 250), 1, 90, [['All day', () => { D.time = ''; }, !D.time]]);
+    grid(half(0, 250), 1, 90, [['All day', () => { if (D.time) D.days = 1; D.time = ''; }, !D.time]]);
     grid(half(286, 500, 'Hour'), 4, 90, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(x => [x, () => { const late = pm === null ? x < 8 || x === 12 : pm; set(x % 12 + (late ? 12 : 0), m || '00'); }, h >= 0 && (h % 12 || 12) === x]));
     grid(half(822, 180, 'Minutes'), 1, 70, ['00', '15', '30', '45'].map(x => [':' + x, () => set(h < 0 ? 12 : h, x), m === x]));
     grid(half(1038, 170, 'AM or PM'), 1, 90, [['AM', () => set(h < 0 ? 9 : h % 12, m || '00'), pm === false], ['PM', () => set(h < 0 ? 17 : h % 12 + 12, m || '00'), pm === true]]);
   } else if (D.pick === 'long') {
-    if (D.time) { const o = LONG.indexOf(D.mins) < 0 ? LONG.concat(D.mins).sort((x, y) => x - y) : LONG; grid(p, 4, o.length > 8 ? 110 : 130, o.map(x => [lasts(x), () => { D.mins = x; }, D.mins === x])); }
-    else { const o = SPAN.indexOf(D.days) < 0 ? SPAN.concat(D.days).sort((x, y) => x - y) : SPAN; grid(p, 5, o.length > 10 ? 110 : 130, o.map(x => [x + (x > 1 ? ' days' : ' day'), () => { D.days = x; }, D.days === x])); }
+    const o = LONG.indexOf(D.mins) < 0 ? LONG.concat(D.mins).sort((x, y) => x - y) : LONG; grid(p, 4, o.length > 8 ? 110 : 130, o.map(x => [lasts(x), () => { D.mins = x; }, D.mins === x]));
   } else if (D.pick === 'bday') {
     const n = at(2024, D.m, 0).getDate(), list = []; for (let i = 1; i <= n; i++) list.push([i, () => { D.d = i; }, D.d === i]);
     grid(half(0, 430), 3, 94, MONTHS.map((x, i) => [x.slice(0, 3), () => { D.m = i + 1; D.d = Math.min(D.d, at(2024, D.m, 0).getDate()); }, D.m === i + 1])); grid(half(466, 742), 8, 94, list);
@@ -1653,16 +1718,16 @@ function drawPad() {
 }
 
 /* ---- saving. "once" is the same if someone taps Save again after a dropped connection, so nothing is added twice. ---- */
-const SORRY = { no: 'That didn’t work. Check the name and the day.', gone: 'That event isn’t on the calendar anymore.', enough: 'That’s a lot of changes for one day. Please try again tomorrow.', busy: 'The calendar is busy. Wait a moment, then try again.' };
+const SORRY = { rule: 'Google couldn’t save that kind of repeat. Try the one with the date instead.', no: 'That didn’t work. Check the name and the day.', gone: 'That event isn’t on the calendar anymore.', enough: 'That’s a lot of changes for one day. Please try again tomorrow.', busy: 'The calendar is busy. Wait a moment, then try again.' };
 async function send(o) {
-  if (DEMO) { await new Promise(r => setTimeout(r, 500)); const id = o.id || 'demo' + once(), d = o.day && parseDay(o.day), s = o.time && +at(d.getFullYear(), d.getMonth(), d.getDate()) + (+o.time.slice(0, 2) * 60 + +o.time.slice(3)) * 6e4; return o.act === 'birthday' ? { ok: 1, birthday: { name: o.name, m: o.m, d: o.d, y: o.y, mine: 1 } } : o.act === 'add' || o.act === 'change' ? { ok: 1, event: o.time ? { title: o.title, id, start: s, stop: s + o.mins * 6e4 } : { title: o.title, id, day: o.day, end: key(plus(d, o.days)) } } : { ok: 1 }; }
+  if (DEMO) { await new Promise(r => setTimeout(r, 500)); const id = o.id || 'demo' + once(), d = o.day && parseDay(o.day), s = o.time && +at(d.getFullYear(), d.getMonth(), d.getDate()) + (+o.time.slice(0, 2) * 60 + +o.time.slice(3)) * 6e4; return o.act === 'birthday' ? { ok: 1, birthday: { name: o.name, m: o.m, d: o.d, y: o.y, mine: 1 } } : o.act === 'add' || o.act === 'change' ? { ok: 1, event: o.time ? Object.assign({ title: o.title, id, start: s, stop: s + o.mins * 6e4 }, o.rep ? { rep: Object.assign({ from: o.day }, o.rep) } : {}) : Object.assign({ title: o.title, id, day: o.day, end: key(plus(d, o.days)) }, o.rep ? { rep: Object.assign({ from: o.day }, o.rep) } : {}) } : { ok: 1 }; }
   const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
   try { const r = await fetch(FEED.split('?')[0], { method: 'POST', body: JSON.stringify(Object.assign({ k: cfg.k }, o)), signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
 }
 /* Put a change on screen right away; the next sync brings the same thing from Google. */
-function patch(out, x) {
-  const same = e => x && x.id && e.id === x.id, f = data(), ev = f.events.filter(e => !same(e)); Object.keys(more).forEach(m => { more[m].events = more[m].events.filter(e => !same(e)); if (out && out.event) more[m].events.push(out.event); });
-  if (out && out.event) ev.push(out.event); feed.events = ev;
+function patch(out, x, only) {
+  const same = e => x && x.id && e.id === x.id && (!only || dayOf(e) === only), put = out && out.event ? spread2(out.event) : [], f = data(), ev = f.events.filter(e => !same(e)); Object.keys(more).forEach(m => { more[m].events = more[m].events.filter(e => !same(e)); more[m].events = more[m].events.concat(put); });
+  feed.events = ev.concat(put);
   if (out && out.birthday) feed.birthdays = f.birthdays.filter(b => !(b.name === out.birthday.name && b.m === out.birthday.m && b.d === out.birthday.d)).concat(out.birthday);
   if (x && x.b) feed.birthdays = f.birthdays.filter(b => b !== x.b);
   if (!DEMO) { store.set('feed', feed); setTimeout(freshen, 4000); } drawAll(); drawCal();
@@ -1673,16 +1738,16 @@ async function save() {
   if (!name) { choose('name'); tell(b ? 'Type whose birthday it is first.' : 'Type what’s happening first.'); return; }
   if (b && D.y && (D.y.length < 4 || +D.y < 1900 || +D.y > now().getFullYear())) { choose('year'); tell('Check the year, or tap Clear to leave it out.'); return; }
   posting = true; $('fsave').disabled = true; $('fsave').textContent = 'Saving…'; wake(3e5); let r = null;
-  try { r = await send(b ? { act: 'birthday', once: D.once, name, m: D.m, d: D.d, y: +D.y || 0 } : Object.assign({ act: D.id ? 'change' : 'add', once: D.once, title: name, day: key(D.day) }, D.id ? { id: D.id } : {}, D.time ? { time: D.time, mins: D.mins } : { days: D.days })); } catch (e) {}
+  try { r = await send(b ? { act: 'birthday', once: D.once, name, m: D.m, d: D.d, y: +D.y || 0 } : Object.assign({ act: D.id ? 'change' : 'add', once: D.once, title: name, day: key(D.day) }, D.id ? { id: D.id } : {}, D.time ? { time: D.time, mins: D.mins } : { days: D.days }, D.rep ? { rep: Object.assign({ every: D.rep, n: D.n, until: D.until ? key(D.until) : '' }, D.on.length > 1 ? { on: D.on } : {}) } : {})); } catch (e) {}
   posting = false; if (draft !== D) { if (r && r.ok) patch(r, D); return; } $('fsave').disabled = false; $('fsave').textContent = 'Save';
   if (!r || !r.ok) { if (r) D.once = once(); tell(r ? SORRY[r.error] || 'Google had trouble saving that. Try again in a minute.' : 'Couldn’t reach the calendar. Check the Wi-Fi, then tap Save again.'); return; }
   const d = now(), day = b ? nextBirthday(r.birthday, d) : r.event.day ? parseDay(r.event.day) : mid(new Date(r.event.start)); draft = null; $('form').hidden = $('day').hidden = true; lit = b ? idOf({ b: r.birthday }) : idOf({ e: r.event }); calAt = day; $('month').hidden = false; patch(r, D); wake(12e4);
-  tell(b ? 'Saved ' + r.birthday.name + '’s birthday, ' + MONTHS[r.birthday.m - 1] + ' ' + r.birthday.d + '.' : 'Saved: ' + r.event.title.trim() + ', ' + longDay(day) + (r.event.start ? ' at ' + time(new Date(r.event.start)) : '') + '. Everyone who shares the calendar can see it.');
+  tell(b ? 'Saved ' + r.birthday.name + '’s birthday, ' + MONTHS[r.birthday.m - 1] + ' ' + r.birthday.d + '.' : 'Saved: ' + r.event.title.trim() + ', ' + longDay(day) + (r.event.start ? ' at ' + time(new Date(r.event.start)) : '') + (r.event.rep ? ', then ' + repText(r.event.rep).replace(/^E/, 'e') : '') + '. Everyone who shares the calendar can see it.');
 }
-async function takeOff(x, r) {
+async function takeOff(x, r, how) {
   if (posting) return; posting = true; r.innerHTML = '<span class="ask">Removing…</span>'; wake(12e4); let a = null;
-  try { a = await send(x.e ? { act: 'remove', once: once(), id: x.e.id } : { act: 'unbirthday', once: once(), name: x.b.name, m: x.b.m, d: x.b.d }); } catch (e) {}
-  posting = false; if (a && a.ok) { patch(null, x.e || x); if (!$('day').hidden) openDay(calDay); tell('Removed ' + what(x) + '.'); } else { if (!$('day').hidden) openDay(calDay); tell('Couldn’t remove it just now. Check the Wi-Fi and try again.'); }
+  try { a = await send(x.e ? Object.assign({ act: 'remove', once: once(), id: x.e.id }, how === 'all' ? { all: 1 } : how ? { only: how } : {}) : { act: 'unbirthday', once: once(), name: x.b.name, m: x.b.m, d: x.b.d }); } catch (e) {}
+  posting = false; if (a && a.ok) { patch(null, x.e || x, how && how !== 'all' ? how : ''); if (!$('day').hidden) openDay(calDay); tell('Removed ' + what(x) + '.'); } else { if (!$('day').hidden) openDay(calDay); tell('Couldn’t remove it just now. Check the Wi-Fi and try again.'); }
 }
 
 $('up').onclick = $('calb').onclick = () => { lit = ''; openCal(now()); };
@@ -1881,7 +1946,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'f7e25721fa' && !idle && !busyT()) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a047182a46' && !idle && !busyT()) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); const again = () => { if (busyT()) setTimeout(again, 10 * MIN); else location.reload(); }; setTimeout(again, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
