@@ -147,8 +147,8 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #night p{font-size:38px;margin:26px 0 0}
 </style>
 <section id="full" class="over" hidden><img id="fimg" alt=""><button class="btn" id="fprev" type="button" style="left:24px;margin:0">Previous</button><button class="btn" id="fclose" type="button" style="margin:0">Close</button><button class="btn" id="fnext" type="button" style="right:24px;margin:0">Next</button></section>
-<section id="vids" class="over" hidden><header><h1 class="slab">Videos</h1><button class="btn" id="vnew" type="button">Newer</button><button class="btn" id="vold" type="button">Older</button><button class="btn" id="vclose" type="button">Back to photos</button></header><div id="shelf"></div></section>
-<section id="player" class="over" hidden><video id="vid" playsinline preload="auto"></video><div id="pause" hidden>Paused. Tap to keep watching.</div><button class="btn" id="pall" type="button">All videos</button><button class="btn" id="pclose" type="button">Back to photos</button></section>
+<section id="vids" class="over" hidden><header><h1 class="slab">Videos</h1><button class="btn" id="vnew" type="button">Newer</button><button class="btn" id="vold" type="button">Older</button><button class="btn" id="vclose" type="button">Back Home</button></header><div id="shelf"></div></section>
+<section id="player" class="over" hidden><video id="vid" playsinline preload="auto"></video><div id="pause" hidden>Paused. Tap to keep watching.</div><button class="btn" id="pall" type="button">All videos</button><button class="btn" id="pclose" type="button">Back Home</button></section>
 <style>
 #calb{position:absolute;left:1088px;top:46px;width:162px;height:50px;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:650;z-index:2}
 #calb svg{flex:none;margin-right:9px}
@@ -228,7 +228,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #pad .half{position:absolute;top:0}
 </style>
 <section id="month" class="over" hidden>
-<header><button class="btn sq" id="mprev" type="button" aria-label="Earlier"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M20 4L9 15l11 11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button><h1 id="mname" class="slab"></h1><button class="btn sq" id="mnext" type="button" aria-label="Later"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M10 4l11 11-11 11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button><button class="btn" id="mtoday" type="button">Today</button><span id="mfill"></span><div class="seg"><button id="mm" type="button">Month</button><button id="mw" type="button">Week</button></div><button class="btn go" id="madd" type="button">Add event</button><button class="btn" id="mclose" type="button">Back to photos</button></header>
+<header><button class="btn sq" id="mprev" type="button" aria-label="Earlier"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M20 4L9 15l11 11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button><h1 id="mname" class="slab"></h1><button class="btn sq" id="mnext" type="button" aria-label="Later"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M10 4l11 11-11 11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button><button class="btn" id="mtoday" type="button">Today</button><span id="mfill"></span><div class="seg"><button id="mm" type="button">Month</button><button id="mw" type="button">Week</button></div><button class="btn go" id="madd" type="button">Add event</button><button class="btn" id="mclose" type="button">Back Home</button></header>
 <div id="grid"></div></section>
 <section id="day" class="over" hidden><div id="sheet"><h2 id="dname" class="slab"></h2><div id="list"></div><footer><button class="btn go" id="dadd" type="button">Add something this day</button><button class="btn" id="dclose" type="button">Close</button></footer></div></section>
 <section id="form" class="over" hidden>
@@ -242,8 +242,11 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #fore h1{flex:1;margin:0;font-size:42px;line-height:60px}
 #ftowns{margin:0}
 #fore .btn{padding:0 18px;font-size:24px}
-#days{margin-top:12px}
-#days .f{display:flex;align-items:center;height:68px;border-top:2px solid rgba(255,255,255,.28)}
+#days{margin-top:4px}
+#days .cap{display:flex;justify-content:flex-end;height:28px;font-size:22px;line-height:28px;font-weight:600}
+#days .cap span{flex:0 0 74px;text-align:right}
+#days .cap i{flex:0 0 268px}
+#days .f{display:flex;align-items:center;height:66px;border-top:2px solid rgba(255,255,255,.28)}
 #days .f.sat{border-top-color:rgba(255,255,255,.75)}
 #days .dy{flex:0 0 204px;font-size:28px;font-weight:650;white-space:nowrap}
 #days .dy small{font-size:23px;font-weight:500;margin-left:8px}
@@ -257,7 +260,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #days .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
 #days p{font-size:28px;line-height:38px}
 </style>
-<section id="fore" class="over" hidden><header><h1 class="slab">10-day forecast</h1><div class="seg" id="ftowns"></div><button class="btn" id="foclose" type="button">Back to photos</button></header><div id="days"></div></section>
+<section id="fore" class="over" hidden><header><h1 class="slab">10-day forecast</h1><div class="seg" id="ftowns"></div><button class="btn" id="foclose" type="button">Back Home</button></header><div id="days"></div></section>
 <section id="night" class="over" hidden><div class="n slab" id="nclock"></div><p id="ndate"></p></section>
 </div></div>
 
@@ -1031,7 +1034,7 @@ function openFore(n) {
   if (!list.length) { box.innerHTML = '<p>The forecast isn’t here yet. It should show up within a minute or so while the frame is on Wi-Fi.</p>'; if (!DEMO && !openFore.asked) { openFore.asked = 1; setTimeout(() => { openFore.asked = 0; }, 6e4); syncWeather().then(() => { if (!$('fore').hidden) openFore(foreAt); }); } }
   else {
     const min = Math.min.apply(0, list.map(x => x.lo)), max = Math.max.apply(0, list.map(x => x.hi)), w = Math.max(1, max - min);
-    box.innerHTML = list.map(x => {
+    box.innerHTML = '<div class="cap" aria-hidden="true"><span>Low</span><i></i><span>High</span></div>' + list.map(x => {
       const d = parseDay(x.d), k = WX(x.code), n = days(today, d), inches = x.snow >= .75 ? Math.round(x.snow) : 0, wet = /rain|snow|storm/.test(k[1]), white = k[1] === 'snow' || (!wet && (x.snow > 0 || x.hi <= 34)), more = [x.pop >= 10 ? x.pop + '% chance' + (wet ? '' : white ? ' of snow' : ' of rain') : '', inches ? 'about ' + inches + (inches > 1 ? ' inches' : ' inch') + (white ? '' : ' of snow') : '', x.gust >= 35 ? 'gusts to ' + Math.round(x.gust) + ' mph' : ''].filter(Boolean).join(', ');
       return `<div class="f${d.getDay() === 0 && n ? ' sat' : ''}"><span class="dy">${n ? d.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today'}<small>${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></span><span class="ic">${icon(k[1])}</span><span class="wd">${x.code === 0 ? 'Sunny' : esc(k[0])}${more ? `<small>${esc(more[0].toUpperCase() + more.slice(1))}</small>` : ''}</span><span class="lo">${Math.round(x.lo)}°</span><span class="bar"><i style="left:${((x.lo - min) / w * 100).toFixed(1)}%;right:${((max - x.hi) / w * 100).toFixed(1)}%;background:linear-gradient(90deg,${warm(x.lo)},${warm(x.hi)})"></i></span><span class="hi">${Math.round(x.hi)}°</span></div>`;
     }).join('');
@@ -1374,7 +1377,7 @@ async function start() {
     fit(); const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0) have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'd98780ac21' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '885d3cf463' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(() => location.reload(), r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
