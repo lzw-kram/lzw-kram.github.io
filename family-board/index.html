@@ -1280,7 +1280,7 @@ const eve = () => { const d = now(); return d.getMonth() === 11 && (d.getDate() 
 function nextScene() { /* one thing at a time, with a quiet minute or so between */
   if (plan && Math.floor(Date.now() / 1000) % 20 === 0 && plan.sig !== feteSig()) plan = null; /* the day, the weather or the family changed */
   if (!plan && !fete && kindNow() && !Object.keys(cast).length && !covered() && !matchMedia('(prefers-reduced-motion:reduce)').matches) { plan = planFete(); if (plan && !pumping) pump(); } /* the next party's pictures, made while nothing else is going on */
-  if (covered() || fete || Object.keys(cast).length || !stageNow || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const n = Date.now(); if (n < castNext || $('rail').firstChild || Object.keys(playing).length) return; castNext = n + 45e3 + Math.random() * 75e3;
+  if (covered() || fete || Object.keys(cast).length || !stageNow || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const n = Date.now(); if (n < castNext || $('rail').firstChild || Object.keys(playing).length || holding()) return; castNext = n + 45e3 + Math.random() * 75e3;
   const kind = kindNow(); if (kind && (kind === 'birthday' ? lastAct !== 'fete' : n > feteNext) && sendFete()) { castNext = Date.now() + (fete.all + 60) * 1000; feteNext = Date.now() + (stageNow.day ? 7 : 16) * 6e4; return; } /* about every quarter of an hour in the season, more on the day itself */
   const r = Math.random(); if (eve() && r < .2) { ride('sleigh'); return; } if (r > .95 && stageNow.t.air !== 'storm' && ride('train')) return; /* one time in twenty; the rest is the family */
   const ready = HOMES.map((h, j) => j).filter(j => doable(HOMES[j]).length), other = ready.filter(j => j !== lastYard), j = pick(other.length ? other : ready); if (j == null || !sendOut(j)) castNext = n + (stageNow.t.air === 'storm' ? 10 : 1) * 6e4;
@@ -1837,7 +1837,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + '21c3c32bb1'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + '093051f1f2'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -2243,6 +2243,13 @@ async function recall() {
   const n = {}; KEEP.forEach(k => { n[k] = saves; }); try { localStorage.setItem('board.nos', JSON.stringify(n)); } catch (e) {}
   return false;
 }
+/* Starts the page again once nobody would notice: no window, video or timer in use, no touch for a minute, and the scene over. No new scene starts while it waits. */
+let toldAt = 0;
+const calm = () => !fete && !Object.keys(cast).length && !trainOn() && !$('flight').firstChild && !Object.keys(playing).length, untouched = () => { const s = Date.now() - upTill + REST; return s < 0 || s > 6e4; }, holding = () => toldAt && !idle && !busyT();
+function refresh() {
+  if (toldAt) return; toldAt = performance.now(); let free = 0;
+  const look_ = () => { if (!holding()) free = 0; else { free = free || performance.now(); if (untouched() && (calm() || performance.now() - free > 10 * MIN)) { location.reload(); return; } } setTimeout(look_, 2000); }; look_(); /* ten minutes at most for a scene that never ends */
+}
 async function start() {
   if (DEMO) {
     document.body.classList.add('demo');
@@ -2259,12 +2266,12 @@ async function start() {
     picks.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p[0]; b.onclick = () => go(i); $('picks').append(b); });
     fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { timers: { due, get list() { return tims; }, chime }, planned: () => plan && { left: plan.jobs.length, pics: Object.keys(plan.pics).length }, sendFete, feteAt, PARTY, kindNow, fete: () => fete, picks, go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, person, COSTUMES, HATS, PRINT, freshDecks, route, runTrain, hatch, eggList, endEggs, playing: () => playing, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
   } else {
-    window.board = { sendFete, fete: () => fete, sendOut, tapHouse, cast, homes: () => HOMES, clearCast };
+    window.board = { sendFete, fete: () => fete, sendOut, tapHouse, cast, homes: () => HOMES, clearCast, ride, hatch, hush: ms => { castNext = Date.now() + ms; } };
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '21c3c32bb1' && !idle && !busyT()) location.reload(); } catch (e) {} }, 15 * 6e4);
-    const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); const again = () => { if (busyT()) setTimeout(again, 10 * MIN); else location.reload(); }; setTimeout(again, r - n);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '093051f1f2') refresh(); } catch (e) {} }, 15 * 6e4);
+    const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(refresh, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
   setInterval(() => { drawClock(); }, 5000); const beat = () => { const a = app(); if (a) a.alive(); }; setTimeout(beat, 5000); setInterval(beat, 6e4); setInterval(drawSights, 3e4); castNext = Date.now() + (DEMO ? 1500 : 2e4); setInterval(nextScene, 1000); setInterval(() => { drawTheme(); drawAlert(); drawUpcoming(); }, 6e4);
