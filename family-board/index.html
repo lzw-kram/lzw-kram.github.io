@@ -135,14 +135,17 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #vids h1{flex:1;margin:0;font-size:52px;line-height:60px}
 #vsay{margin:14px 0 -6px;font-size:30px;line-height:40px}
 #shelf{display:grid;grid-template-columns:repeat(3,384px);grid-gap:22px 28px;margin-top:22px}
-#shelf button{position:relative;display:block;width:384px;height:296px;background:#fff;color:#22303f;text-align:left;overflow:hidden}
+#shelf div{position:relative;width:384px;height:296px}
+#shelf .card{position:relative;display:block;width:384px;height:296px;background:#fff;color:#22303f;text-align:left;overflow:hidden}
 #shelf .pic{position:relative;display:block;height:226px;background:#22303f}
 #shelf img{width:384px;height:226px;object-fit:cover;display:block}
 #shelf .play{position:absolute;left:12px;bottom:12px;width:72px;height:72px}
 #shelf .t,#shelf .d{display:block;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #shelf .t{font-size:27px;line-height:36px;font-weight:650;margin-top:5px}
 #shelf .d{font-size:22px;line-height:28px}
-#shelf em{position:absolute;right:12px;top:12px;background:#c8102e;color:#fff;font-style:normal;font-weight:700;font-size:24px;line-height:38px;padding:0 14px;border-radius:19px}
+#shelf em{position:absolute;right:12px;top:12px;background:#c8102e;color:#fff;font-style:normal;font-weight:700;font-size:24px;line-height:38px;padding:0 14px;border-radius:19px;pointer-events:none}
+#shelf .mark{position:absolute;right:0;top:0;padding:12px 12px 14px 20px;background:none;color:#fff;font-size:22px;font-weight:650}
+#shelf .mark span{display:block;line-height:42px;padding:0 16px;border-radius:23px;background:rgba(23,32,42,.78);border:2px solid #fff}
 #player{background:#000}
 #player video{position:absolute;left:0;top:0;width:1280px;height:800px;object-fit:contain}
 #player .btn{position:absolute;right:24px;top:24px;background:#000;height:72px;transition:opacity .4s}
@@ -1358,8 +1361,13 @@ async function openVideos(p) {
   for (const v of all.slice(vpage * PER, vpage * PER + PER)) {
     const b = document.createElement('button'), pic = document.createElement('span'), t = document.createElement('span'), d = document.createElement('span'), day = new Date(v.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
     b.type = 'button'; pic.className = 'pic'; pic.innerHTML = PLAY; t.className = 't'; t.textContent = v.caption || day; d.className = 'd'; d.textContent = v.caption ? day : ''; b.append(pic, t, d);
-    if (!seen[v.id]) { const e = document.createElement('em'); e.textContent = 'New'; b.append(e); }
-    b.onclick = () => play(v, true); box.append(b);
+    const cell = document.createElement('div'), tag = () => { const e = document.createElement('em'); e.textContent = 'New'; return e; }; b.className = 'card'; cell.append(b);
+    if (!seen[v.id]) cell.append(tag());
+    else { /* watched: a button puts the New tag back. It is stored as 0, not removed, so an older copy can't mark it watched again after a power cut. */
+      const m = document.createElement('button'), s = document.createElement('span'); m.type = 'button'; m.className = 'mark'; s.textContent = 'Mark as new'; m.setAttribute('aria-label', 'Mark ' + (v.caption || day) + ' as new'); m.append(s);
+      m.onclick = () => { seen[v.id] = 0; store.set('seen', seen); m.replaceWith(tag()); drawNews(); wake(); }; cell.append(m);
+    }
+    b.onclick = () => play(v, true); box.append(cell);
     (v.poster || have[v.id] ? srcOf({ id: v.id, poster: v.poster }) : Promise.resolve('')).then(u => { if (!u) return; if (/^blob:/.test(u)) { if (mine !== stills) { URL.revokeObjectURL(u); return; } mine.push(u); } const im = new Image(); im.alt = ''; im.src = u; pic.prepend(im); });
   }
 }
@@ -1434,7 +1442,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + 'a0ffb2062e'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + 'a8a56eb9cc'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -1691,7 +1699,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a0ffb2062e' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a8a56eb9cc' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(() => location.reload(), r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
