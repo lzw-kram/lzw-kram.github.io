@@ -29,7 +29,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <style>
 #land{position:absolute;left:0;bottom:0;width:1280px;height:330px}
 #land>svg{display:block;position:absolute;left:0;top:0}
-.town{position:absolute;top:704px;width:250px;text-align:center;color:var(--gink)}
+.town{position:absolute;top:704px;width:250px;height:96px;text-align:center;color:var(--gink)}
 .town b{display:block;font-size:24px;line-height:28px;font-weight:650}
 .town .who{display:block;font-size:20px;line-height:24px}
 .town .t{display:block;height:44px;font-size:42px;line-height:44px}
@@ -112,7 +112,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
   <div id="clock" class="slab"></div>
   <div id="date"></div>
   <div id="greet" class="slab" hidden></div>
-  <div id="wx"></div>
+  <div id="wx" role="button" tabindex="0" aria-label="Ten-day forecast"></div>
   <div id="alert" hidden></div>
   <button id="up" type="button" aria-label="Open the calendar"></button>
 </div>
@@ -236,6 +236,28 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <input id="fname" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="100" aria-label="Name">
 <div id="quick"></div><div id="fields"></div><div id="pad"></div></section>
 <div id="say" role="status" hidden></div>
+<style>
+#fore{background:var(--panel);padding:20px 36px}
+#fore header{display:flex;align-items:center;height:64px;white-space:nowrap}
+#fore h1{flex:1;margin:0;font-size:42px;line-height:60px}
+#ftowns{margin:0}
+#fore .btn{padding:0 18px;font-size:24px}
+#days{margin-top:12px}
+#days .f{display:flex;align-items:center;height:68px;border-top:2px solid rgba(255,255,255,.28)}
+#days .f.sat{border-top-color:rgba(255,255,255,.75)}
+#days .dy{flex:0 0 204px;font-size:28px;font-weight:650;white-space:nowrap}
+#days .dy small{font-size:23px;font-weight:500;margin-left:8px}
+#days .ic{flex:0 0 66px;height:48px}
+#days .ic svg{width:48px;height:48px;display:block}
+#days .wd{flex:1 1 0;min-width:0;font-size:28px;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#days .wd small{display:block;font-size:22px;line-height:26px;overflow:hidden;text-overflow:ellipsis}
+#days .lo,#days .hi{flex:0 0 74px;font-size:32px;text-align:right;font-weight:600}
+#days .hi{font-weight:750}
+#days .bar{position:relative;flex:0 0 250px;height:12px;border-radius:6px;background:rgba(255,255,255,.16);margin:0 0 0 18px}
+#days .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
+#days p{font-size:28px;line-height:38px}
+</style>
+<section id="fore" class="over" hidden><header><h1 class="slab">10-day forecast</h1><div class="seg" id="ftowns"></div><button class="btn" id="foclose" type="button">Back to photos</button></header><div id="days"></div></section>
 <section id="night" class="over" hidden><div class="n slab" id="nclock"></div><p id="ndate"></p></section>
 </div></div>
 
@@ -247,7 +269,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 .demo #demo button.on{background:#fff;color:#16243a;border-color:#fff}
 .demo #demo p{margin:0;max-width:70ch}
 </style>
-<aside id="demo"><p>Preview with sample events, birthdays, photos and weather. Pick a season or holiday to see how the frame will look then.</p><div id="picks"></div><p>Weather in Aberdeen. It changes the background on the four seasons; holidays keep their own.</p><div id="skies"></div><p>Send someone outside. On the frame they come out by themselves every minute or two. You can also tap any house in the picture; it works when nobody else is out and no train or sleigh is passing.</p><div id="whos"></div><p>What they do</p><div id="outs"></div><p>Tap the photo to see it full screen, Calendar to see the month or week and add something, or Videos to open the archive. Anything you add here is only pretend and disappears when you pick another look. Pick “New video” to see the badge. Every sample video plays the same short clip.</p></aside>
+<aside id="demo"><p>Preview with sample events, birthdays, photos and weather. Pick a season or holiday to see how the frame will look then.</p><div id="picks"></div><p>Weather in Aberdeen. It changes the background on the four seasons; holidays keep their own.</p><div id="skies"></div><p>Send someone outside. On the frame they come out by themselves every minute or two. You can also tap any house in the picture; it works when nobody else is out and no train or sleigh is passing.</p><div id="whos"></div><p>What they do</p><div id="outs"></div><p>Tap the photo to see it full screen, any town's temperature for ten days of weather, Calendar to see the month or week and add something, or Videos to open the archive. Anything you add here is only pretend and disappears when you pick another look. Pick “New video” to see the badge. Every sample video plays the same short clip.</p></aside>
 
 <script>
 {
@@ -978,7 +1000,7 @@ function drawTheme() {
 function drawWeather() {
   const h = wx[0];
   $('wx').innerHTML = h ? `<div class="ic">${icon(WX(h.code)[1], !h.day)}</div><div class="now slab">${Math.round(h.now)}°</div><div class="d">${esc(WX(h.code)[0])}<br>High ${Math.round(h.hi)}°, low ${Math.round(h.lo)}°${h.next[0] ? `<br>Tomorrow ${Math.round(h.next[0][1])}°, ${esc(WX(h.next[0][0])[0].toLowerCase())}` : ''}</div>` : '';
-  $('towns').innerHTML = TOWNS.map((t, i) => { const w = wx[i], who = t.who; return `<div class="town" style="left:${t.x - 125}px${TOWNS.some(x => x.who) ? ';top:692px' : ''}"><span class="t slab">${w ? icon(WX(w.code)[1], !w.day) + Math.round(w.now) + '°' : ''}</span><b>${esc(t.name)}</b>${who ? `<span class="who">${esc(who)}</span>` : ''}</div>`; }).join('');
+  $('towns').innerHTML = TOWNS.map((t, i) => { const w = wx[i], who = t.who; return `<button type="button" class="town" data-t="${i}" aria-label="${esc(t.name)}, ten-day forecast" style="left:${t.x - 125}px${TOWNS.some(x => x.who) ? ';top:692px' : ''}"><span class="t slab">${w ? icon(WX(w.code)[1], !w.day) + Math.round(w.now) + '°' : ''}</span><b>${esc(t.name)}</b>${who ? `<span class="who">${esc(who)}</span>` : ''}</button>`; }).join('');
   const a = alerts.filter(x => !x.ends || x.ends > +now())[0];
   $('alert').hidden = !a; if (a) $('alert').textContent = a.name + (a.ends ? ' until ' + new Date(a.ends).toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + time(new Date(a.ends)).replace(':00', '') : '');
 }
@@ -997,6 +1019,24 @@ function drawUpcoming() {
   const last = b ? (n => row(n < 60 ? 'In ' + n + (n === 1 ? ' day' : ' days') : when(d, b.on), b.x.name + (b.x.y ? ' turns ' + (b.on.getFullYear() - b.x.y) : '’s birthday')))(days(d, b.on)) : '';
   const ev = occurrences(d).slice(0, 6).map(e => row(when(d, new Date(e.t)), e.title, e.sub)), box = $('up'), room = 484 - box.offsetTop;
   let n = ev.length; do { box.innerHTML = (ev.length ? ev.slice(0, n).join('') : row('This week', 'Nothing on the calendar yet')) + last; } while (box.offsetHeight > room && --n > 0);
+}
+/* ---------- ten days for one town, from the same download as the rest of the weather, so it opens right away and works without Wi-Fi ---------- */
+const tenDays = d => (d.time || []).map((t, i) => { const g = k => d[k] && d[k][i] !== null ? d[k][i] : 0; return { d: t, code: d.weather_code[i], hi: d.temperature_2m_max[i], lo: d.temperature_2m_min[i], pop: Math.round(g('precipitation_probability_max')), snow: g('snowfall_sum') / 2.54, gust: g('wind_gusts_10m_max') * .6214 }; }).filter(x => x.hi !== null && x.lo !== null && x.code !== null);
+const warm = t => { const s = [[-10, 130, 150, 255], [20, 130, 195, 255], [40, 140, 225, 215], [60, 170, 225, 120], [75, 255, 216, 77], [95, 255, 120, 70]]; let i = 0; while (i < s.length - 2 && t > s[i + 1][0]) i++; const f = Math.min(1, Math.max(0, (t - s[i][0]) / (s[i + 1][0] - s[i][0]))); return 'rgb(' + [1, 2, 3].map(k => Math.round(s[i][k] + (s[i + 1][k] - s[i][k]) * f)).join() + ')'; };
+let foreAt = 0;
+function openFore(n) {
+  foreAt = TOWNS[n] ? n : 0; const seg = $('ftowns'), box = $('days'), today = mid(now()); seg.textContent = '';
+  TOWNS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.className = i === foreAt ? 'on' : ''; b.onclick = () => openFore(i); seg.append(b); });
+  const list = ((wx[foreAt] || {}).days || []).filter(x => parseDay(x.d) >= today).slice(0, 10);
+  if (!list.length) { box.innerHTML = '<p>The forecast isn’t here yet. It should show up within a minute or so while the frame is on Wi-Fi.</p>'; if (!DEMO && !openFore.asked) { openFore.asked = 1; setTimeout(() => { openFore.asked = 0; }, 6e4); syncWeather().then(() => { if (!$('fore').hidden) openFore(foreAt); }); } }
+  else {
+    const min = Math.min.apply(0, list.map(x => x.lo)), max = Math.max.apply(0, list.map(x => x.hi)), w = Math.max(1, max - min);
+    box.innerHTML = list.map(x => {
+      const d = parseDay(x.d), k = WX(x.code), n = days(today, d), inches = x.snow >= .75 ? Math.round(x.snow) : 0, wet = /rain|snow|storm/.test(k[1]), white = k[1] === 'snow' || (!wet && (x.snow > 0 || x.hi <= 34)), more = [x.pop >= 10 ? x.pop + '% chance' + (wet ? '' : white ? ' of snow' : ' of rain') : '', inches ? 'about ' + inches + (inches > 1 ? ' inches' : ' inch') + (white ? '' : ' of snow') : '', x.gust >= 35 ? 'gusts to ' + Math.round(x.gust) + ' mph' : ''].filter(Boolean).join(', ');
+      return `<div class="f${d.getDay() === 0 && n ? ' sat' : ''}"><span class="dy">${n ? d.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today'}<small>${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></span><span class="ic">${icon(k[1])}</span><span class="wd">${x.code === 0 ? 'Sunny' : esc(k[0])}${more ? `<small>${esc(more[0].toUpperCase() + more.slice(1))}</small>` : ''}</span><span class="lo">${Math.round(x.lo)}°</span><span class="bar"><i style="left:${((x.lo - min) / w * 100).toFixed(1)}%;right:${((max - x.hi) / w * 100).toFixed(1)}%;background:linear-gradient(90deg,${warm(x.lo)},${warm(x.hi)})"></i></span><span class="hi">${Math.round(x.hi)}°</span></div>`;
+    }).join('');
+  }
+  $('fore').hidden = false; wake(12e4);
 }
 function drawStamp() { $('stamp').textContent = DEMO ? 'Sample content' : feed.updated ? 'Updated ' + time(new Date(feed.updated)) + (days(new Date(feed.updated), new Date()) ? ' ' + new Date(feed.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') : ''; }
 function drawAll() { drawClock(); drawTheme(); drawWeather(); drawUpcoming(); drawStamp(); drawNews(); }
@@ -1024,7 +1064,7 @@ async function show(step) {
 }
 
 /* ---------- touch: full photo, month ---------- */
-function wake(ms) { clearTimeout(idle); idle = setTimeout(() => { idle = 0; $('full').hidden = $('month').hidden = $('day').hidden = $('form').hidden = $('vids').hidden = true; draft = null; lit = ''; hush2(); drawClock(); }, ms || 6e4); }
+function wake(ms) { clearTimeout(idle); idle = setTimeout(() => { idle = 0; $('full').hidden = $('month').hidden = $('day').hidden = $('form').hidden = $('fore').hidden = $('vids').hidden = true; draft = null; lit = ''; hush2(); drawClock(); }, ms || 6e4); }
 async function openFull(step) { if (!slides.length) return; let n = 0; do { at_ = (at_ + step + slides.length) % slides.length; step = step || 1; } while (slides[at_].note && ++n < slides.length); if (slides[at_].note) return; const old = $('fimg').src, s = await srcOf(slides[at_]); $('fimg').src = s; $('fimg').alt = slides[at_].caption || ''; const k = slides[at_]; if (k.w) { const z = Math.min(1280 / k.w, 800 / k.h); $('fimg').width = k.w * z; } if (/^blob:/.test(old)) URL.revokeObjectURL(old); $('full').hidden = false; wake(); }
 /* ---------- videos: a badge means something new. Tapping plays it, then the photos come back. With nothing new, tapping opens the archive. ---------- */
 const PER = 6;
@@ -1053,7 +1093,7 @@ function hush() { clearTimeout(quiet); $('player').classList.remove('quiet'); qu
 async function play(v, back) {
   if (!v || vnow) return; vnow = v.id; let u = v.src;
   if (!u) { const b = []; for (let i = 0; i < parts[v.id]; i++) { const x = await idb('get', v.id + ':' + i); if (!x) { delete parts[v.id]; store.set('parts', parts); vnow = ''; drawNews(); if (back) openVideos(vpage); return; } b.push(x); } u = vurl = URL.createObjectURL(new Blob(b, { type: v.type })); }
-  clearTimeout(idle); idle = 1; vback = !!back; $('full').hidden = $('month').hidden = $('day').hidden = $('form').hidden = $('vids').hidden = true; $('pall').hidden = library().length < 2; $('player').hidden = false; $('pause').hidden = true;
+  clearTimeout(idle); idle = 1; vback = !!back; $('full').hidden = $('month').hidden = $('day').hidden = $('form').hidden = $('fore').hidden = $('vids').hidden = true; $('pall').hidden = library().length < 2; $('player').hidden = false; $('pause').hidden = true;
   const m = $('vid'); m.src = u; m.play().catch(() => { if (vnow) $('pause').hidden = false; }); hush();
 }
 function stopVideo(where) {
@@ -1070,7 +1110,7 @@ $('vid').onclick = () => { const m = $('vid'); clearTimeout(idle); idle = 1; if 
 const playable = b => new Promise(res => { const m = document.createElement('video'), u = URL.createObjectURL(b), end = ok => { clearTimeout(t); m.removeAttribute('src'); m.load(); URL.revokeObjectURL(u); res(ok); }, t = setTimeout(() => end(false), 20000); m.muted = true; m.preload = 'auto'; m.onloadeddata = () => end(m.videoWidth > 0); m.onerror = () => end(false); m.src = u; });
 let vbusy = false;
 async function syncVideos(list) {
-  if (vbusy) return; vbusy = true;
+  if (vbusy) return; vbusy = true; let room = 1300; list = list.filter(v => (room -= v.parts) >= 0); /* newest first, up to about 4 GB */
   try {
     const bad = store.get('bad') || {}, want = {}; list.forEach(v => { want[v.id] = 1; });
     for (const id of Object.keys(parts)) if (!want[id]) delete parts[id];
@@ -1089,7 +1129,8 @@ async function syncVideos(list) {
     }
   } catch (e) {} finally { vbusy = false; }
 }
-$('left').onclick = () => openFull(0);
+$('left').onclick = () => openFull(0); $('towns').onclick = e => { const b = e.target.closest('[data-t]'); if (b) openFore(+b.dataset.t); }; $('wx').onclick = () => { if (wx[0]) openFore(0); }; $('wx').onkeydown = e => { if (e.key === 'Enter') $('wx').onclick(); };
+$('foclose').onclick = () => { clearTimeout(idle); idle = 0; $('fore').hidden = true; drawClock(); };
 $('fprev').onclick = () => openFull(-1); $('fnext').onclick = () => openFull(1);
 $('fclose').onclick = () => { $('full').hidden = true; };
 $('night').onclick = () => { if (!forced) { wake(3e5); drawClock(); } };
@@ -1299,9 +1340,9 @@ async function syncWeather() {
   if (DEMO) return;
   try {
     const q = k => TOWNS.map(t => t[k]).join(',');
-    const ask = more => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${q('lat')}&longitude=${q('lon')}&current=temperature_2m,weather_code,is_day${more}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=3`, 20000).then(x => { if (!Array.isArray(x)) throw new Error(); return x; });
+    const ask = more => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${q('lat')}&longitude=${q('lon')}&current=temperature_2m,weather_code,is_day${more}&daily=weather_code,temperature_2m_max,temperature_2m_min${more ? ',precipitation_probability_max,snowfall_sum,wind_gusts_10m_max' : ''}&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=10`, 20000).then(x => { if (!Array.isArray(x)) throw new Error(); return x; });
     const r = await ask(',snow_depth').catch(() => ask(''));
-    wx = r.map(o => ({ now: o.current.temperature_2m, code: o.current.weather_code, day: o.current.is_day, snow: o.current.snow_depth, hi: o.daily.temperature_2m_max[0], lo: o.daily.temperature_2m_min[0], next: [1, 2].map(i => [o.daily.weather_code[i], o.daily.temperature_2m_max[i], o.daily.temperature_2m_min[i]]), at: Date.now() })); store.set('wx', wx);
+    wx = r.map(o => ({ now: o.current.temperature_2m, code: o.current.weather_code, day: o.current.is_day, snow: o.current.snow_depth, hi: o.daily.temperature_2m_max[0], lo: o.daily.temperature_2m_min[0], next: [1, 2].map(i => [o.daily.weather_code[i], o.daily.temperature_2m_max[i], o.daily.temperature_2m_min[i]]), days: tenDays(o.daily), at: Date.now() })); store.set('wx', wx);
   } catch (e) { wx = wx.filter(w => Date.now() - w.at < 3 * 36e5); }
   try { const a = await getJSON(`https://api.weather.gov/alerts/active?point=${TOWNS[0].lat},${TOWNS[0].lon}`, 20000), rank = { Extreme: 0, Severe: 1, Moderate: 2 }; alerts = a.features.map(x => x.properties).filter(p => p.status === 'Actual' && p.severity in rank).sort((p, q) => rank[p.severity] - rank[q.severity]).map(p => ({ name: p.event, ends: +new Date(p.ends || p.expires) || 0 })); } catch (e) { alerts = alerts.filter(x => x.ends > Date.now()); }
   drawWeather(); drawTheme(); drawUpcoming();
@@ -1325,20 +1366,20 @@ async function start() {
     const demoRows = on => { const s = SEASONS.indexOf(stageNow.name) >= 0; const fit = SKIES.map((x, j) => j).filter(j => stageNow.name === 'winter' || (!SKIES[j][3] && (stageNow.name !== 'summer' || SKIES[j][1] !== 73))); row('skies', s ? fit.map(j => SKIES[j]) : [], j => setWx(fit[j]), fit.indexOf(on)); $('skies').previousElementSibling.style.opacity = s ? 1 : .55; const up = () => { castNext = Date.now() + 6e4; window.scrollTo({ top: 0, behavior: 'smooth' }); }, live = HOMES.filter(h => !h.people || h.people.length); if (whose >= live.length) whose = 0;
       row('whos', live.map(h => [h.name]), j => { whose = j; demoRows(on); }, whose); const H = live[whose], list = H ? Array.from(new Set(doable(H))) : [], out = list.map(k => [ACTS[k].name]).concat([['Train']], stageNow.name === 'christmas' ? [['Sleigh, Dec 24 and 25']] : []);
       row('outs', out, j => { up(); if (j >= list.length) ride(j === list.length ? 'train' : 'sleigh'); else { clearCast(); sendOut(HOMES.indexOf(H), list[j]); } }); };
-    const go = i => { forced = picks[i][1]; forced.date.setHours(forced.night ? 22 : 10, forced.night ? 40 : 24); feed = sample(forced.date); wx = SAMPLE_WX.map(w => Object.assign({}, w)); const m = forced.date.getMonth(), add = [0, 2, 14, 30, 42, 52, 60, 58, 46, 32, 16, 4][m]; wx.forEach(w => { w.now += add; w.hi += add; w.lo += add; w.next = w.next.map(n => [n[0], n[1] + add, n[2] + add]); if (add > 12 && w.code > 70) w.code = 1; }); alerts = forced.alert ? [{ name: 'Winter storm warning', ends: +forced.date + 30 * 36e5 }] : []; if (forced.bday) feed.birthdays[0] = { name: 'Emma', m: m + 1, d: forced.date.getDate(), y: 0 }; if (!$('player').hidden) stopVideo('photos'); seen = {}; const ps = feed.photos.filter(x => x.src); feed.videos = ['Snow day', 'First goal of the season', 'Piano recital', 'Hi from Milwaukee', 'Birthday candles', 'Learning to skate', 'Puppy meets baby', 'Halloween parade'].map((c, j) => ({ id: 's' + j, caption: c, at: +forced.date - j * 9 * DAY, src: '', poster: j ? ps[(j - 1) % ps.length].src : '' })); feed.videos.forEach((v, j) => { if (j || !forced.video) seen[v.id] = 1; }); closeCal(); $('full').hidden = $('vids').hidden = true; sky0 = Object.assign({}, wx[0]); drawAll(); demoRows(); castNext = Date.now() + 1500; document.querySelectorAll('#picks button').forEach((b, j) => b.classList.toggle('on', i === j)); };
+    const go = i => { forced = picks[i][1]; forced.date.setHours(forced.night ? 22 : 10, forced.night ? 40 : 24); feed = sample(forced.date); wx = SAMPLE_WX.map(w => Object.assign({}, w)); const m = forced.date.getMonth(), add = [0, 2, 14, 30, 42, 52, 60, 58, 46, 32, 16, 4][m]; wx.forEach(w => { w.now += add; w.hi += add; w.lo += add; w.next = w.next.map(n => [n[0], n[1] + add, n[2] + add]); if (add > 12 && w.code > 70) w.code = 1; }); wx.forEach((w, i) => { const c = add > 30 ? [2, 0, 95, 1, 3, 63, 0, 2, 80, 1] : add > 12 ? [2, 61, 3, 0, 1, 63, 2, 45, 3, 0] : [71, 3, 2, 73, 75, 3, 0, 2, 71, 1], q = [0, -3, 4, -6, -9, 2, 7, 5, -2, 1]; w.days = q.map((n, j) => { const x = c[(j + i * 2) % 10], wet = x > 50; return { d: key(new Date(+forced.date + j * DAY)), code: j ? x : w.code, hi: w.hi + n, lo: w.lo + n * .7, pop: wet ? 40 + (j * 17 + i * 11) % 55 : (j * 7) % 14, snow: x === 75 ? 5 : x === 73 ? 2 : 0, gust: (j + i) % 4 === 3 ? 38 : 14 }; }); }); alerts = forced.alert ? [{ name: 'Winter storm warning', ends: +forced.date + 30 * 36e5 }] : []; if (forced.bday) feed.birthdays[0] = { name: 'Emma', m: m + 1, d: forced.date.getDate(), y: 0 }; if (!$('player').hidden) stopVideo('photos'); seen = {}; const ps = feed.photos.filter(x => x.src); feed.videos = ['Snow day', 'First goal of the season', 'Piano recital', 'Hi from Milwaukee', 'Birthday candles', 'Learning to skate', 'Puppy meets baby', 'Halloween parade'].map((c, j) => ({ id: 's' + j, caption: c, at: +forced.date - j * 9 * DAY, src: '', poster: j ? ps[(j - 1) % ps.length].src : '' })); feed.videos.forEach((v, j) => { if (j || !forced.video) seen[v.id] = 1; }); closeCal(); $('full').hidden = $('vids').hidden = $('fore').hidden = true; sky0 = Object.assign({}, wx[0]); drawAll(); demoRows(); castNext = Date.now() + 1500; document.querySelectorAll('#picks button').forEach((b, j) => b.classList.toggle('on', i === j)); };
     picks.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p[0]; b.onclick = () => go(i); $('picks').append(b); });
-    fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { go, show, openMonth, openCal, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
+    fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
   } else {
     window.board = { sendOut, tapHouse, cast, homes: () => HOMES, clearCast };
     fit(); const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0) have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'de2703859f' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'd98780ac21' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(() => location.reload(), r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
   setInterval(() => { drawClock(); }, 5000); setInterval(drawSights, 3e4); castNext = Date.now() + (DEMO ? 1500 : 2e4); setInterval(nextScene, 1000); setInterval(() => { drawTheme(); drawUpcoming(); }, 6e4);
-  setInterval(() => { if (['full', 'month', 'day', 'form', 'night', 'player', 'vids'].every(x => $(x).hidden)) show(1); }, 2e4);
+  setInterval(() => { if (['full', 'month', 'day', 'form', 'fore', 'night', 'player', 'vids'].every(x => $(x).hidden)) show(1); }, 2e4);
 }
 start();
 }
