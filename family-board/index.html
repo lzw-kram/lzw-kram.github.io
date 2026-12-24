@@ -1228,13 +1228,16 @@ function nextBirthday(b, d) { let x = at(d.getFullYear(), b.m - 1, b.d); if (day
 const app = () => { try { return window.BoardApp && BoardApp.version() >= 2 ? BoardApp : null; } catch (e) { return null; } };
 let sets = Object.assign({ dark: 1, from: 22, to: 6, bright: 0 }, store.get('sets')), light = null;
 const isNight = d => { if (forced) return !!forced.night; const h = d.getHours() + d.getMinutes() / 60; return !!sets.dark && sets.from !== sets.to && (sets.from > sets.to ? h >= sets.from || h < sets.to : h >= sets.from && h < sets.to); };
+/* One pause for the whole board: every touch, and the end of a video, holds the night screen off for 5 minutes. It outlives a reload. */
+const REST = 3e5; let upTill = 0; try { const u = +localStorage.getItem('board.up') || 0; if (u <= Date.now() + REST) upTill = u; } catch (e) {}
+function stayUp() { upTill = Date.now() + REST; try { localStorage.setItem('board.up', upTill); } catch (e) {} }
 function drawClock() {
   const d = now(), t = time(d).split(' ');
   $('clock').innerHTML = esc(t[0]) + '<small>' + esc(t[1] || '') + '</small>';
   $('date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   $('nclock').textContent = t[0]; $('ndate').textContent = $('date').textContent;
   const night = isNight(d);
-  $('night').hidden = !night || idle > 0;
+  $('night').hidden = !night || idle > 0 || (!forced && upTill > Date.now() && upTill <= Date.now() + REST + 1e3);
   if (window.fully && fully.setScreenBrightness) try { const v = night ? 8 : 200; if (drawClock.b !== v) { fully.setScreenBrightness(v); drawClock.b = v; } } catch (e) {}
   const a = app(), v = !$('night').hidden ? .02 : sets.bright ? sets.bright / 100 : -1; if (a && light !== v) { light = v; a.brightness(v); }
 }
@@ -1359,8 +1362,8 @@ async function play(v, back) {
 }
 function stopVideo(where) {
   const m = $('vid'); clearTimeout(quiet); clearTimeout(idle); m.pause(); m.removeAttribute('src'); m.load(); if (vurl) { URL.revokeObjectURL(vurl); vurl = ''; }
-  if (vnow) { seen[vnow] = 1; store.set('seen', seen); vnow = ''; } $('player').hidden = true; idle = 0; drawNews(); drawClock();
-  if (where === 'all') openVideos(0); else if (where !== 'photos' && vback) openVideos(vpage);
+  if (vnow) { seen[vnow] = 1; store.set('seen', seen); vnow = ''; } $('player').hidden = true; idle = 0; if (where !== 'late') stayUp(); drawNews(); drawClock();
+  if (where === 'all') openVideos(0); else if (where !== 'photos' && where !== 'late' && vback) openVideos(vpage);
 }
 window.boardFilm = how => { if (!vnow || !film[vnow]) return; const id = vnow; stopVideo(how === 'home' ? 'photos' : how === 'all' ? 'all' : how === 'error' ? 'photos' : ''); if (how === 'error') spoiled(id); };
 function spoiled(id) { const bad = store.get('bad') || {}, a = app(); bad[id] = a ? 2 : 1; store.set('bad', bad); delete film[id]; delete parts[id]; store.set('film', film); store.set('parts', parts); if (a) a.drop(id); drawNews(); getJSON(FEED + '&problem=' + encodeURIComponent(id)).catch(() => {}); }
@@ -1370,7 +1373,7 @@ $('vnew').onclick = () => openVideos(vpage - 1); $('vold').onclick = () => openV
 $('pclose').onclick = () => stopVideo('photos'); $('pall').onclick = () => stopVideo('all');
 $('vid').onended = () => setTimeout(() => { if ($('vid').ended) stopVideo(); }, 1200);
 $('vid').onerror = () => { if ($('vid').getAttribute('src')) stopVideo(); };
-$('vid').onclick = () => { const m = $('vid'); clearTimeout(idle); idle = 1; if (m.paused) { m.play(); $('pause').hidden = true; } else { m.pause(); $('pause').hidden = false; idle = setTimeout(() => stopVideo('photos'), 5 * 6e4); } hush(); };
+$('vid').onclick = () => { const m = $('vid'); clearTimeout(idle); idle = 1; if (m.paused) { m.play(); $('pause').hidden = true; } else { m.pause(); $('pause').hidden = false; idle = setTimeout(() => stopVideo('late'), REST); } hush(); };
 const playable = b => new Promise(res => { const m = document.createElement('video'), u = URL.createObjectURL(b), end = ok => { clearTimeout(t); m.removeAttribute('src'); m.load(); URL.revokeObjectURL(u); res(ok); }, t = setTimeout(() => end(false), 20000); m.muted = true; m.preload = 'auto'; m.onloadeddata = () => end(m.videoWidth > 0); m.onerror = () => end(false); m.src = u; });
 /* Hands a finished download to the app. True when this frame has a decoder for it. */
 async function toFilm(id, got) {
@@ -1419,11 +1422,11 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + '99488127cb'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. A tap at night brings the board back for 5 minutes.';
+  $('sabout').textContent = 'Board ' + '41fa89e5df'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
-document.addEventListener('pointerdown', () => { if (!forced && idle > 1 && isNight(now()) && $('player').hidden) wake(3e5); }, true);
-$('night').onclick = () => { if (!forced) { wake(3e5); drawClock(); } };
+document.addEventListener('pointerdown', stayUp, true);
+$('night').onclick = () => { if (!forced) { stayUp(); drawClock(); } };
 
 /* ---------- calendar: month and week, a sheet for one day, and a form that adds to the family calendar ---------- */
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1676,7 +1679,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '99488127cb' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '41fa89e5df' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(() => location.reload(), r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
