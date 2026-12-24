@@ -109,6 +109,11 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 #up .when{flex:0 0 140px;color:var(--gold);font-weight:650;white-space:nowrap;font-size:25px}
 #up .what{flex:1 1 0;min-width:0;max-height:64px;overflow:hidden}
 #up .what i{font-style:normal;white-space:nowrap;opacity:.92;font-size:24px}
+#up .next{display:flex;align-items:center;margin-top:4px;padding-top:4px;border-top:2px solid rgba(255,255,255,.4);font-size:27px;line-height:32px;text-align:left}
+#up .next svg{flex:none;display:block}
+#up .next b{flex:1 1 0;min-width:0;margin:0 14px 0 12px;max-height:64px;overflow:hidden;font-weight:650}
+#up .next.sm b{font-size:23px;line-height:28px;max-height:84px}
+#up .next span{flex:none;color:var(--gold);font-weight:650;font-size:25px;white-space:nowrap}
 </style>
 <div id="right">
   <div id="clock" class="slab"></div>
@@ -1275,12 +1280,19 @@ function occurrences(d) {
   return list.sort((a, b) => a.t - b.t);
 }
 const when = (d, x) => { const n = days(d, x); return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : x.toLocaleDateString('en-US', n < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' }).replace('Wednesday', 'Wed.').replace('Thursday', 'Thurs.'); };
+/* The next birthday sits under its own line, with a cake: a candle for each year up to ten, three when the age is older or not known. */
+function cake(age) {
+  const k = age > 0 && age <= 10 ? age : 3, gap = Math.min(9, 50 / k), C = ['#e2453c', '#f2b21d', '#3f8fd9', '#4aa657']; let s = '';
+  for (let i = 0; i < k; i++) { const x = 40 + (i - (k - 1) / 2) * gap; s += `<path d="M${x - 1.8} 14h3.6v15h-3.6z" fill="${C[i % 4]}"/><path d="M${x} 3.5q4 5 0 9q-4 -4 0 -9z" fill="#ffc53d"/>`; }
+  return `<svg width="36" height="32" viewBox="0 0 80 72" aria-hidden="true">${s}<path d="M10 66V38q0-10 10-10h40q10 0 10 10v28z" fill="#e88aa5"/><path d="M10 48V38q0-10 10-10h40q10 0 10 10v10q-5 7-10 0q-5 7-10 0q-5 7-10 0q-5 7-10 0q-5 7-10 0q-5 7-10 0z" fill="#fff"/><path d="M10 60h60v6H10z" fill="#d06f8d"/><rect x="3" y="65" width="74" height="5" rx="2.5" fill="#fff"/></svg>`;
+}
 function drawUpcoming() {
   const d = now(), row = (w, a, b) => `<div class="row"><span class="when">${esc(w)}</span><span class="what">${esc(a)}${b ? ` <i>${esc(b)}</i>` : ''}</span></div>`;
   const b = data().birthdays.map(x => ({ x, on: nextBirthday(x, d) })).filter(o => days(d, o.on) > 0).sort((p, q) => p.on - q.on)[0];
-  const last = b ? (n => row(n < 60 ? 'In ' + n + (n === 1 ? ' day' : ' days') : when(d, b.on), b.x.name + (b.x.y ? ' turns ' + (b.on.getFullYear() - b.x.y) : '’s birthday')))(days(d, b.on)) : '';
+  const n0 = b ? days(d, b.on) : 0, age = b && b.x.y ? b.on.getFullYear() - b.x.y : 0;
+  const last = b ? `<div class="next">${cake(age)}<b>${esc(b.x.name + (age > 0 ? ' turns ' + age : '’s birthday'))}</b><span>${n0 === 1 ? 'Tomorrow' : n0 < 60 ? 'In ' + n0 + ' days' : when(d, b.on)}</span></div>` : '';
   const ev = occurrences(d).slice(0, 6).map(e => row(when(d, new Date(e.t)), e.title, e.sub)), box = $('up'), room = 484 - box.offsetTop;
-  let n = ev.length; do { box.innerHTML = (ev.length ? ev.slice(0, n).join('') : row('This week', 'Nothing on the calendar yet')) + last; } while (box.offsetHeight > room && --n > 0);
+  let n = ev.length; do { box.innerHTML = (ev.length ? ev.slice(0, n).join('') : row('This week', 'Nothing on the calendar yet')) + last; const x = box.querySelector('.next b'); if (x && x.scrollHeight > 66) x.parentNode.classList.add('sm'); } while (box.offsetHeight > room && --n > 0);
 }
 /* ---------- ten days for one town, from the same download as the rest of the weather, so it opens right away and works without Wi-Fi ---------- */
 const tenDays = d => (d.time || []).map((t, i) => { const g = k => d[k] && d[k][i] !== null ? d[k][i] : 0; return { d: t, code: d.weather_code[i], hi: d.temperature_2m_max[i], lo: d.temperature_2m_min[i], pop: Math.round(g('precipitation_probability_max')), snow: g('snowfall_sum') / 2.54, gust: g('wind_gusts_10m_max') * .6214, up: d.sunrise && d.sunrise[i] ? d.sunrise[i].slice(11, 16) : '', down: d.sunset && d.sunset[i] ? d.sunset[i].slice(11, 16) : '' }; }).filter(x => x.hi !== null && x.lo !== null && x.code !== null);
@@ -1422,7 +1434,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + '41fa89e5df'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + 'a0ffb2062e'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -1679,7 +1691,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '41fa89e5df' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a0ffb2062e' && !idle) location.reload(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(() => location.reload(), r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
