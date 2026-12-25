@@ -2048,17 +2048,31 @@ function openFore(n) {
 function drawAll() { drawClock(); drawTheme(); drawWeather(); drawUpcoming(); drawNews(); }
 
 /* ---------- slideshow ---------- */
-function buildSlides() {
-  const f = data(), p = f.photos.filter(x => x.src || have[x.id]); slides = [];
-  p.forEach((x, i) => { if (f.note && f.note.text && i % 6 === 0) slides.push({ note: f.note }); slides.push(x); });
+/* Each time through: the last two weeks' uploads, shuffled, then the rest, shuffled, with the older ones spread out among them all. */
+const NEWISH = 14 * DAY, pid = x => x.id || x.src, onHand = () => data().photos.filter(x => x.src || have[x.id]), dealt = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+let next_ = {}; /* brand-new photos waiting for their first turn */
+function newPass() {
+  const f = data(), p = onHand(), was = slides.length && slides[slides.length - 1], isNew = x => x.at > Date.now() - NEWISH, main = dealt(p.filter(x => !x.old && isNew(x))).concat(dealt(p.filter(x => !x.old && !isNew(x)))), old = dealt(p.filter(x => x.old)), gap = (main.length + old.length) / (old.length || 1);
+  old.forEach((x, i) => main.splice(Math.min(main.length, Math.floor((i + .5) * gap)), 0, x)); if (was && !was.note && main.length > 1 && pid(main[0]) === pid(was)) main.splice(1 + Math.floor(Math.random() * (main.length - 1)), 0, main.shift());
+  slides = []; next_ = {}; main.forEach((x, i) => { if (f.note && f.note.text && i % 6 === 0) slides.push({ note: f.note }); slides.push(x); });
   if (!p.length && f.note && f.note.text) slides.push({ note: f.note });
+}
+function stepTo(step) { at_ += step; if (at_ >= slides.length) { newPass(); at_ = 0; } else if (at_ < 0) at_ = slides.length - 1; if (slides[at_]) delete next_[pid(slides[at_])]; }
+/* start: begin again. Otherwise keep the place: drop what is gone, and put in what has arrived, a new upload right after the photo that is showing. */
+function buildSlides(start) {
+  if (start || !slides.some(s => !s.note)) newPass();
+  else {
+    const p = onHand(), by = {}, had = {}; p.forEach(x => { by[pid(x)] = x; });
+    for (let i = slides.length - 1; i >= 0; i--) { const s = slides[i]; if (s.note) continue; if (by[pid(s)]) { slides[i] = by[pid(s)]; had[pid(s)] = 1; } else { slides.splice(i, 1); if (i <= at_) at_--; } }
+    p.forEach(x => { if (had[pid(x)]) return; let i = at_ + 1; if (!x.old && x.at > Date.now() - 2 * DAY) { while (i < slides.length && !slides[i].note && next_[pid(slides[i])]) i++; next_[pid(x)] = 1; } else i += Math.floor(Math.random() * (slides.length - at_)); slides.splice(i, 0, x); });
+  }
   $('empty').textContent = slides.length ? '' : DEMO || cfg ? 'Photos will show here once they are added to the shared folder.' : 'This frame isn’t connected yet. Open the private setup address on it once.';
 }
 const PLAY = '<svg class="play" width="110" height="110" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="rgba(0,0,0,.6)" stroke="#fff" stroke-width="2"/><path d="M19 14l17 10-17 10z" fill="#fff"/></svg>';
 async function srcOf(s) { if (s.poster) return s.poster; if (s.src) return s.src; const b = await idb('get', s.id); return b ? URL.createObjectURL(b) : ''; }
 async function show(step) {
   if (!slides.length) return;
-  at_ = (at_ + step + slides.length) % slides.length; const s = slides[at_], el = document.createElement('div');
+  stepTo(step); const s = slides[at_], el = document.createElement('div'); if (!s) return;
   if (s.note) { el.className = 'print note'; const t = document.createElement('div'), p = document.createElement('p'); t.textContent = s.note.text; t.style.fontSize = s.note.text.length > 150 ? '34px' : ''; p.textContent = s.note.from || ''; el.append(t, p); }
   else {
     const src = await srcOf(s); if (!src) return; const im = new Image(); im.alt = s.caption || ''; im.src = src; try { await im.decode(); } catch (e) { return; }
@@ -2071,7 +2085,7 @@ async function show(step) {
 
 /* ---------- touch: full photo, month ---------- */
 function wake(ms) { clearTimeout(idle); idle = setTimeout(() => { idle = 0; $('full').hidden = $('month').hidden = $('day').hidden = $('form').hidden = $('fore').hidden = $('vids').hidden = $('sets').hidden = $('tims').hidden = $('tname').hidden = true; nam = null; draft = null; lit = ''; hush2(); drawClock(); }, ms || 6e4); }
-async function openFull(step) { if (!slides.length) return; let n = 0; do { at_ = (at_ + step + slides.length) % slides.length; step = step || 1; } while (slides[at_].note && ++n < slides.length); if (slides[at_].note) return; const old = $('fimg').src, s = await srcOf(slides[at_]); $('fimg').src = s; $('fimg').alt = slides[at_].caption || ''; const k = slides[at_]; if (k.w) { const z = Math.min(1280 / k.w, 800 / k.h); $('fimg').width = k.w * z; } if (/^blob:/.test(old)) URL.revokeObjectURL(old); $('full').hidden = false; wake(); }
+async function openFull(step) { if (!slides.length) return; let n = 0; do { stepTo(step); step = step || 1; } while (slides[at_] && slides[at_].note && ++n < slides.length); if (!slides[at_] || slides[at_].note) return; const old = $('fimg').src, s = await srcOf(slides[at_]); $('fimg').src = s; $('fimg').alt = slides[at_].caption || ''; const k = slides[at_]; if (k.w) { const z = Math.min(1280 / k.w, 800 / k.h); $('fimg').width = k.w * z; } if (/^blob:/.test(old)) URL.revokeObjectURL(old); $('full').hidden = false; wake(); }
 /* ---------- videos: a badge means something new. Tapping plays it, then the photos come back. With nothing new, tapping opens the archive. ---------- */
 const PER = 6;
 let parts = store.get('parts') || {}, seen = store.get('seen') || {}, vurl = '', vnow = '', vpage = 0, vback = false, quiet = 0, stills = [], vload = null, film = store.get('film') || {}; /* vload: the video on its way and how much of it is here. film: the ones the app plays */
@@ -2173,7 +2187,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + 'a0aaefb46f'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + '013d9ce471'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -2540,11 +2554,11 @@ let busy = false;
 async function syncFeed() {
   if (!cfg || busy) return; busy = true;
   try {
-    const f = await getJSON(FEED); if (!f || f.error) throw new Error(f && f.error);
+    const f = await getJSON(FEED, 12e4); if (!f || f.error) throw new Error(f && f.error);
     const first = !slides.length || JSON.stringify(f.note) !== JSON.stringify(feed.note); feed = f; store.set('feed', f); drawAll();
     const want = {}; f.photos.concat(f.videos || []).forEach(p => { want[p.id] = 1; }); useTowns();
     for (const k of Object.keys(have)) if (!want[k] && k.indexOf(':') < 0) { await idb('delete', k); delete have[k]; }
-    if (first) { buildSlides(); at_ = -1; show(1); }
+    if (first) { buildSlides(1); at_ = -1; show(1); } else buildSlides();
     for (const p of f.photos) if (!have[p.id]) { try { if (await keepPicture(p.id)) { const was = slides.length; buildSlides(); if (!was) show(0); } } catch (e) {} await new Promise(r => setTimeout(r, 400)); }
     buildSlides(); syncVideos(f.videos || []);
   } catch (e) {} finally { busy = false; }
@@ -2601,13 +2615,13 @@ async function start() {
       row('outs', out, j => { up(); if (forced.run) { forced.run = 0; forced.date = forced.was; drawAll(); } if (/^Everyone: /.test(out[j][0])) { clearCast(); sendFete(); } else if (/^Midnight/.test(out[j][0])) { clearCast(); forced.was = forced.date; forced.date = new Date(forced.date.getFullYear() - (forced.date.getMonth() ? 0 : 1), 11, 31, 23, 59, 34); forced.run = Date.now(); drawAll(); } else if (j >= list.length) { clearCast(); ride(j === list.length ? 'train' : 'sleigh'); } else { clearCast(); sendOut(HOMES.indexOf(H), list[j]); } }); };
     const go = i => { if (forced && forced.run) { forced.run = 0; forced.date = forced.was; } forced = picks[i][1]; forced.date.setHours(forced.night ? 22 : 10, forced.night ? 40 : 24); feed = sample(forced.date); wx = SAMPLE_WX.map(w => Object.assign({}, w)); const m = forced.date.getMonth(), add = [0, 2, 14, 30, 42, 52, 60, 58, 46, 32, 16, 4][m]; wx.forEach(w => { w.now += add; w.hi += add; w.lo += add; w.next = w.next.map(n => [n[0], n[1] + add, n[2] + add]); if (add > 12 && w.code > 70) w.code = 1; }); wx.forEach((w, i) => { const c = add > 30 ? [2, 0, 95, 1, 3, 63, 0, 2, 80, 1] : add > 12 ? [2, 61, 3, 0, 1, 63, 2, 45, 3, 0] : [71, 3, 2, 73, 75, 3, 0, 2, 71, 1], q = [0, -3, 4, -6, -9, 2, 7, 5, -2, 1]; w.days = q.map((n, j) => { const x = c[(j + i * 2) % 10], wet = x > 50; return { d: key(new Date(+forced.date + j * DAY)), code: j ? x : w.code, hi: w.hi + n, lo: w.lo + n * .7, pop: wet ? 40 + (j * 17 + i * 11) % 55 : (j * 7) % 14, snow: x === 75 ? 5 : x === 73 ? 2 : 0, gust: (j + i) % 4 === 3 ? 38 : 14, up: add > 30 ? '06:1' + j : '08:1' + j, down: add > 30 ? '21:0' + (9 - j) : '16:5' + j }; }); }); alerts = forced.alert ? [{ name: 'Winter storm warning', ends: +forced.date + 30 * 36e5 }] : []; if (forced.bday) feed.birthdays[0] = { name: 'Emma', m: m + 1, d: forced.date.getDate(), y: 0 }; if (forced.big) feed.birthdays[0] = { name: forced.big, m: m + 1, d: forced.date.getDate(), y: 0 }; if (!$('player').hidden) stopVideo('photos'); seen = {}; const ps = feed.photos.filter(x => x.src); feed.videos = ['Snow day', 'First goal of the season', 'Piano recital', 'Hi from Milwaukee', 'Birthday candles', 'Learning to skate', 'Puppy meets baby', 'Halloween parade'].map((c, j) => ({ id: 's' + j, caption: c, at: +forced.date - j * 9 * DAY, src: '', poster: j ? ps[(j - 1) % ps.length].src : '' })); feed.videos.forEach((v, j) => { if (j || !forced.video) seen[v.id] = 1; }); closeCal(); $('full').hidden = $('vids').hidden = $('fore').hidden = true; sky0 = Object.assign({}, wx[0]); drawAll(); demoRows(); castNext = Date.now() + 1500; document.querySelectorAll('#picks button').forEach((b, j) => b.classList.toggle('on', i === j)); };
     picks.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p[0]; b.onclick = () => go(i); $('picks').append(b); });
-    fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { timers: { due, get list() { return tims; }, chime }, planned: () => plan && { left: plan.jobs.length, pics: Object.keys(plan.pics).length }, sendFete, feteAt, PARTY, kindNow, fete: () => fete, picks, go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, person, COSTUMES, HATS, PRINT, freshDecks, route, runTrain, hatch, TALES, nextTale, eggList, endEggs, shell, nextShell, PADS, ambient, midnight, nye, toNewYear, drop: () => drop, now, force: f => { forced = f; }, playing: () => playing, omen, drawFlame, wx: () => wx, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
+    fit(); go(0); buildSlides(1); at_ = -1; show(1); window.board = { timers: { due, get list() { return tims; }, chime }, planned: () => plan && { left: plan.jobs.length, pics: Object.keys(plan.pics).length }, sendFete, feteAt, PARTY, kindNow, fete: () => fete, picks, go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, person, COSTUMES, HATS, PRINT, freshDecks, route, runTrain, hatch, TALES, nextTale, eggList, endEggs, shell, nextShell, PADS, ambient, midnight, nye, toNewYear, drop: () => drop, now, force: f => { forced = f; }, playing: () => playing, omen, drawFlame, wx: () => wx, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
   } else {
     window.board = { sendFete, fete: () => fete, drop: () => drop, sendOut, tapHouse, cast, homes: () => HOMES, clearCast, ride, hatch, hush: ms => { castNext = Date.now() + ms; } };
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a0aaefb46f') refresh(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '013d9ce471') refresh(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(refresh, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
