@@ -57,7 +57,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 .track{position:absolute;left:0;top:0;width:1280px;height:60px;overflow:hidden;will-change:transform}
 .track svg{will-change:transform}
 .coil{position:absolute;left:0;top:23px;width:36px;height:36px;transform-origin:50% 100%;will-change:transform}
-#high,#mast{position:absolute;left:0;top:0;width:1280px;height:800px;overflow:hidden;pointer-events:none;z-index:1}
+#high,#mast,#boomf{position:absolute;left:0;top:0;width:1280px;height:800px;overflow:hidden;pointer-events:none;z-index:1}
 #high .egg{height:800px}
 #flame{position:absolute;top:541px;width:24px;height:28px;transform-origin:50% 100%;pointer-events:none}
 #flame.wet{will-change:opacity;animation:flame 1.7s steps(6) infinite}
@@ -79,16 +79,19 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 @keyframes flash{0%,95%{opacity:0}95.6%{opacity:.9}96.6%{opacity:.25}97.4%{opacity:.7}100%{opacity:0}}
 .mist{position:absolute;width:900px;height:120px;background:radial-gradient(closest-side,rgba(235,240,243,.75),rgba(235,240,243,0));will-change:transform;animation:mist 42s ease-in-out infinite alternate}
 @keyframes mist{to{transform:translate3d(130px,0,0)}}
-.burst{position:absolute;animation:burst 5s ease-in-out infinite}
-@keyframes burst{0%,100%{opacity:.25}50%{opacity:1}}
+#boom{position:absolute;left:0;top:0;width:1280px;height:800px;overflow:hidden;pointer-events:none}
+.shell{position:absolute;width:0;height:0}
+.dusk{position:absolute;left:0;top:0;width:1280px;height:640px;will-change:opacity;background:linear-gradient(rgba(9,10,38,.46) 0,rgba(9,10,38,.46) 74%,rgba(9,10,38,0) 100%)}
+.dusk::before{content:"";position:absolute;left:52px;top:58px;width:640px;height:460px;background:rgba(9,10,38,.6);box-shadow:0 0 22px 11px rgba(9,10,38,.6)}
 #top{position:absolute;left:0;top:0;width:1280px;height:46px;pointer-events:none}
 </style>
+<div id="boom" aria-hidden="true"></div>
 <div id="land" aria-hidden="true"></div>
 <div id="flame" aria-hidden="true" hidden></div>
 <div id="towns"></div>
 <div id="keep" aria-hidden="true"><svg id="kept0"></svg><svg id="kept1"></svg><svg id="kept2"></svg><svg id="kept3"></svg></div>
 <div id="cast" aria-hidden="true"><svg id="cast0" style="left:130px;width:326px" viewBox="130 85 326 180"></svg><svg id="cast1" style="left:470px;width:278px" viewBox="470 85 278 180"></svg><svg id="cast2" style="left:816px;width:234px" viewBox="816 85 234 180"></svg><svg id="cast3" style="left:1090px;width:190px" viewBox="1090 85 190 180"></svg></div>
-<svg id="feted" viewBox="0 66 1280 200" aria-hidden="true"></svg><div id="mast" aria-hidden="true"></div><canvas id="fetew" width="1280" height="200" aria-hidden="true"></canvas><svg id="feteb" viewBox="0 66 1280 200" aria-hidden="true"></svg><svg id="fete" viewBox="0 66 1280 200" aria-hidden="true"></svg><canvas id="fetec" width="1280" height="200" aria-hidden="true"></canvas>
+<svg id="feted" viewBox="0 66 1280 200" aria-hidden="true"></svg><div id="boomf" aria-hidden="true"></div><div id="mast" aria-hidden="true"></div><canvas id="fetew" width="1280" height="200" aria-hidden="true"></canvas><svg id="feteb" viewBox="0 66 1280 200" aria-hidden="true"></svg><svg id="fete" viewBox="0 66 1280 200" aria-hidden="true"></svg><canvas id="fetec" width="1280" height="200" aria-hidden="true"></canvas>
 <div id="eggs" aria-hidden="true"></div>
 <div id="high" aria-hidden="true"></div>
 <div id="rail" aria-hidden="true"></div>
@@ -463,13 +466,13 @@ function pickTheme(d) {
 const T = {
   winter: { sky: ['#1d3a5f', '#2f5a86', '#a9c7dd'], g: ['#8fafc9', '#c9dbe8', '#eef4f8'], gink: '#1c3048', gold: '#ffdc7a', roof: '#3b4d63', snow: 1, trees: 'pine', fx: 'snow' },
   christmas: { sky: ['#0f3a30', '#1a5545', '#7fae97'], g: ['#5f9480', '#cfe2d9', '#f3f8f4'], gink: '#143328', gold: '#ffd76b', roof: '#8f2430', snow: 1, trees: 'pine', fx: 'snow', deco: 'christmas' },
-  newyear: { sky: ['#1b1b4b', '#3b2f78', '#8d72b5'], g: ['#6a589c', '#c7bfe0', '#efecf8'], gink: '#241c52', gold: '#ffe28a', roof: '#37306b', snow: 1, trees: 'pine', fx: 'fireworks', burst: ['#ffe28a', '#ff8fb8', '#9fe3ff'] },
+  newyear: { sky: ['#1b1b4b', '#3b2f78', '#8d72b5'], g: ['#6a589c', '#c7bfe0', '#efecf8'], gink: '#241c52', gold: '#ffe28a', roof: '#37306b', snow: 1, trees: 'pine', fx: 'fireworks' },
   valentine: { sky: ['#7a1f45', '#a1345f', '#f0a9bb'], g: ['#cf7f97', '#f5d3dc', '#fdf0f3'], gink: '#5a1230', gold: '#ffe1a8', roof: '#8c2348', snow: 1, trees: 'pine', deco: 'hearts' },
   stpatrick: { sky: ['#0d4a3a', '#17664c', '#a9d8a8'], g: ['#5f9f6a', '#4f9150', '#cfe9b8'], gink: '#123a20', gold: '#ffe07a', roof: '#3a4a3a', trees: 'round', leaf: '#3c7f45', deco: 'rainbow' },
   easter: { sky: ['#3a4f9a', '#5a6dba', '#f7d3e2'], g: ['#9cbf8a', '#86bd6c', '#d9efbf'], gink: '#23401f', gold: '#ffe58f', roof: '#7a5a8f', trees: 'round', leaf: '#f0a8c4', deco: 'eggs' },
   spring: { sky: ['#1f5f7f', '#33809e', '#d3ecdf'], g: ['#8fbf8f', '#76b066', '#d6ecb8'], gink: '#1f3f22', gold: '#ffe58f', roof: '#7a4a3a', trees: 'round', leaf: '#f2b6c8', deco: 'tulips' },
   summer: { sky: ['#0f5596', '#1f70b3', '#bfe3f2'], g: ['#7fb36a', '#dcb653', '#f3dc8e'], gink: '#41300a', gold: '#ffe98a', roof: '#8f3b2e', trees: 'round', leaf: '#3f8a4a', deco: 'sunflowers', sun: 1 },
-  july4: { sky: ['#14214f', '#26397a', '#7d8fc7'], g: ['#445a86', '#4b7a52', '#c9e0b0'], gink: '#1c3a1f', gold: '#ffe28a', roof: '#a32a35', trees: 'round', leaf: '#2f6b45', fx: 'fireworks', burst: ['#ffffff', '#ff6b6b', '#8fb8ff'], deco: 'flags', bunting: ['#d8343f', '#ffffff', '#3c62c4'] },
+  july4: { sky: ['#14214f', '#26397a', '#7d8fc7'], g: ['#445a86', '#4b7a52', '#c9e0b0'], gink: '#1c3a1f', gold: '#ffe28a', roof: '#a32a35', trees: 'round', leaf: '#2f6b45', fx: 'fireworks', deco: 'flags', bunting: ['#d8343f', '#ffffff', '#3c62c4'] },
   fall: { sky: ['#6b2f1f', '#94462a', '#f3c27a'], g: ['#c98a4a', '#d9a04a', '#f3d9a0'], gink: '#47230c', gold: '#ffdf8a', roof: '#5a3326', trees: 'round', leaf: '#d8652a', deco: 'pumpkins' },
   halloween: { sky: ['#27123f', '#4a1f63', '#f08a3a'], g: ['#8a3f5a', '#3b2350', '#2a1839'], gink: '#ffe9cf', gold: '#ffb84d', roof: '#1d1029', trees: 'bare', deco: 'halloween', moon: 1 },
   thanksgiving: { sky: ['#4f2433', '#7d3a35', '#f2b36b'], g: ['#b8743f', '#cf9440', '#f0d396'], gink: '#43200f', gold: '#ffdf8a', roof: '#6b2f2a', trees: 'round', leaf: '#b8472a', deco: 'harvest' }
@@ -722,7 +725,6 @@ const bunting = c => { let s = '<path d="M0 6Q320 30 640 8T1280 6" fill="none" s
 const lights = () => { let s = '', i, d = 'M0 4'; for (i = 0; i < 8; i++) d += `q80 30 160 0`; s = `<path d="${d}" fill="none" stroke="#0a2a22" stroke-width="3"/>`; for (i = 0; i < 40; i++) { const u = (i % 5 + .5) / 5, x = Math.floor(i / 5) * 160 + u * 160, y = 4 + 60 * u * (1 - u); s += `<ellipse cx="${x}" cy="${y + 9}" rx="6.5" ry="9" fill="${['#e8443f', '#ffd84d', '#4fb3e8', '#58b368'][i % 4]}"/>`; } return `<svg width="1280" height="46">${s}</svg>`; };
 function fx(t) {
   if (t.fx === 'snow') { let s = ''; for (let i = 0; i < (t.heavy ? 30 : 16); i++) { const z = 5 + i % 4 * 2, d = 13 + i * 7 % 11; s += `<i class="flake" style="left:${(i * 83 + 20) % 1260}px;width:${z}px;height:${z}px;animation-duration:${d}s;animation-delay:-${i * 5 % d}s;opacity:${.5 + i % 3 * .15}"></i>`; } return s; }
-  if (t.fx === 'fireworks') return [[400, 596, 52], [735, 596, 58], [960, 590, 50]].map((b, k) => { let s = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, c = Math.cos(a), n = Math.sin(a), r = b[2]; s += `<path d="M${r + c * r * .3} ${r + n * r * .3}L${r + c * r * .82} ${r + n * r * .82}" stroke="${t.burst[k]}" stroke-width="4" stroke-linecap="round"/>` + circ(r + c * r * .94, r + n * r * .94, 3, t.burst[(k + 1) % 3]); } return `<svg class="burst" style="left:${b[0] - b[2]}px;top:${b[1] - b[2]}px;animation-delay:-${k * 1.7}s" width="${b[2] * 2}" height="${b[2] * 2}">${s}</svg>`; }).join('');
   return '';
 }
 
@@ -1113,14 +1115,14 @@ function sendOut(j, id) { /* j: which house, id: which act */
   lastAct = id; lastYard = j; keepIt(i, ''); if (id === 'eggs') hopBy(YARD[i].s[0], (OUT + 9.6) * 1000); cast[i] = { i, id, act: A, k, by, byAt: by.map((p, n) => byFrom - n * 21), b, wear, home: H, at: spots(A, k.length), name: t.name, r: n => { const v = Math.sin(n * 127.1 + seed) * 43758.5; return v - Math.floor(v); }, t0: performance.now() }; if (!castTimer) castTimer = setInterval(step, 83); return true;
 }
 const quietNow = () => !fete && !Object.keys(cast).length && !$('flight').firstChild;
-function tapHouse(j) { if (covered() || waitTrain(() => tapHouse(j)) || !quietNow()) return false; /* with a train in the way, they come out once it has gone */ const H = HOMES[j], kind = kindNow(), ok = H && (H.people || []).some(q => q.who === 'grandparent') && (kind === 'birthday' || (kind && lastAct !== 'fete')) && sendFete() || sendOut(j); if (ok) castNext = Date.now() + 6e4; return ok; }
+function tapHouse(j) { if (nye() && toNewYear() < 75e3 && !dropOver) return false; if (covered() || waitTrain(() => tapHouse(j)) || !quietNow()) return false; /* with a train in the way, they come out once it has gone */ const H = HOMES[j], kind = kindNow(), ok = H && (H.people || []).some(q => q.who === 'grandparent') && !nye() && (kind === 'birthday' || (kind && lastAct !== 'fete')) && sendFete() || sendOut(j); if (ok) castNext = Date.now() + 6e4; return ok; }
 function drawDoors() { /* each drawn house is a button nobody can see */
   $('doors').textContent = ''; drawEggs(); HOMES.forEach((h, j) => { const b = document.createElement('button'), up = h.up || h.h * 1.62, top = h.y - up; b.type = 'button'; b.setAttribute('aria-label', 'Send someone out: ' + h.name); b.style.cssText = `left:${h.x - h.w / 2 - 10}px;top:${Math.round(470 + top - 4)}px;width:${h.w + 20}px;height:${Math.round(up + 20)}px`; b.onclick = () => tapHouse(j); $('doors').append(b); });
 }
 const covered = () => document.hidden || ['full', 'month', 'night', 'player', 'vids', 'fore', 'sets', 'tims', 'ring'].some(x => !$(x).hidden);
 function step() {
   if (fete && !fete.t0) { if (fete.made >= fete.want || performance.now() - feteWait > 2500) fete.t0 = performance.now(); return; } /* the first ones out need their pictures */
-  if (fete) { const t = (performance.now() - fete.t0) / 1000; if (t >= fete.all) endFete(); else if (!covered()) feteAt(fete, t); }
+  if (fete) { const t = (performance.now() - fete.t0) / 1000; if (t >= fete.all) endFete(); else if (t >= 0 && !covered()) feteAt(fete, t); }
   Object.keys(cast).forEach(i => { const c = cast[i], t = (performance.now() - c.t0) / 1000, s = sceneAt(c, t); if (s == null) { $('cast' + i).innerHTML = ''; if (c.act.keep) keepIt(i, g_(YARD[i].s[0], YARD[i].s[1], Z, c.act.keep(c))); delete cast[i]; } else if (!covered()) $('cast' + i).innerHTML = s; });
   if (!Object.keys(cast).length && !fete) { clearInterval(castTimer); castTimer = 0; }
 }
@@ -1130,7 +1132,7 @@ function clearCast() { endFete(); endEggs(); if (DEMO) $('rail').textContent = $
 let fete = null, feteNext = Date.now() + 2 * 6e4;
 const GY = 243, BX = 640, INK = ['#b3202c', '#1f5f99', '#6b3fa0', '#1f7042', '#b0306a'], LINEN = ['#d8343f', '#e0a126', '#2f7fc1', '#2f8a5b', '#7b4fb0'];
 const LOOSE = (t, n, i) => Math.floor(t * n + i * .37); /* a beat, so a dancing person is redrawn a few times a second, not twelve */
-const kindNow = () => { const S = stageNow; return !S ? '' : S.big && S.big.length ? 'birthday' : !S.party && PARTY[S.name] ? S.name : ''; };
+const kindNow = () => { const S = stageNow; return !S ? '' : nye() ? 'newyear' : S.big && S.big.length ? 'birthday' : !S.party && PARTY[S.name] ? S.name : ''; };
 let plan = null, feteWait = 0;
 const feteSig = () => { const S = stageNow; return S ? [kindNow(), S.t.key, S.name, (S.big || []).join(), JSON.stringify(data().houses)].join('|') : ''; };
 function planFete() { /* who, where and when; nothing moves yet */
@@ -1158,7 +1160,7 @@ function sendFete() {
 }
 /* From the back: lit doors, people walking, the banner, the tree or pot or egg, people standing. */
 const LAYERS = ['feted', 'fetew', 'feteb', 'fete', 'fetec'];
-function endFete() { if (!fete) return; fete.pics = {}; fete.jobs = []; fete = null; $('fete').innerHTML = $('feteb').innerHTML = $('feted').innerHTML = ''; $('mast').textContent = ''; ['fetec', 'fetew'].forEach(k => { const c = $(k); c.width = c.width; }); LAYERS.forEach(k => { $(k).style.display = 'none'; }); if (!Object.keys(cast).length) { clearInterval(castTimer); castTimer = 0; } }
+function endFete() { if (!fete) return; fete.pics = {}; fete.jobs = []; fete = null; $('fete').innerHTML = $('feteb').innerHTML = $('feted').innerHTML = ''; $('mast').textContent = $('boomf').textContent = ''; ['fetec', 'fetew'].forEach(k => { const c = $(k); c.width = c.width; }); LAYERS.forEach(k => { $(k).style.display = 'none'; }); if (!Object.keys(cast).length) { clearInterval(castTimer); castTimer = 0; } }
 function banner(F, u, up) { /* u: how much is unrolled, up: how far the poles have come up */
   const X0 = 226, X1 = 1054, w = X1 - X0, top = 93, h = 60, sag = 20, y = v => top + 4 * sag / 2 * v * (1 - v), text = F.text;
   if (!F.size) { const c = document.createElement('canvas').getContext('2d'); c.font = '600 100px Zilla'; F.size = Math.min(52, Math.floor((w - 70) / c.measureText(text).width * 100)); }
@@ -1244,7 +1246,7 @@ const PARTY = {
     },
     pose(x, q, F) { if (q > 10 && q < 14) return cheerUp(x, q); if (q >= 14 && q < 26.4) return sway(x, q); const i = F.who.indexOf(x); return XTREE.some((o, j) => (j * 3 + 1) % F.who.length === i && q > .1 + j * .5 && q < .9 + j * .5) ? { o: { la: x.x > BX ? -128 : -20, ra: x.x > BX ? 20 : 128, mouth: 1 }, y: 3 } : q > 9 && q < 10 ? { o: { dir: 0, mouth: 1, wide: 1.1 } } : {}; } },
   newyear: { name: 'The ball drop', hold: 27, gap: 70, wear: 'snow', hats: 1, open: 10.4, text: () => 'Happy New Year!',
-    draw(F, q0, put, at, t) { const q = t - F.T2; if (!F.ball && q > -2.4 && t < F.end + 1.5) F.ball = ballDrop(F); if (F.ball) F.ball.tick(q); },
+    draw(F, q0, put, at, t) { const q = t - F.T2; if (!F.ball && q > -2.4 && t < F.end + 1.5) F.ball = ballDrop(F); if (F.ball) F.ball.tick(q); show_(F, q - 10.2, 15.6, 10); },
     pose(x, q, F, t, u) { if (q > 0 && q < 10) { const f = q % 1; return { o: { la: f < .5 ? -120 : -40, ra: f < .5 ? 120 : 40, mouth: f < .5, dir: x.x < BX ? 1 : -1 }, y: arc(Math.min(1, f * 1.8)) * 7 }; } if (q < 0 || q > 26) return {}; const h = u > .97, c = cheerUp(x, q, 156); c.tie = h; if (h) c.o.dir = 0; return c; } },
   valentine: { name: 'Passing the love along', hold: 26, mid: 1, gap: 60, wear: 'snow', bits: false,
     prep(F) { F.love = 1 + Math.max(F.left.length, F.right.length) * .85; },
@@ -1274,8 +1276,7 @@ const PARTY = {
     draw(F, q, put, at, t, gone) {
       const k = Math.min(pop(cl(t, 1, 1.8)), gone), r = ez(cl(q, .8, 6)); put('back', 'pole' + (k > 0), () => k > 0 ? oval(0, 0, 12, 3, '#6f7884') + rect(-2, -166, 4, 166, '#dfe4ea') + dot(0, -167, 4.4, '#ffd84d') : '', `translate(${BX} ${GY + 2}) scale(1 ${n1(k * 100) / 100 || .001})`);
       put('prop', q > 0 && q < 27.2 ? 'flag' : '', FLAG, `translate(${BX + 2} ${n1(GY - 34 - 126 * r + (q > 27 ? 126 * cl(q, 27, 27.8) : 0))}) skewY(${n1(Math.sin(t * 3) * 3)})`);
-      if (q > 7.4 && q < 26) for (let i = Math.max(0, Math.floor((q - 7.4) / .8) - 1); i <= Math.floor((q - 7.4) / .8); i++) { const u = (q - 7.4 - i * .8) / 1.5; if (u >= 1) continue; const x = BX + (i % 2 ? 1 : -1) * (70 + F.r(i) * 330), y = 92 + F.r(i + 40) * 34, R = (24 + F.r(i + 80) * 16) * ez(Math.min(1, u * 1.8)), c = [['#ffffff', '#ff6b6b'], ['#8fb8ff', '#ffffff'], ['#ff6b6b', '#ffe28a']][i % 3];
-        F.ops.push([g => { g.globalAlpha = 1 - Math.pow(u, 3); g.strokeStyle = c[0]; g.fillStyle = c[1]; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); for (let j = 0; j < 12; j++) { const C = Math.cos(j * .5236), S = Math.sin(j * .5236); g.moveTo(x + C * R * .45, y + S * R * .45); g.lineTo(x + C * R * .85, y + S * R * .85 + u * 5); } g.stroke(); g.beginPath(); for (let j = 0; j < 12; j++) { const X = x + Math.cos(j * .5236) * R, Y = y + Math.sin(j * .5236) * R + u * 7; g.moveTo(X + 2.2, Y); g.arc(X, Y, 2.2, 0, 6.3); } g.fill(); }]); }
+      show_(F, t - F.T2 - 6.6, 18.4, .8);
     },
     pose(x, q) { if (q < .5 || q > 26) return {}; if (q < 7.4) return x.k.army ? { o: { salute: 1 } } : { o: { heart: 1 } }; const w = LOOSE(q, 4, x.n) % 2, c = cheerUp(x, q); c.o = { la: -30, ra: w ? 128 : 160, mouth: c.o.mouth, hold: rect(-.8, -17, 1.6, 18, '#8a5a34') + rect(.8, -17, 13, 1.7, '#c8323c') + rect(.8, -15.3, 13, 1.7, '#fff') + rect(.8, -13.6, 13, 1.7, '#c8323c') + rect(.8, -11.9, 13, 1.7, '#fff') + rect(.8, -10.2, 13, 1.7, '#c8323c') + rect(.8, -17, 6, 5.1, '#2f4a8f') }; c.key = 'f' + w + c.o.mouth; return c; } },
   halloween: { name: 'Costume party', hold: 25, gap: 80, wear: 'costume', bits: false,
@@ -1313,9 +1314,10 @@ function ride(kind) {
 }
 const eve = () => { const d = now(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); };
 function nextScene() { /* one thing at a time, with a quiet minute or so between */
+  midnight();
   if (plan && Math.floor(Date.now() / 1000) % 20 === 0 && plan.sig !== feteSig()) plan = null; /* the day, the weather or the family changed */
   if (!plan && !fete && kindNow() && !Object.keys(cast).length && !covered() && !matchMedia('(prefers-reduced-motion:reduce)').matches) { plan = planFete(); if (plan && !pumping) pump(); } /* the next party's pictures, made while nothing else is going on */
-  if (covered() || fete || Object.keys(cast).length || !stageNow || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const n = Date.now(); if (n < castNext || $('rail').firstChild || Object.keys(playing).length || holding()) return; castNext = n + 45e3 + Math.random() * 75e3;
+  if (covered() || fete || Object.keys(cast).length || !stageNow || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const n = Date.now(); if (nye() || n < castNext || $('rail').firstChild || Object.keys(playing).length || holding()) return; castNext = n + 45e3 + Math.random() * 75e3;
   const kind = kindNow(); if (kind && (kind === 'birthday' ? lastAct !== 'fete' : n > feteNext) && sendFete()) { castNext = Date.now() + (fete.all + 60) * 1000; feteNext = Date.now() + (stageNow.day ? 7 : 16) * 6e4; return; } /* about every quarter of an hour in the season, more on the day itself */
   const r = Math.random(); if (eve() && r < .2) { ride('sleigh'); return; } if (r > .95 && stageNow.t.air !== 'storm' && ride('train')) return; /* one time in twenty; the rest is the family */
   const ready = HOMES.map((h, j) => j).filter(j => doable(HOMES[j]).length), other = ready.filter(j => j !== lastYard), j = pick(other.length ? other : ready); if (j == null || !sendOut(j)) castNext = n + (stageNow.t.air === 'storm' ? 10 : 1) * 6e4;
@@ -1850,8 +1852,68 @@ function ballDrop(F) {
   put(oval(-17, -23, 13, 7, '#ffffff', .4));
   const num = put(''); go(num, [[0, pos(0, 0), 1], [BALLUP, pos(0, 0), 1]].concat(...[...Array(10)].map((v, i) => [[BALLUP + i * 1000 + 1, pos(0, 0, 'scale(1.3)'), 1, EOUT], [BALLUP + i * 1000 + 360, pos(0, 0), 1]])).concat([[Z0, pos(0, 0), 1], [Z0 + 1, pos(0, 0), 0], [all, pos(0, 0), 0]]));
   const label = n => `<svg width="${2 * B}" height="${2 * B}" viewBox="${box.join(' ')}"><text y="${n > 9 ? 18 : 19}" font-family="Zilla,Georgia,serif" font-weight="600" font-size="${n > 9 ? 56 : 62}" text-anchor="middle" fill="#fff" stroke="#12123a" stroke-width="10" stroke-linejoin="round" paint-order="stroke">${n}</text></svg>`;
-  let shown = 0; return { tick(q) { /* q: seconds since the count began */ const ms = q * 1000 + BALLUP, n = Math.max(1, Math.min(10, 10 - Math.floor(q))); if (n !== shown) { shown = n; num.innerHTML = label(n); } A.forEach(a => { if (Math.abs((a.currentTime || 0) - ms) > 200) a.currentTime = Math.max(0, Math.min(all, ms)); }); }, all };
+  let shown = 0, set = 0; return { tick(q) { /* q: seconds since the count began */ const ms = q * 1000 + BALLUP, n = Math.max(1, Math.min(10, 10 - Math.floor(q))); if (n !== shown) { shown = n; num.innerHTML = label(n); } A.forEach(a => { if (Math.abs((a.currentTime || 0) - ms) > (set ? 200 : 5)) a.currentTime = Math.max(0, Math.min(all, ms)); }); set = 1; }, all };
 }
+/* ---------- fireworks: a rocket goes up, a shell opens, slows, droops and glitters out. Each piece is one ready-made picture that only moves and fades. ---------- */
+const SHELLS = {
+  newyear: { c: [['#ffd84d', '#ff8fb8'], ['#8fe3ff', '#ffffff'], ['#cfa8ff', '#ffe28a'], ['#9dffcf', '#ffffff'], ['#ff8fb8', '#8fe3ff']], k: ['mum', 'peony', 'willow', 'ring', 'mum', 'palm', 'peony'] },
+  july4: { c: [['#ff6464', '#ffffff'], ['#ffffff', '#7fb0ff'], ['#7fb0ff', '#ffffff'], ['#ffd84d', '#ff6464']], k: ['mum', 'star', 'peony', 'willow', 'star', 'ring', 'palm'] }
+};
+let shellNo = 0, boomTimer = 0;
+const spark = (x, y, r, c) => dot(n1(x), n1(y), n1(r * 2), c, .28) + dot(n1(x), n1(y), n1(r), c) + dot(n1(x), n1(y), n1(r * .45), '#ffffff');
+const SHELL = { /* each gives [the shell itself, a second layer that opens more slowly] for a radius, two colors and a number that varies it */
+  mum(R, c, g, j) { const tail = (n, r0, r1, w, f, t) => [...Array(n)].map((v, i) => { const a = i * 360 / n + t, e = r1 * (.88 + (i * 7 + j) % 4 * .04), P = swing(0, 0, a, r0), A = swing(0, 0, a - w, e * .93), B = swing(0, 0, a + w, e * .93), Q = swing(0, 0, a, e); return `<path d="M${n1(P[0])} ${n1(P[1])}L${n1(A[0])} ${n1(A[1])}L${n1(Q[0])} ${n1(Q[1])}L${n1(B[0])} ${n1(B[1])}Z" fill="${f}"/>`; }).join(''); const tips = (n, r1, t, col) => [...Array(n)].map((v, i) => { const e = r1 * (.88 + (i * 7 + j) % 4 * .04), P = swing(0, 0, i * 360 / n + t, e); return spark(P[0], P[1], 2.3, col); }).join(''); return [tail(24, R * .16, R * .97, 1.5, `url(#${g}a)`, j * 5) + tips(24, R * .97, j * 5, c[0]), tail(14, R * .1, R * .62, 2.2, `url(#${g}b)`, j * 9) + tips(14, R * .62, j * 9, c[1])]; },
+  peony(R, c, g, j) { const ball = (n, r, s, col, t) => [...Array(n)].map((v, i) => { const a = i * 360 / n + t, e = r * (.95 + (i * 5 + j) % 3 * .05), P = swing(0, 0, a, e), Q = swing(0, 0, a, e * .84); return `<path d="M${n1(Q[0])} ${n1(Q[1])}L${n1(P[0])} ${n1(P[1])}" stroke="${col}" stroke-opacity=".55" stroke-width="${s}" stroke-linecap="round"/>` + spark(P[0], P[1], s, col); }).join(''); return [ball(26, R * .95, 2.8, c[0], j * 4) + ball(19, R * .7, 2.6, c[0], j * 11), ball(13, R * .62, 2.8, c[1], j * 7) + ball(7, R * .3, 2.6, c[1], j * 3)]; },
+  willow(R, c, g, j) { const arm = (n, r, w, t) => [...Array(n)].map((v, i) => { const a = (i * 360 / n + t) * .01745, x = Math.sin(a) * r * (.8 + (i * 3 + j) % 4 * .06), y = -Math.cos(a) * r * .72; return `<path d="M0 0Q${n1(x * .72)} ${n1(y * 1.05 - r * .1)} ${n1(x)} ${n1(y + r * .4)}" stroke="url(#${g}a)" stroke-width="${w}" fill="none" stroke-linecap="round"/>` + spark(x, y + r * .4, 1.8, '#fff0b8'); }).join(''); return [arm(20, R * .98, 2.4, j * 6), arm(11, R * .58, 2.2, j * 10)]; },
+  ring(R, c, g, j) { const n = 26, T = (j % 2 ? 24 : -24) * .01745; return [[...Array(n)].map((v, i) => { const a = i / n * 6.283, x = Math.cos(a) * R * .97, y = Math.sin(a) * R * .34; return spark(x * Math.cos(T) - y * Math.sin(T), x * Math.sin(T) + y * Math.cos(T), 2.9, c[0]); }).join(''), SHELL.peony(R * .82, [c[1], c[1]], g, j)[1]]; },
+  star(R, c, g, j) { const P = []; for (let i = 0; i < 10; i++) P.push(swing(0, 0, 180 + i * 36, i % 2 ? R * .42 : R * .96)); let s = ''; P.forEach((p, i) => { const q = P[(i + 1) % 10]; for (let k = 0; k < 3; k++) s += spark(p[0] + (q[0] - p[0]) * k / 3, p[1] + (q[1] - p[1]) * k / 3, 2.7, c[0]); }); return [s, SHELL.mum(R * .56, [c[1], c[1]], g, j)[0]]; },
+  palm(R, c, g, j) { const n = 9; return [[...Array(n)].map((v, i) => { const a = (i * 360 / n + j * 8) * .01745, x = Math.sin(a) * R * .92, y = -Math.cos(a) * R * .74; let s = `<path d="M0 0Q${n1(x * .6)} ${n1(y * .95 - R * .12)} ${n1(x)} ${n1(y + R * .18)}" stroke="url(#${g}a)" stroke-width="5" fill="none" stroke-linecap="round"/>`; for (let k = 0; k < 6; k++) { const d = swing(x, y + R * .18, k * 60 + i * 13, 9); s += spark(d[0], d[1], 1.7, c[1]); } return s; }).join(''), '']; }
+};
+function shell(box, o) { /* o: x, y, R, kind, c: two colors, dim: how bright at most, from: where the rocket starts */
+  const R = o.R, B = Math.ceil(R + 14), g = 'fw' + ++shellNo, j = shellNo % 9, m = document.createElement('div'), dim = o.dim || 1, slow = o.kind === 'willow' ? 1.45 : o.kind === 'palm' ? 1.2 : 1, up = 850, all = up + 2500 * slow, c = o.c;
+  m.className = 'shell'; m.style.cssText = `left:${n1(o.x)}px;top:${n1(o.y)}px`; box.append(m);
+  const grad = (id, col) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".35" stop-color="${col}" stop-opacity=".35"/><stop offset=".85" stop-color="${col}"/><stop offset="1" stop-color="#fff"/></radialGradient>`, defs = `<defs>${grad(g + 'a', o.kind === 'willow' ? '#ffcf5a' : c[0])}${grad(g + 'b', c[1])}</defs>`, art = SHELL[o.kind](R, c, g, j), run = (e, k) => e.animate(k.map(q => { const v = { offset: Math.min(1, q[0] / all), transform: q[1], opacity: q[2] }; if (q[3]) v.easing = q[3]; return v; }), { duration: all, fill: 'both' });
+  const t0 = performance.now(), soon = (ms, f) => setTimeout(() => { if (m.isConnected) f().currentTime = performance.now() - t0; }, ms); /* the rest is drawn a piece at a time while the rocket climbs */
+  /* the rocket */
+  const H = (o.from || 640) - o.y, wob = (j % 3 - 1) * 14; run(pin(m, -4, -4, 8, 40, `<path d="M-2 0L0 34L2 0Z" fill="#ffd9a0" fill-opacity=".6"/>` + dot(0, 0, 2.6, '#fff')), [[0, pos(wob, H), 0], [90, pos(wob * .9, H * .86), .9 * dim, EOUT], [up - 60, pos(0, 6), .9 * dim], [up, pos(0, 0), 0], [all, pos(0, 0), 0]]);
+  /* the flash that lights the sky */
+  const G = Math.round(R * 1.15); soon(60, () => run(pin(m, -G, -G, 2 * G, 2 * G, `<defs><radialGradient id="${g}g"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" stop-color="${c[0]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><circle r="${G}" fill="url(#${g}g)"/>`), [[0, 'scale(.2)', 0], [up - 20, 'scale(.2)', 0], [up + 60, 'scale(.55)', .85 * dim, EOUT], [up + 420, 'scale(1)', .3 * dim], [up + 1300, 'scale(1)', 0], [all, 'scale(1)', 0]]));
+  /* the shell: quick at first, then hanging in the air and sinking */
+  const open = 'cubic-bezier(.08,.72,.2,1)', E = up + 1000 * slow, layer = (s, late, sink) => run(pin(m, -B, -B, 2 * B, 2 * B, defs + s), [[0, 'scale(.04)', 0], [up + late, 'scale(.04)', 0], [up + late + 30, 'scale(.1)', dim, open], [E + late, pos(0, R * .03), dim, 'cubic-bezier(.4,0,.8,.6)'], [Math.min(all - 60, E + late + 1200 * slow), pos(0, sink, 'scale(1.03)'), 0], [all, pos(0, sink, 'scale(1.03)'), 0]]);
+  soon(180, () => layer(art[0], 0, R * .2)); if (art[1]) soon(330, () => layer(art[1], 90, R * .14));
+  /* what is left glitters */
+  const bits = [...Array(22)].map((v, i) => { const P = swing(0, 0, i * 137.5 + j * 20, R * (.35 + (i * 11 + j) % 13 / 20)); return [P[0], P[1] + R * .08]; }); [0, 1].forEach(h => soon(480 + h * 130, () => run(pin(m, -B, -B, 2 * B, 2 * B, bits.filter((b, i) => i % 2 === h).map(b => { const z = 3.4; return `<path d="M${n1(b[0])} ${n1(b[1] - z)}L${n1(b[0] + 1)} ${n1(b[1] - 1)}L${n1(b[0] + z)} ${n1(b[1])}L${n1(b[0] + 1)} ${n1(b[1] + 1)}L${n1(b[0])} ${n1(b[1] + z)}L${n1(b[0] - 1)} ${n1(b[1] + 1)}L${n1(b[0] - z)} ${n1(b[1])}L${n1(b[0] - 1)} ${n1(b[1] - 1)}Z" fill="#fffbe0"/>`; }).join('')), [[0, pos(0, 0), 0], [up + 700, pos(0, 0), 0]].concat([...Array(8)].map((v, i) => [up + 760 + i * 170 * slow, pos(0, i * R * .025), (i + h) % 2 ? .08 : (1 - i * .09) * dim]), [[all, pos(0, R * .22), 0]]))));
+  const last = m.animate([{ opacity: 1 }, { opacity: 1 }], { duration: all + 60 }); last.onfinish = () => m.remove(); return all;
+}
+const shellSet = () => SHELLS[stageNow && SHELLS[stageNow.name] ? stageNow.name : 'newyear'], nextShell = more => { const S = shellSet(), n = shellNo; return Object.assign({ kind: S.k[n % S.k.length], c: S.c[(n * 2 + (n >> 2)) % S.c.length] }, more); };
+/* All day long: now and then one goes up from behind the rooftops, behind the photo and the words. */
+const PADS = [[392, 545, 84], [905, 508, 88], [700, 522, 92], [1160, 500, 84], [150, 538, 74], [1010, 478, 96], [560, 545, 80], [820, 490, 84]]; let lot = 0;
+function ambient() {
+  clearTimeout(boomTimer); const t = stageNow && stageNow.t, on = t && t.fx === 'fireworks'; if (!on) { $('boom').textContent = ''; return; }
+  boomTimer = setTimeout(ambient, 2300 + Math.random() * 2600); if (covered() || fete || $('boom').children.length > 3 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const one = d => { lot = (lot + 1 + Math.floor(Math.random() * 2)) % PADS.length; const L = PADS[lot]; setTimeout(() => { if (!covered() && !fete) shell($('boom'), nextShell({ x: L[0] + Math.random() * 40 - 20, y: L[1] + Math.random() * 24 - 12, R: L[2] * (.88 + Math.random() * .24), dim: L[0] > 740 ? .62 : 1, from: 660 })); }, d); }; one(0); if (Math.random() < .3) one(380);
+}
+/* The big show at a party: in front of the photo, all over the sky. q: seconds into the show, len: how long it lasts */
+const HIGHUP = [[210, 210, 128], [1010, 190, 132], [440, 320, 112], [830, 330, 116], [110, 380, 100], [1160, 370, 104], [350, 130, 104], [900, 110, 100], [520, 180, 118], [1090, 270, 120]];
+function show_(F, q, len, lead) { /* lead: seconds before the first one that the lights go down */
+  if (!F.dusk && q >= -lead && q < len - 1) { const e = F.dusk = document.createElement('div'), ms = (len + 1.4 - q) * 1000; e.className = 'dusk'; $('boomf').prepend(e); e.animate([{ opacity: 0 }, { opacity: 1, offset: 1100 / ms }, { opacity: 1, offset: 1 - 1500 / ms }, { opacity: 0 }], { duration: ms, fill: 'both' }); }
+  if (q < 0 || q > len) return; const pace = F.slow ? 1.5 : .95, last = q > len - 2.6, n = last ? 1000 + Math.floor((q - len + 2.6) / (F.slow ? .8 : .42)) : Math.floor(q / pace); if (n === F.shot || $('boomf').children.length > (F.slow ? 4 : 8)) return; F.shot = n; F.shots = (F.shots || 0) + 1;
+  const L = HIGHUP[(F.shots * 3 + Math.floor(F.r(5) * 10)) % HIGHUP.length]; shell($('boomf'), nextShell({ x: L[0] + (F.r(F.shots) - .5) * 50, y: L[1] + (F.r(F.shots + 30) - .5) * 40, R: L[2] * (.9 + F.r(F.shots + 60) * .25), from: 600 }));
+}
+/* ---------- midnight on New Year's Eve: if the board is awake, the ball lands exactly as the year turns. Asleep, nothing happens. ---------- */
+let drop = null, dropOver = false;
+const toNewYear = () => { const d = now(), y = d.getFullYear(); return d.getMonth() === 11 && d.getDate() === 31 ? at(y + 1, 0, 1) - d : d.getMonth() === 0 && d.getDate() === 1 ? at(y, 0, 1) - d : 1e12; }; /* milliseconds; below zero once it has turned */
+const nye = () => { const m = toNewYear(); return m < 18e4 && m > -4e4; }; /* from three minutes before, nothing else starts by itself */
+function midnight() {
+  const m = toNewYear(); if (!nye()) { drop = null; dropOver = false; return; }
+  if (drop) { if (fete === drop) { if (m > 0) inStep(m); } else if (!dropOver) { dropOver = true; castNext = Date.now() + 6e4; feteNext = Date.now() + 7 * 6e4; drawAll(); } return; }
+  if (m < 3000 || covered() || !stageNow || matchMedia('(prefers-reduced-motion:reduce)').matches) return; /* asleep, or something is open on top; woken in the last seconds, it joins the count partway */
+  if (m > 13000 + (plan && plan.kind === 'newyear' ? plan.T2 : 12) * 1000) return;
+  if (!quietNow() || Object.keys(playing).length) clearCast(); if (!sendFete()) return;
+  drop = fete; inStep(m); upTill = Math.max(upTill, Date.now() + m + 4e4); /* the night screen waits until everyone is home */
+  setTimeout(() => { if (fete !== drop) return; drawClock(); drawTheme(); drawUpcoming(); }, m + 10); /* twelve o'clock, January 1 and the greeting change with it */
+}
+function inStep(m) { const t0 = performance.now() + m - 10000 - drop.T2 * 1000; if (!drop.t0 || Math.abs(t0 - drop.t0) > 50) drop.t0 = t0 || 1; }
 
 /* ---------- weather ---------- */
 const WX = c => c === 0 ? ['Clear', 'sun'] : c <= 2 ? ['Partly cloudy', 'part'] : c === 3 ? ['Cloudy', 'cloud'] : c <= 48 ? ['Foggy', 'fog'] : c <= 57 ? ['Drizzle', 'rain'] : c <= 67 ? [c >= 66 ? 'Freezing rain' : 'Rain', 'rain'] : c <= 77 ? [c === 75 ? 'Heavy snow' : c === 73 ? 'Snow' : 'Light snow', 'snow'] : c <= 82 ? ['Showers', 'rain'] : c <= 86 ? ['Snow showers', 'snow'] : ['Thunderstorms', 'storm'];
@@ -1891,7 +1953,7 @@ const SAMPLE_WX = [
 
 /* ---------- state ---------- */
 let forced = null, feed = store.get('feed') || {}, wx = store.get('wx') || [], alerts = [], slides = [], at_ = 0, shown = null, idle = 0, artKey = '', stageNow = null, HOMES = [];
-const now = () => forced && forced.date ? new Date(+forced.date) : new Date();
+const now = () => forced && forced.date ? new Date(+forced.date + (forced.run ? Date.now() - forced.run : 0)) : new Date();
 const EMPTY = { events: [], birthdays: [], photos: [], videos: [], note: null };
 const data = () => Object.assign({}, EMPTY, feed);
 const SPOTS = [170, 520, 815, 1110];
@@ -1922,7 +1984,7 @@ function drawTheme() {
   const name = forced && forced.theme || (T[data().theme] ? data().theme : p[0]), t = dress(name, wx[0]), party = today.length > 0, big = today.filter(b => (data().houses || []).some(h => (h.people || []).some(q => q.who === 'grandparent' && q.bday === b.name))).map(b => b.name); stageNow = { name, t, party, big, day: !!p[1] };
   const greet = party ? 'Happy birthday, ' + today.map(b => b.name).join(' and ') + '!' : p[1];
   $('greet').textContent = greet; $('greet').hidden = !greet;
-  HOMES = homes(); const k = t.key + party + TOWNS.map(x => x.name).join() + JSON.stringify(HOMES.map(h => [h.x, h.wall, h.kind])); if (k === artKey) return; artKey = k; clearCast(); drawDoors();
+  HOMES = homes(); const k = t.key + party + TOWNS.map(x => x.name).join() + JSON.stringify(HOMES.map(h => [h.x, h.wall, h.kind])); if (k === artKey || (drop && fete === drop)) return; artKey = k; clearCast(); drawDoors(); setTimeout(ambient, 600);
   const s = $('stage').style;
   s.setProperty('--sky', `linear-gradient(${t.sky[0]} 0,${t.sky[1]} 66%,${t.sky[2]} 84%)`);
   s.setProperty('--ink', '#fff'); s.setProperty('--gold', t.gold); s.setProperty('--gink', t.gink); s.setProperty('--panel', t.sky[0]);
@@ -2111,7 +2173,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + 'ebff5607e5'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + 'a0aaefb46f'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -2519,7 +2581,7 @@ async function recall() {
 }
 /* Starts the page again once nobody would notice: no window, video or timer in use, no touch for a minute, and the scene over. No new scene starts while it waits. */
 let toldAt = 0;
-const calm = () => !fete && !Object.keys(cast).length && !trainOn() && !$('flight').firstChild && !Object.keys(playing).length, untouched = () => { const s = Date.now() - upTill + REST; return s < 0 || s > 6e4; }, holding = () => toldAt && !idle && !busyT();
+const calm = () => !nye() && !fete && !Object.keys(cast).length && !trainOn() && !$('flight').firstChild && !Object.keys(playing).length, untouched = () => { const s = Date.now() - upTill + REST; return s < 0 || s > 6e4; }, holding = () => toldAt && !idle && !busyT();
 function refresh() {
   if (toldAt) return; toldAt = performance.now(); let free = 0;
   const look_ = () => { if (!holding()) free = 0; else { free = free || performance.now(); if (untouched() && (calm() || performance.now() - free > 10 * MIN)) { location.reload(); return; } } setTimeout(look_, 2000); }; look_(); /* ten minutes at most for a scene that never ends */
@@ -2534,18 +2596,18 @@ async function start() {
     const setWx = j => { const k = SKIES[j], w = Object.assign({}, sky0), cold = stageNow.name === 'winter'; wx[0] = w; w.code = k[1]; w.day = k[2] ? 0 : 1; w.snow = k[1] === 73 || (cold && !k[3] && [63, 95].indexOf(k[1]) < 0) ? .1 : 0; if (k[1] === 73 && w.now > 33) w.now = 30; if (cold && (k[1] === 63 || k[1] === 95)) w.now = 38; forced.date.setHours(k[2] ? 20 : 10); drawAll(); demoRows(j); castNext = Date.now() + 1500; };
     const row = (id, list, fn, on) => { const e = $(id); e.textContent = ''; list.forEach((x, j) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = () => fn(j); if (j === on) b.className = 'on'; e.append(b); }); };
     const demoRows = on => { const s = SEASONS.indexOf(stageNow.name) >= 0; const fit = SKIES.map((x, j) => j).filter(j => stageNow.name === 'winter' || (!SKIES[j][3] && (stageNow.name !== 'summer' || SKIES[j][1] !== 73))); row('skies', s ? fit.map(j => SKIES[j]) : [], j => setWx(fit[j]), fit.indexOf(on)); $('skies').previousElementSibling.style.opacity = s ? 1 : .55; const up = () => { castNext = Date.now() + 6e4; window.scrollTo({ top: 0, behavior: 'smooth' }); }, live = HOMES.filter(h => !h.people || h.people.length); if (whose >= live.length) whose = 0;
-      row('whos', live.map(h => [h.name]), j => { whose = j; demoRows(on); }, whose); const H = live[whose], list = H ? Array.from(new Set(doable(H))) : [], out = list.map(k => [ACTS[k].name]).concat([['Train']], kindNow() ? [['Everyone: ' + PARTY[kindNow()].name]] : [], stageNow.name === 'christmas' ? [['Sleigh, Dec 24 and 25']] : []);
+      row('whos', live.map(h => [h.name]), j => { whose = j; demoRows(on); }, whose); const H = live[whose], list = H ? Array.from(new Set(doable(H))) : [], out = list.map(k => [ACTS[k].name]).concat([['Train']], kindNow() ? [['Everyone: ' + PARTY[kindNow()].name]] : [], stageNow.name === 'newyear' ? [['Midnight on New Year’s Eve']] : [], stageNow.name === 'christmas' ? [['Sleigh, Dec 24 and 25']] : []);
       const tl = Object.keys(TALES); row('tales', tl.map(k => [TALES[k].name]), j => { up(); clearCast(); hatch.tale = tl[j]; hatch('castle', 1); });
-      row('outs', out, j => { up(); if (/^Everyone: /.test(out[j][0])) { clearCast(); sendFete(); } else if (j >= list.length) { clearCast(); ride(j === list.length ? 'train' : 'sleigh'); } else { clearCast(); sendOut(HOMES.indexOf(H), list[j]); } }); };
-    const go = i => { forced = picks[i][1]; forced.date.setHours(forced.night ? 22 : 10, forced.night ? 40 : 24); feed = sample(forced.date); wx = SAMPLE_WX.map(w => Object.assign({}, w)); const m = forced.date.getMonth(), add = [0, 2, 14, 30, 42, 52, 60, 58, 46, 32, 16, 4][m]; wx.forEach(w => { w.now += add; w.hi += add; w.lo += add; w.next = w.next.map(n => [n[0], n[1] + add, n[2] + add]); if (add > 12 && w.code > 70) w.code = 1; }); wx.forEach((w, i) => { const c = add > 30 ? [2, 0, 95, 1, 3, 63, 0, 2, 80, 1] : add > 12 ? [2, 61, 3, 0, 1, 63, 2, 45, 3, 0] : [71, 3, 2, 73, 75, 3, 0, 2, 71, 1], q = [0, -3, 4, -6, -9, 2, 7, 5, -2, 1]; w.days = q.map((n, j) => { const x = c[(j + i * 2) % 10], wet = x > 50; return { d: key(new Date(+forced.date + j * DAY)), code: j ? x : w.code, hi: w.hi + n, lo: w.lo + n * .7, pop: wet ? 40 + (j * 17 + i * 11) % 55 : (j * 7) % 14, snow: x === 75 ? 5 : x === 73 ? 2 : 0, gust: (j + i) % 4 === 3 ? 38 : 14, up: add > 30 ? '06:1' + j : '08:1' + j, down: add > 30 ? '21:0' + (9 - j) : '16:5' + j }; }); }); alerts = forced.alert ? [{ name: 'Winter storm warning', ends: +forced.date + 30 * 36e5 }] : []; if (forced.bday) feed.birthdays[0] = { name: 'Emma', m: m + 1, d: forced.date.getDate(), y: 0 }; if (forced.big) feed.birthdays[0] = { name: forced.big, m: m + 1, d: forced.date.getDate(), y: 0 }; if (!$('player').hidden) stopVideo('photos'); seen = {}; const ps = feed.photos.filter(x => x.src); feed.videos = ['Snow day', 'First goal of the season', 'Piano recital', 'Hi from Milwaukee', 'Birthday candles', 'Learning to skate', 'Puppy meets baby', 'Halloween parade'].map((c, j) => ({ id: 's' + j, caption: c, at: +forced.date - j * 9 * DAY, src: '', poster: j ? ps[(j - 1) % ps.length].src : '' })); feed.videos.forEach((v, j) => { if (j || !forced.video) seen[v.id] = 1; }); closeCal(); $('full').hidden = $('vids').hidden = $('fore').hidden = true; sky0 = Object.assign({}, wx[0]); drawAll(); demoRows(); castNext = Date.now() + 1500; document.querySelectorAll('#picks button').forEach((b, j) => b.classList.toggle('on', i === j)); };
+      row('outs', out, j => { up(); if (forced.run) { forced.run = 0; forced.date = forced.was; drawAll(); } if (/^Everyone: /.test(out[j][0])) { clearCast(); sendFete(); } else if (/^Midnight/.test(out[j][0])) { clearCast(); forced.was = forced.date; forced.date = new Date(forced.date.getFullYear() - (forced.date.getMonth() ? 0 : 1), 11, 31, 23, 59, 34); forced.run = Date.now(); drawAll(); } else if (j >= list.length) { clearCast(); ride(j === list.length ? 'train' : 'sleigh'); } else { clearCast(); sendOut(HOMES.indexOf(H), list[j]); } }); };
+    const go = i => { if (forced && forced.run) { forced.run = 0; forced.date = forced.was; } forced = picks[i][1]; forced.date.setHours(forced.night ? 22 : 10, forced.night ? 40 : 24); feed = sample(forced.date); wx = SAMPLE_WX.map(w => Object.assign({}, w)); const m = forced.date.getMonth(), add = [0, 2, 14, 30, 42, 52, 60, 58, 46, 32, 16, 4][m]; wx.forEach(w => { w.now += add; w.hi += add; w.lo += add; w.next = w.next.map(n => [n[0], n[1] + add, n[2] + add]); if (add > 12 && w.code > 70) w.code = 1; }); wx.forEach((w, i) => { const c = add > 30 ? [2, 0, 95, 1, 3, 63, 0, 2, 80, 1] : add > 12 ? [2, 61, 3, 0, 1, 63, 2, 45, 3, 0] : [71, 3, 2, 73, 75, 3, 0, 2, 71, 1], q = [0, -3, 4, -6, -9, 2, 7, 5, -2, 1]; w.days = q.map((n, j) => { const x = c[(j + i * 2) % 10], wet = x > 50; return { d: key(new Date(+forced.date + j * DAY)), code: j ? x : w.code, hi: w.hi + n, lo: w.lo + n * .7, pop: wet ? 40 + (j * 17 + i * 11) % 55 : (j * 7) % 14, snow: x === 75 ? 5 : x === 73 ? 2 : 0, gust: (j + i) % 4 === 3 ? 38 : 14, up: add > 30 ? '06:1' + j : '08:1' + j, down: add > 30 ? '21:0' + (9 - j) : '16:5' + j }; }); }); alerts = forced.alert ? [{ name: 'Winter storm warning', ends: +forced.date + 30 * 36e5 }] : []; if (forced.bday) feed.birthdays[0] = { name: 'Emma', m: m + 1, d: forced.date.getDate(), y: 0 }; if (forced.big) feed.birthdays[0] = { name: forced.big, m: m + 1, d: forced.date.getDate(), y: 0 }; if (!$('player').hidden) stopVideo('photos'); seen = {}; const ps = feed.photos.filter(x => x.src); feed.videos = ['Snow day', 'First goal of the season', 'Piano recital', 'Hi from Milwaukee', 'Birthday candles', 'Learning to skate', 'Puppy meets baby', 'Halloween parade'].map((c, j) => ({ id: 's' + j, caption: c, at: +forced.date - j * 9 * DAY, src: '', poster: j ? ps[(j - 1) % ps.length].src : '' })); feed.videos.forEach((v, j) => { if (j || !forced.video) seen[v.id] = 1; }); closeCal(); $('full').hidden = $('vids').hidden = $('fore').hidden = true; sky0 = Object.assign({}, wx[0]); drawAll(); demoRows(); castNext = Date.now() + 1500; document.querySelectorAll('#picks button').forEach((b, j) => b.classList.toggle('on', i === j)); };
     picks.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p[0]; b.onclick = () => go(i); $('picks').append(b); });
-    fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { timers: { due, get list() { return tims; }, chime }, planned: () => plan && { left: plan.jobs.length, pics: Object.keys(plan.pics).length }, sendFete, feteAt, PARTY, kindNow, fete: () => fete, picks, go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, person, COSTUMES, HATS, PRINT, freshDecks, route, runTrain, hatch, TALES, nextTale, eggList, endEggs, playing: () => playing, omen, drawFlame, wx: () => wx, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
+    fit(); go(0); buildSlides(); at_ = 0; show(1); window.board = { timers: { due, get list() { return tims; }, chime }, planned: () => plan && { left: plan.jobs.length, pics: Object.keys(plan.pics).length }, sendFete, feteAt, PARTY, kindNow, fete: () => fete, picks, go, show, openMonth, openCal, openFore, openDay, openForm, openVideos, sendOut, tapHouse, sceneAt, cast, ACTS, look, YARD, doable, castFor, homes: () => HOMES, clearCast, T, dress, ride, person, COSTUMES, HATS, PRINT, freshDecks, route, runTrain, hatch, TALES, nextTale, eggList, endEggs, shell, nextShell, PADS, ambient, midnight, nye, toNewYear, drop: () => drop, now, force: f => { forced = f; }, playing: () => playing, omen, drawFlame, wx: () => wx, setWx, actsFor, hush: ms => { castNext = Date.now() + ms; } };
   } else {
-    window.board = { sendFete, fete: () => fete, sendOut, tapHouse, cast, homes: () => HOMES, clearCast, ride, hatch, hush: ms => { castNext = Date.now() + ms; } };
+    window.board = { sendFete, fete: () => fete, drop: () => drop, sendOut, tapHouse, cast, homes: () => HOMES, clearCast, ride, hatch, hush: ms => { castNext = Date.now() + ms; } };
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'ebff5607e5') refresh(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== 'a0aaefb46f') refresh(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(refresh, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
