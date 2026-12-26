@@ -453,7 +453,7 @@ function pickTheme(d) {
   const e = days(easter(y), d), tg = days(nth(y, 10, 4, 4), d);
   if (md >= 1231 || md === 101) return ['newyear', md === 101 ? 'Happy New Year!' : 'Happy New Year’s Eve!'];
   if (tg >= -3 && tg <= 1) return ['thanksgiving', tg === 0 ? 'Happy Thanksgiving!' : ''];
-  if (md >= 1201 && md <= 1226) return ['christmas', md === 1225 ? 'Merry Christmas!' : md === 1224 ? 'It’s Christmas Eve!' : ''];
+  if (md >= 1201 && md <= 1230) return ['christmas', md === 1225 ? 'Merry Christmas!' : md === 1224 ? 'It’s Christmas Eve!' : ''];
   if (md >= 208 && md <= 214) return ['valentine', md === 214 ? 'Happy Valentine’s Day!' : ''];
   if (e >= -7 && e <= 1) return ['easter', e === 0 ? 'Happy Easter!' : ''];
   if (md >= 315 && md <= 317) return ['stpatrick', md === 317 ? 'Happy St. Patrick’s Day!' : ''];
@@ -2187,7 +2187,7 @@ function drawSets() {
   const t = (k, by) => () => save({ [k]: (sets[k] + by + 24) % 24 });
   if (sets.dark) { row('Night starts', oclock(sets.from), t('from', -.5), t('from', .5), ['Earlier', 'Later']); row('Night ends', oclock(sets.to), t('to', -.5), t('to', .5), ['Earlier', 'Later']); }
   if (a) { row('Daytime brightness', sets.bright ? sets.bright + '%' : 'Frame’s own', () => save({ bright: Math.max(10, (sets.bright || 60) - 10) }), () => save({ bright: sets.bright >= 100 ? 0 : (sets.bright || 50) + 10 }), ['Dimmer', 'Brighter']); const v = a.volume(0); if (v >= 0) row('Sound', v ? v + '%' : 'Off', () => { a.volume(-1); drawSets(); }, () => { a.volume(1); drawSets(); }, ['Quieter', 'Louder']); }
-  $('sabout').textContent = 'Board ' + '013d9ce471'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
+  $('sabout').textContent = 'Board ' + '299d6aa080'.replace(/^_.*/, 'preview') + (a ? ', ' + a.about() : '') + (feed.updated && !DEMO ? '. Last update: ' + lastTime() : '') + '. At night, a tap brings the board back until nobody has touched it for 5 minutes.';
 }
 $('sclose').onclick = () => { clearTimeout(idle); idle = 0; $('sets').hidden = true; drawClock(); }; $('sreload').onclick = () => location.reload();
 document.addEventListener('pointerdown', stayUp, true);
@@ -2621,7 +2621,7 @@ async function start() {
     fit(); if (await recall()) return; const k = await idb('getAllKeys'); (k || []).forEach(x => { if (x.indexOf(':') < 0 && x[0] !== '#') have[x] = 1; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); useTowns(); drawAll(); backT(); buildSlides(); at_ = -1; show(1); syncWeather(); syncFeed();
     setInterval(syncFeed, 10 * 6e4); setInterval(syncWeather, 15 * 6e4); window.addEventListener('online', () => { syncWeather(); syncFeed(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '013d9ce471') refresh(); } catch (e) {} }, 15 * 6e4);
+    setInterval(async () => { try { const v = (await getJSON('version.json?' + Date.now(), 15000)).v; if (v && v !== '299d6aa080') refresh(); } catch (e) {} }, 15 * 6e4);
     const n = new Date(), r = at(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 3 ? 1 : 0)); r.setHours(3, 20); setTimeout(refresh, r - n);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawUpcoming);
