@@ -1,8 +1,10 @@
 /* Keeps the app on the phone, so it opens fast and still opens without a connection. */
-const C='home-app-68ce97baf5',FILES=['./','app.68ce97baf5.js','app.68ce97baf5.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
+const C='home-app-ae9a0c3d8d',FILES=['./','app.ae9a0c3d8d.js','app.ae9a0c3d8d.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('home-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
+ /* the kitchen board's own files are only kept on a screen that uses them */
+ if(/\/board\.[^/]*$/.test(u.pathname)){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request.url,k))}return r}).catch(()=>caches.match(e.request.url)));return}
  if(e.request.mode==='navigate'){e.respondWith(Promise.race([fetch(e.request),new Promise((_,no)=>setTimeout(no,3500))]).then(r=>{if(r.ok&&!u.search){const k=r.clone();caches.open(C).then(c=>c.put('./',k))}return r}).catch(()=>caches.match('./',{ignoreSearch:true}).then(r=>r||fetch(e.request))));return}
  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 /* A push says nothing by itself. This asks the family's own script what it was about, then shows it. */
