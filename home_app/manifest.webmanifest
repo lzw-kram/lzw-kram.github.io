@@ -1,7 +1,7 @@
 {
  "name": "The Wiscons Inn",
  "short_name": "Wiscons Inn",
- "description": "Dinners, shopping, prep and quests",
+ "description": "Dinners, shopping, prep, and quests",
  "id": "/home_app/",
  "start_url": "./",
  "scope": "./",
