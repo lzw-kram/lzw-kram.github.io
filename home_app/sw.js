@@ -1,5 +1,5 @@
 /* Keeps the app on the phone, so it opens fast and still opens without a connection. */
-const C='home-app-bf828f356c',FILES=['./','app.bf828f356c.js','app.bf828f356c.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
+const C='home-app-cea059c55b',FILES=['./','app.cea059c55b.js','app.cea059c55b.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('home-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
