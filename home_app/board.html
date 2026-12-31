@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; connect-src https://api.open-meteo.com https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<style>.shows{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none;overflow:visible}#stage button{transition:scale .12s,filter .12s}#stage button.hit,#stage button:active{scale:.94;filter:brightness(.74)}
+<style>.frg{position:absolute;left:4px;top:4px;width:676px;height:532px;opacity:0;transition:opacity 1.2s;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));cursor:pointer}.frg.on{opacity:1}.frg>svg{position:absolute;left:0;top:0}.frg>img{position:absolute;border:9px solid #fff;box-sizing:content-box;margin:-9px;transform:rotate(-1.6deg);box-shadow:4px 7px 0 rgba(40,60,70,.22);background:#fff}.frg>p{position:absolute;left:50%;bottom:22px;translate:-50% 0;margin:0;padding:9px 26px 10px;background:#fff6d6;color:#2b1030;font-size:25px;font-weight:700;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,.2);white-space:nowrap}.frg>p svg{position:absolute;left:-15px;top:-13px}.shows{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none;overflow:visible}#stage button{transition:scale .12s,filter .12s}#stage button.hit,#stage button:active{scale:.94;filter:brightness(.74)}
 @keyframes sBob{50%{transform:translateY(-7px)}}@keyframes sHop{50%{transform:translateY(-10px)}}@keyframes sBlink{50%{opacity:.15}}@keyframes sT{50%{opacity:.5}}@keyframes sSway{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}@keyframes sFlip{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes sFlop{0%,49%{opacity:0}50%,100%{opacity:1}}
 @keyframes sAcross{from{transform:translateX(-300px)}to{transform:translateX(300px)}}@keyframes sBack{from{transform:translateX(300px)}to{transform:translateX(-300px)}}@keyframes sDrift{0%,100%{transform:translate(-14px,6px)}50%{transform:translate(14px,-8px)}}@keyframes sGlow{0%,100%{opacity:.55;transform:translateX(-10px)}50%{opacity:1;transform:translateX(12px)}}@keyframes sPeek{0%,12%,88%,100%{transform:translateY(120px)}28%,72%{transform:translateY(0)}}@keyframes sFall{from{transform:translateY(-210px)}to{transform:translateY(210px)}}
 @keyframes sUfo{0%{transform:translate(260px,-70px)}14%,64%{transform:translate(0,0)}80%,100%{transform:translate(-300px,-90px)}}@keyframes sBeam{0%,16%,58%,100%{opacity:0}20%,54%{opacity:1}}@keyframes sCow{0%,20%{transform:translateY(38px)}54%{transform:translateY(-34px) rotate(14deg) scale(.5);opacity:1}56%,92%{transform:translateY(38px);opacity:0}100%{transform:translateY(38px);opacity:1}}
@@ -424,6 +424,6 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <section id="night" class="over" hidden><div class="n slab" id="nclock"></div><p id="ndate"></p><p id="ntim"></p></section>
 </div></div>
 
-<script src="board.0aa9ab88e1.js"></script>
+<script src="board.e66b5bad05.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Keeps the app on the phone, so it opens fast and still opens without a connection. */
-const C='home-app-0aa9ab88e1',FILES=['./','app.0aa9ab88e1.js','app.0aa9ab88e1.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
+const C='home-app-e66b5bad05',FILES=['./','app.e66b5bad05.js','app.e66b5bad05.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('home-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.me
  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 /* A push says nothing by itself. This asks the family's own script what it was about, then shows it. */
 const db=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('home-app',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,x=f(d.transaction('c',m).objectStore('c'));x.onsuccess=()=>{ok(x.result);d.close()};x.onerror=()=>{no(x.error);d.close()}}});
-const show=n=>self.registration.showNotification(n.t,{body:n.b,tag:n.id,icon:'icon-192.png',badge:'badge.png',data:{go:n.go||''},...(n.k?tmLook(n):{})});
+const show=n=>self.registration.showNotification(n.t,{body:n.b,tag:n.id,icon:'icon-192.png',badge:'badge.png',data:{go:n.go||''},...(n.img?{image:n.img}:{}),...(n.k?tmLook(n):{})});
 /* A timer. While it rings, each knock makes the phone sound again. Once somebody stops it, the same notification says so, without a sound. */
 const tmLook=n=>n.k==='gone'?{silent:true}:{renotify:true,requireInteraction:true,timestamp:n.due,vibrate:[400,200,400,200,400,200,800],data:{go:n.go||'',tm:n.id.slice(3),k:n.k},actions:n.k==='ring'?[{action:'stop',title:'Stop'},{action:'more',title:'5 more min'}]:[{action:'stop',title:'Clear it'}]};
 const onTime=n=>new Promise(ok=>setTimeout(ok,n.k==='ring'?Math.max(0,Math.min(6000,n.due-Date.now())):0));
@@ -27,6 +27,8 @@ self.addEventListener('push',e=>e.waitUntil((async()=>{let l=null;const w=await 
   if(n.k){await onTime(n);const at=(await clients.matchAll({type:'window',includeUncontrolled:true})).some(c=>c.visibilityState==='visible'),old=await self.registration.getNotifications({tag:n.id});
    /* the app is open in front of them and does its own ringing. What's stale goes. */
    if(n.k==='gone'&&(at||!old.length)){old.forEach(o=>o.close());if(at)continue}if(n.k==='ring'&&(at||Date.now()-n.due>3e5||(await did()).some(x=>'tm-'+x.id===n.id&&x.at>n.due-(x.add?0:4000))))continue;await show(n);continue}
+  /* a drawing: the picture goes in the notification, if it comes quickly */
+  if(n.d)try{n.img=(await Promise.race([ask({do:'draws',l:[n.d]}),new Promise((_,no)=>setTimeout(no,9000))])).pics[n.d[0]]}catch{}
   if(!open||!n.id.startsWith('job'))await show(n)}})()));
 /* the phone gave this app a new push address: tell the script */
 self.addEventListener('pushsubscriptionchange',e=>e.waitUntil((async()=>{try{const{pk}=await ask({do:'push'}),b=Uint8Array.from(atob(pk.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),s=e.newSubscription||await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b});await ask({do:'push',sub:s.endpoint})}catch{}})()));
