@@ -425,6 +425,40 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <section id="night" class="over" hidden><div class="n slab" id="nclock"></div><p id="ndate"></p><p id="ntim"></p></section>
 </div></div>
 
-<script src="board.e3d99d396c.js"></script>
+<style>
+
+#porch{position:absolute;left:0;top:0;width:1280px;height:600px;pointer-events:none;overflow:hidden}#porch svg{position:absolute;left:0;top:0;display:block}
+.pc_gl{will-change:opacity;animation:pcgl 2.8s steps(7) infinite}@keyframes pcgl{0%,100%{opacity:.95}45%{opacity:.7}}
+#stage #top{top:26px}
+
+#stage #calb,#stage #timb,#stage #setb,#stage #palb{top:50px;width:44px;height:44px;border:3px solid #7a4326;border-radius:22px;background:#fff1c4;color:#3a1548;box-shadow:0 3px 0 rgba(30,12,34,.45)}#stage #calb:active,#stage #timb:active,#stage #setb:active,#stage #palb:active{background:#ffcf6b}
+
+#left{top:44px;height:546px;overflow:hidden;padding-top:14px}
+.print,.print.note{padding:0;background-color:#fffdf6;border:13px solid #8a5a32;border-radius:10px;box-shadow:0 0 0 3px #5f3a22,0 9px 16px rgba(20,8,24,.38)}.print img{border:3px solid #e6b95c;box-sizing:content-box}.print.note{width:666px;height:520px}
+.print::after,.print:not(.note)::before{content:"";position:absolute;bottom:calc(100% + 15px);height:500px;width:6px;box-sizing:border-box;background:repeating-linear-gradient(#c9a06a 0 5px,#8a6234 5px 9px);border:solid #6b4426;border-width:0 1.5px}.print:not(.note)::before{left:14%}.print::after{right:14%}.print.note::after{right:50%}
+.print:not(.note) p{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:auto!important;max-width:94%;height:auto;padding:3px 18px 5px;font:800 23px/32px Zilla,sans-serif;background:#fff1c4;border:3px solid #7a4326;border-radius:9px;color:#3a1548;box-shadow:0 3px 0 rgba(30,12,34,.45)}.print:not(.note) p:empty{display:none}
+#empty{padding:18px 28px 20px;background:#fff1c4;color:#3a1548;border:3px solid #7a4326;border-radius:12px;box-shadow:0 3px 0 rgba(30,12,34,.45);font-weight:600}#empty:empty{display:none}
+
+#right{z-index:0;padding:160px 16px 0;color:#2b1030}#right>*{position:relative}
+#right::before,#right::after{content:"";position:absolute;left:0;width:506px;box-sizing:border-box}
+#right::before{top:60px;height:88px;background:#4a1a5e;border:6px solid #8a5a32;border-radius:14px;box-shadow:0 3px 0 #5f3a22,0 8px 14px rgba(20,8,24,.32)}
+#right::after{top:156px;height:284px;background:#fff7e0;border:4px solid #7a4326;border-radius:12px;box-shadow:0 3px 0 rgba(30,12,34,.45);z-index:-1}
+#right #clock{position:absolute;left:22px;top:65px;margin:0;font-size:82px;line-height:76px;color:#ffe08a}#clock small{font-size:31px}#right #date{position:absolute;right:24px;top:70px;color:#fff1c4;font:800 26px/34px Zilla,sans-serif}
+#greet{margin:1px 0 0;font-size:27px;line-height:31px;color:#8a2a1c;text-align:center;white-space:nowrap}
+#wx{height:68px;margin:1px 0 2px;color:#3a1548}#wx .now{font-size:55px;line-height:58px}#wx .d{font-size:20px;line-height:22px}#wx .ic svg{width:56px;height:56px}
+#wx:empty{display:none}
+#alert{margin:0 0 4px;border-radius:8px;font-size:21px;line-height:26px;padding:4px 12px}
+#tbar{width:100%;margin:0 0 5px}#tbar span{border-color:#7a4326;border-radius:9px}
+#up{margin:0;border-top:2px solid #e6b95c;padding-top:4px}#up .when,#up .next span{color:#8a2a1c}#up .row,#up .shr{font-size:22.5px;line-height:27px;padding:1px 0}#up .when,#up .shr .when{font-size:23px;flex-basis:126px}#up .what i{font-size:22.5px;opacity:1}#up .shr b{color:#8a2a1c}#up .wks{border-color:#e6b95c}#up .next{border-top-color:#e6b95c;font-size:24px;line-height:28px;margin-top:3px;padding-top:4px}#up .next span{font-size:23px}#up .next.sm b{font-size:21px;line-height:24px}
+
+#stage #dinner{top:497px;height:89px;padding-left:126px;border-radius:8px;background:#1b6a9c;color:#fff;box-shadow:0 4px 0 rgba(10,30,50,.45)}#stage #dinner .tx{padding-top:6px}#dinner .tx b{font-size:26px}#stage #dinner .tx.two{padding-top:4px;line-height:21px}#stage #dinner .tx.two b{line-height:20px}
+#stage #dinner .pl{left:11px;top:-6px;scale:none;width:100px;height:100px}#stage #dinner .pl>svg{position:static;width:100px;height:100px}#stage #dinner .pl .bxp{margin:0}#stage #dinner .pl .bxp svg{width:100px;height:100px}#dinner .pl .nop{width:84px;height:84px;margin:8px 0 0 8px}#dinner .pl .nop svg{width:48px;height:48px}
+#clip{position:absolute;left:962px;top:489px;z-index:2;pointer-events:none}#clip svg{display:block}
+
+.eve #right::after{background:#f3e2bb}.eve .print,.eve .print.note{background-color:#f6ecd4}
+
+#right:has(#greet:not([hidden])):has(#alert:not([hidden])) #wx{height:55px}#right:has(#greet:not([hidden])):has(#alert:not([hidden])) #wx .now{font-size:46px;line-height:50px}#right:has(#greet:not([hidden])):has(#alert:not([hidden])) #wx .d{font-size:18px;line-height:18px}#right:has(#greet:not([hidden])):has(#alert:not([hidden])) #wx .ic svg{width:46px;height:46px}#right:has(#greet:not([hidden])):has(#alert:not([hidden])) #alert{line-height:24px}
+</style>
+<script src="board.6ec26fb57a.js"></script>
 </body>
 </html>
