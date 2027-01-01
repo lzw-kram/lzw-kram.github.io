@@ -117,6 +117,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <div id="doors"></div>
 </div>
 <div id="fx" aria-hidden="true"></div>
+<div id="porch" aria-hidden="true"></div>
 <div id="top" aria-hidden="true"></div>
 
 <style>
@@ -151,7 +152,7 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 </style>
 <button id="mealb" type="button" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="13.5" cy="12" r="7.500"/><circle cx="13.5" cy="12" r="3.500"/><path d="M3 4v5M3 9v11"/></svg><span>Meals</span></button>
 <button id="dinner" type="button" aria-label="Tonight’s dinner. Open the meals screen"><span class="pl"></span><span class="tx"></span><svg class="go" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-<button id="calb" type="button" aria-label="Calendar"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6h22v19H3zM3 12h22M9 2v6M19 2v6" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>Calendar</span></button>
+<div id="clip" aria-hidden="true"><svg width="68" height="17" viewBox="0 0 68 17"><rect width="68" height="17" rx="3" fill="#a87424"/><rect width="68" height="12" rx="3" fill="#e6b95c"/><rect x="4" y="2" width="60" height="3" rx="1.5" fill="#ffe3a0"/><circle cx="34" cy="8" r="4" fill="#a87424"/></svg></div><button id="calb" type="button" aria-label="Calendar"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6h22v19H3zM3 12h22M9 2v6M19 2v6" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>Calendar</span></button>
 <button id="setb" type="button" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="palb" type="button" aria-label="Drawing page"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2.2-.6-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-4.500-4-8-9-8z"/><path d="M8 10h.01M12 8h.01M16 10h.01M7.500 14h.01" stroke-width="2.8"/></svg></button><button id="timb" type="button" aria-label="Timers"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M10.500 2h7M14 2v4M22 6l2 2" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="14" cy="16" r="9.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 11v5.500l3.500 2" fill="none" stroke="currentColor" stroke-width="2.600"/></svg><span>Timers</span></button>
 <button id="news" type="button" hidden><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="4"/><path d="M19 14l17 10-17 10z" fill="currentColor"/></svg><span>Videos</span><b id="badge" hidden></b></button>
 
@@ -424,6 +425,6 @@ button:focus-visible{outline:4px solid var(--gold,#ffd166);outline-offset:4px}
 <section id="night" class="over" hidden><div class="n slab" id="nclock"></div><p id="ndate"></p><p id="ntim"></p></section>
 </div></div>
 
-<script src="board.97220bd324.js"></script>
+<script src="board.e3d99d396c.js"></script>
 </body>
 </html>
