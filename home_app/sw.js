@@ -1,11 +1,11 @@
 /* Keeps the app on the phone, so it opens fast and still opens without a connection. */
-const C='home-app-3837d5646d',FILES=['./','app.3837d5646d.js','app.3837d5646d.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
+const C='home-app-97220bd324',FILES=['./','app.97220bd324.js','app.97220bd324.css','atkinson.woff2','gabarito.woff2','icon-192.png','manifest.webmanifest'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('home-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
  /* the kitchen board's own files are only kept on a screen that uses them */
  if(/\/board\.[^/]*$/.test(u.pathname)){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request.url,k))}return r}).catch(()=>caches.match(e.request.url)));return}
- if(e.request.mode==='navigate'){e.respondWith(Promise.race([fetch(e.request),new Promise((_,no)=>setTimeout(no,3500))]).then(r=>{if(r.ok&&!u.search){const k=r.clone();caches.open(C).then(c=>c.put('./',k))}return r}).catch(()=>caches.match('./',{ignoreSearch:true}).then(r=>r||fetch(e.request))));return}
+ if(e.request.mode==='navigate'){e.respondWith(Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,3500))]).catch(()=>caches.match('./',{ignoreSearch:true}).then(r=>r||fetch(e.request))));return}
  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 /* A push says nothing by itself. This asks the family's own script what it was about, then shows it. */
 const db=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('home-app',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,x=f(d.transaction('c',m).objectStore('c'));x.onsuccess=()=>{ok(x.result);d.close()};x.onerror=()=>{no(x.error);d.close()}}});
